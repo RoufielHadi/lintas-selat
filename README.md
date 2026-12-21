@@ -1,7 +1,7 @@
 # Lintas Selat 2.0
 
 [![Windows CI](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml/badge.svg)](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml)
-[Unduh rilis Windows](https://github.com/RoufielHadi/lintas-selat/releases/latest) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
+[Unduh rilis Windows](https://github.com/RoufielHadi/lintas-selat/releases/latest) · [Proposal](docs/proposal.md) · [Laporan](docs/laporan.md) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
 
 Antarkan paket dari drone ke tiga kapal bergerak. Bidik bagian tengah dek hijau dalam batas ±1,5 m. Perhatikan arah kapal, tinggi gelombang dan angin. Parasut memperlambat jatuhnya paket sekaligus mengubah jarak mendatar.
 

@@ -1,0 +1,243 @@
+# Lintas Selat 2.0 • Laporan
+
+Versi publik tanpa lembar identitas. [Petunjuk dan demo](../README.md)
+
+## 1. Masalah dan sasaran permainan
+
+Dapatkah perubahan ketelitian metode mengubah skor untuk paket yang dilepas pada waktu yang sama? Pada langkah 0,5 s, Euler memprediksi selisih 1,778 m dan RK4 memprediksi 1,109 m. Pendaratan terperinci memberi 1,112 m. Dengan batas 1,5 m, paket masuk meskipun Euler memprediksi meleset.
+
+### Posisi kapal pada waktu 0, 4, 8 dan 14 s
+
+| Rute | Posisi pusat dek (m) | Angin dan amplitudo (m/s) |
+| --- | --- | --- |
+| Teluk Pagi | 32, 40, 48, 60 | 0 ± 2 |
+| Karang Barat | 45, 41, 35, 29 | −5 ± 4 |
+| Pulau Angin | 36, 48, 56, 74 | +4 ± 6 |
+
+MPA Singapura mencatat pengiriman drone ke kapal Kota Nasrat [4]. Permainan menggunakan konteks pengiriman itu dan menyederhanakan pelepasan menjadi gerak jatuh bebas dengan hambatan linear [1]. Data rute dan angin dibuat untuk simulasi. Model belum dikalibrasi untuk operasi nyata.
+
+Tabel menunjukkan lintasan nominal. Simulation mengulang kondisi awal dan menyediakan hembusan berbenih tetap melalui G. Adventure menggeser posisi awal hingga ±3 m. Normal dan Hard menambahkan gelombang, sementara Hard juga mengubah angin selama penerbangan. Besaran tabel memakai arah positif ke kanan.
+
+## 2. Cara bermain dan implementasi
+
+### 2.1 Tujuan dan alur permainan
+
+Pilih Main dan salah satu mode. Atur tinggi dan laju, lalu tekan Enter. Lepaskan paket dengan Spasi sebelum detik kedelapan. Pusat paket harus berada dalam radius 1,5 m dari pusat dek ketika tiba. Pemain menang setelah tiga kiriman berhasil. Paket atau baterai yang habis lebih dahulu mengakhiri misi.
+
+### 2.2 Peran komputasi numerik
+
+Simulation menyediakan demo D dan prediksi berulang. Adventure menawarkan Easy, Normal dan Hard dengan 8, 6 dan 4 paket. Pemain mengendalikan laju serta ketinggian memakai panah. C mengaktifkan parasut dan Q memilih hukum hambatan. Tab membandingkan prediksi dengan kontak. F membuka statistik dan S mengatur suara.
+
+### 2.3 Lingkungan pengembangan
+
+Python 3.13 dan Pygame 2.6.1. Gambar piksel dan audio dibuat melalui kode. GitHub Actions menguji kode, membuat aplikasi Windows dan menjalankan demo otomatis.
+
+## 3. Hubungan metode dengan permainan
+
+Lima topik dari lima modul. Euler dan RK4 merupakan satu topik persamaan diferensial biasa.
+
+| Modul | Metode | Perhitungan dan dampak | Penanggung jawab |
+| --- | --- | --- | --- |
+| 3 | Biseksi | Durasi jatuh menentukan saat paket tiba. | Roufiel Hadi |
+| 7 | Euler dan RK4 | Integrasi kecepatan menentukan jarak paket. | Roufiel Hadi |
+| 8 | Interpolasi linear | Posisi dek saat tiba menentukan status kiriman. | Roufiel Hadi |
+| 9 | Monte Carlo | Proporsi paket masuk memperkirakan risiko angin. | Roufiel Hadi |
+| 10 | Optimasi Newton | Waktu lepas yang meminimalkan selisih menjadi panduan. | Roufiel Hadi |
+
+### 3.1 Model dan satuan
+
+Pada Simulation dasar, drone melaju V (m/s) pada tinggi H (m). Paket lepas pada r dan jatuh selama T sekon. Angin w positif ke kanan. Gunakan g = 9,81 m/s² dan k = 0,2 s⁻¹.
+
+3. Biseksi mencari y(t) = H − (g/k)[t − (1 − exp(−kt))/k] = 0 pada [0, 6] s [1, 2].
+
+7. Integrasikan x′ = v dan v′ = k(w − v) dari (0, V) sampai T dengan Euler atau RK4 [3].
+
+8. Interpolasikan posisi kapal S(r + T). Selisih d = Vr + x(T) − S(r + T) dalam meter.
+
+9. Estimasi peluang dari proporsi N sampel angin dengan |d| ≤ 1,5.
+
+10. Pada ruas berkecepatan u, minimalkan J = d² memakai r baru = r − d/(V − u). Batasi pada ruas yang sah dan 0–8 s. Pilih kandidat dengan J terkecil.
+
+## 4. Pengujian terkontrol
+
+Di Main pilih Simulation. Kasus utama di Teluk Pagi memakai V = 10 m/s, H = 16 m, r = 2,625 s, angin nol, hambatan linear dan tanpa parasut. D mengulang pelepasan pada waktu yang sama.
+
+| Verifikasi | Acuan | Program | Hasil |
+| --- | --- | --- | --- |
+| Biseksi A | 1,921695 s | 1,921143 s | Lulus |
+| Euler, langkah 1 | 5 m | 5 m | Lulus |
+| RK4, langkah 1 | 4,758125 m | 4,758125 m | Lulus |
+
+Tekan R sebelum setiap kasus. Jalankan A dengan D, B dengan B lalu D, C dengan E lalu D dan D dengan E, M lalu D. Kolom terakhir menyatakan prediksi metode, sedangkan skor dihitung terpisah.
+
+| Kasus | ε dan h (s) | T (s) dan d (m) | Prediksi |
+| --- | --- | --- | --- |
+| A. Euler | 0,001 dan 0,02 | 1,92114 dan +1,135 | Masuk |
+| B. Euler | 0,25 dan 0,02 | 2,06250 dan +1,803 | Meleset |
+| C. Euler | 0,001 dan 0,5 | 1,92114 dan +1,778 | Meleset |
+| D. RK4 | 0,001 dan 0,5 | 1,92114 dan +1,109 | Masuk |
+
+### 4.1 Mengapa dua prediksi meleset?
+
+A–B. Toleransi longgar menambah perkiraan durasi jatuh 0,141 s. Selisih prediksi berubah dari 1,135 menjadi 1,803 m.
+
+A–C. Euler menggunakan kecepatan awal selama satu langkah. Pada gerak yang melambat, memperbesar langkah menjadi 0,5 s menambah perkiraan jarak sebesar 0,643 m.
+
+C–D. Dalam empat langkah, RK4 memakai 16 evaluasi turunan dan Euler memakai 4. RK4 memprediksi masuk. Keempat kasus memakai kontak yang sama pada T = 1,921695 s dan menghasilkan 63 poin.
+
+### 4.2 Kontribusi
+
+Roufiel Hadi mengerjakan model, antarmuka, ilustrasi, pengujian serta dokumentasi. Kode ada di lintas/model.py, lintas/gameplay.py dan lintas/art.py. Data tersedia di bukti/data.
+
+## 5. Hitung manual dan verifikasi
+
+### 5.1 Modul 3 • Waktu mencapai dek
+
+Dari vᵧ′ = −g − kvᵧ dan vᵧ(0) = 0 diperoleh fungsi tinggi pada bagian 3.1. Untuk H = 16 m, y(0) = 16 dan y(6) = −106,918 m. Fungsi menurun untuk t > 0. Pada m = 3, y(3) = 16 − 49,05[3 − (1 − exp(−0,6))/0,2] = −20,496 m. Pertahankan bagian selang yang mengapit nol.
+
+| Iterasi | Tengah (s) | Tinggi (m) | Selang baru (s) |
+| --- | --- | --- | --- |
+| 1 | 3 | −20,496 | 0 hingga 3 |
+| 2 | 1,5 | 5,989 | 1,5 hingga 3 |
+| 3 | 2,25 | −5,491 | 1,5 hingga 2,25 |
+| 4 | 1,875 | 0,724 | 1,875 hingga 2,25 |
+
+Setengah lebar setelah empat pembagian adalah 0,1875 s, memenuhi ε = 0,25 s. T = (1,875 + 2,25)/2 = 2,0625 s. Untuk ε = 0,001 s, 12 pembagian memberi T = 1,921143 s. Selisih terhadap akar Newton 1,921695 s sebesar 0,000552 s, di bawah batas 3/2¹² s [2].
+
+### 5.2 Modul 7 • Euler dan RK4
+
+Untuk z = (x, v), F(z) = (v, k(w − v)). Dengan h = 0,5 s, w = 0 dan z₀ = (0, 10), Euler memberi z₁ = z₀ + hF(z₀) = (5 m, 9 m/s). Gunakan Δ = min(h, T − t) agar langkah terakhir berhenti tepat pada T.
+
+### Empat tahap Runge–Kutta
+
+K₁ = F(z), K₂ = F(z + ΔK₁/2), K₃ = F(z + ΔK₂/2) dan K₄ = F(z + ΔK₃). Tambahkan Δ(K₁ + 2K₂ + 2K₃ + K₄)/6 ke z. Pada angin nol setiap tahap berbentuk (s, −0,2s). Nilai s berturut-turut 10, 9,5, 9,525 dan 9,0475. Maka x₁ = 0,5(10 + 19 + 19,05 + 9,0475)/6 = 4,758125 m dan v₁ = 10 − 0,2x₁ = 9,048375 m/s.
+
+### 5.3 Posisi dunia dan skor
+
+Posisi lepas 10 × 2,625 = 26,25 m. Saat kontak, tambahan jarak 15,954971 m memberi X = 42,204971 m. Dek berada di 41,093390 m. Selisih 1,111581 m memberi 100 − round(50|d|/1,5) = 63 poin. Prediksi Euler A sebesar 1,135135 m hanya memengaruhi panduan. Paket yang meleset atau terlambat dilepas tidak mendapat poin.
+
+## 6. Mode permainan dan penerbangan
+
+![pilih](../bukti/gambar/pilih.png)
+
+Pilih Simulation untuk pengujian berulang atau salah satu dari tiga kesulitan Adventure.
+
+![adventure3](../bukti/gambar/adventure3.png)
+
+Adventure Hard dengan parasut. Telemetri menampilkan posisi dek, angin, persediaan dan daya.
+
+## 7. Bukti pengiriman dan perbandingan
+
+![banding](../bukti/gambar/banding.png)
+
+Panel Tab menampilkan selisih terhadap pusat dek. Warna merah menandai prediksi di luar zona.
+
+![menang](../bukti/gambar/menang.png)
+
+Rekap kemenangan dengan tiga paket. Rekor disimpan terpisah untuk tiap mode pada aplikasi.
+
+Pada setelan dasar dan angin nominal, panduan kontak menyarankan pelepasan sekitar 2,49 s, 2,59 s dan 3,32 s. Hard meniadakan bantuan. Statistik dapat dibuka atau ditutup dengan F.
+
+## 8. Validasi dan konvergensi
+
+### 8.1 Acuan independen
+
+Uji waktu memakai Newton dari t = 3 s dengan t baru = t − y(t)/y′(t), y′(t) = (g/k)(exp(−kt) − 1). Dua belas iterasi memberi residu di bawah 10⁻¹⁰ m untuk tinggi 12–24 m. Newton di sini berfungsi sebagai pembanding akar. Optimasi waktu pelepasan dibahas di bagian 9.
+
+Untuk mengisolasi galat integrasi, gunakan xₐ(T) = wT + (V − w)(1 − exp(−kT))/k pada T numerik yang sama. E(h) = |x(T) − xₐ(T)|. Panel Tab membedakan E dari selisih d terhadap kapal. Nilai E yang kecil tetap dapat menghasilkan kiriman meleset jika waktu pelepasannya keliru.
+
+### 8.2 Pembagian langkah
+
+Rancangan pengujian mengikuti perbandingan Euler dan RK4 pada Yang dkk. [3]. Penelitian itu memakai hambatan kuadratik, sementara hambatan linear di sini menyediakan acuan analitik. Untuk T = 1,921142578125 s, hitung p = log₂(E(h)/E(h/2)).
+
+| h (s) | E Euler (m) | E RK4 (m) | p Euler / RK4 |
+| --- | --- | --- | --- |
+| 0,5 | 0,66892 | 1,0543 × 10⁻⁵ | — |
+| 0,25 | 0,32708 | 6,6082 × 10⁻⁷ | 1,03 / 4,00 |
+| 0,125 | 0,16338 | 4,2458 × 10⁻⁸ | 1,00 / 3,96 |
+| 0,0625 | 0,08183 | 2,6441 × 10⁻⁹ | 1,00 / 4,01 |
+
+Pada kasus ini, membagi h menjadi dua menurunkan galat Euler sekitar dua kali dan RK4 sekitar 16 kali. Sisa langkah dipotong pada T. Perbedaan panjang langkah terakhir menjelaskan mengapa orde terukur sedikit berubah.
+
+### 8.3 Cara mengulang
+
+Jalankan python uji.py untuk 19 tes, tangkapan layar serta enam tabel CSV. Uji menu, demo, kemenangan, kehabisan paket, cuaca, baterai, audio dan rekor lulus. Log ada di bukti/data/pengujian.txt. Tabel konvergensi memakai hasil simulasi di bukti/data/konvergensi.csv.
+
+## 9. Navigasi, risiko dan waktu pelepasan
+
+### 9.1 Modul 8 • Interpolasi posisi kapal
+
+Pada ruas [a, b], S(t) = S(a) + (t − a)(S(b) − S(a))/(b − a). Di Karang Barat, S(2) = 45 + (2/4)(41 − 45) = 43 m. Pada t = 6 s, S(6) = 41 + (2/4)(35 − 41) = 38 m. Untuk mengisolasi pengaruh waktu tiba, tahan posisi paket di 42 m. Selisih berubah dari −1 m (masuk) menjadi +4 m (meleset). Ini merupakan uji fungsi dek dengan data tetap.
+
+### 9.2 Modul 9 • Risiko hembusan
+
+Untuk setiap sampel, tambahkan angin seragam antara −2 dan +2 m/s di Teluk Pagi. Dengan seed 42, empat hembusan pertama sekitar 0,558, −1,900, −0,900 dan −1,107 m/s. Di kasus A, d = 1,135135 + 0,323401 × hembusan. Keempatnya memenuhi |d| ≤ 1,5 sehingga estimasi awal 4/4 = 100%. Sampel kecil ini terlalu optimistis.
+
+Koefisien 0,323401 diperoleh dari selisih jarak dua simulasi dengan angin 1 dan 0 m/s. Model afin memberi batas atas hembusan 1,1282 m/s. Batas bawah efektif −2 m/s. Peluang acuan adalah (1,1282 + 2)/4 ≈ 78,21%. Hanya jumlah sampel yang diubah.
+
+| N | Masuk | Estimasi | Galat (poin %) |
+| --- | --- | --- | --- |
+| 64 | 53 | 82,81% | 4,61 |
+| 256 | 199 | 77,73% | 0,47 |
+
+Pada seed ini, 256 sampel lebih dekat ke acuan. Galat satu percobaan tidak selalu turun ketika N naik. Indikator mengukur risiko menurut prediksi pemain. G memberi satu realisasi hembusan untuk lintasan kontak.
+
+### 9.3 Modul 10 • Newton untuk waktu pelepasan
+
+Minimalkan J(r) = d(r)². Pada ruas berkecepatan u, J′ = 2d(V − u) dan J″ = 2(V − u)². Di Teluk Pagi, u = 2 m/s. Mulai dari r = 2,625 s pada kasus A. Langkah Newton memberi 2,625 − 1,135135/(10 − 2) = 2,483108 s. Program membatasi kandidat ke tiap ruas yang sah dan memilih J terkecil. Untuk V = u, selisih konstan sehingga ujung kiri cukup.
+
+| Tinggi | Durasi jatuh | Saran lepas | d pada 2,625 s |
+| --- | --- | --- | --- |
+| 16 m | 1,92114 s | 2,48311 s | +1,135 m |
+| 20 m | 2,16431 s | 2,34163 s | +2,267 m |
+
+Untuk prediksi Euler, kenaikan tinggi memajukan waktu optimal 0,141 s. Kedua saran memberi |d| < 10⁻⁶ m menurut prediktornya. Panduan presisi tinggi pada H = 16 m memberi 2,486052 s.
+
+## 10. Pendaratan dan eksperimen Adventure
+
+### 10.1 Memeriksa kontak pada 6.552 konfigurasi
+
+Paket tiba ketika y(T) − z(r + T) = 0. Kontak menggunakan biseksi dengan toleransi 10⁻⁹ s dan RK4 dengan h = 0,005 s. Animasi mengikuti lintasan ini sampai ketinggian dek. Langkah dan toleransi pemain tetap menentukan prediksi, peluang, dan pembanding pada grafik.
+
+Pengujian mencakup 3 rute × 7 laju × 13 tinggi × 2 integrator × 4 langkah × 3 toleransi. Sebanyak 67 waktu lepas dari prediktor kasar menghasilkan selisih di atas 1,5 m pada model kontak. Saran yang dihitung ulang dengan model kontak menghasilkan |d| < 10⁻⁷ m pada seluruh konfigurasi nominal. Residu tinggi di bawah 10⁻⁶ m. Uji ini memeriksa konsistensi internal.
+
+### 10.2 Hambatan dan parasut
+
+Untuk selisih kecepatan udara dan paket b pada setiap sumbu, percepatan hambatan linear adalah kb dan kuadratik cb|b|. Tanpa parasut k = 0,2 s⁻¹ dan c = 0,02 m⁻¹. Dengan parasut k = 0,85 s⁻¹ dan c = 0,085 m⁻¹. Pada jatuh kuadratik dari diam, y(t) = H − ln(cosh(√(gc)t))/c. Uji berikut mempertahankan kondisi awal kasus A.
+
+| Hambatan | Parasut | T (s) dan d (m) | Status |
+| --- | --- | --- | --- |
+| Linear | Tidak | 1,9217 dan +1,112 | Masuk |
+| Linear | Ya | 2,4113 dan −5,573 | Meleset |
+| Kuadratik | Tidak | 1,9038 dan +1,324 | Masuk |
+| Kuadratik | Ya | 2,2299 dan −2,952 | Meleset |
+
+Bandingkan baris pertama dan kedua untuk pengaruh parasut, kemudian baris pertama dan ketiga untuk hukum hambatan. Pada model linear, parasut memperpanjang jatuh 0,490 s dan memperpendek jarak mendatar 5,705 m. Selisih menjadi negatif karena kapal sudah lebih jauh. Data tersedia dalam bukti/data/fisika.csv.
+
+### 10.3 Kontrol, gelombang dan baterai
+
+Panah mendatar memberi percepatan hingga 4 m/s² dengan laju 6–18 m/s. Panah vertikal menghasilkan laju hingga ±3 m/s pada tinggi 10–24 m. Paket mewarisi kedua komponen laju. Posisi lepas merupakan hasil integrasi gerak drone selama manuver.
+
+Tinggi dek z(t) = A sin(1,9t + φ) dengan A = 0,45 m di Normal dan 0,95 m di Hard. Hard menambahkan angin 0,55a sin(2,4t + φ), dengan a amplitudo hembusan tiap rute. Pengujian mencakup pelepasan saat naik, mendatar dan turun.
+
+Laju konsumsi daya sebelum pelepasan dalam persen per detik adalah 2 + 0,013V² + 0,6|vᵧ| + 0,5|input mendatar|. Pada 10 m/s tanpa manuver, konsumsi 3,3% per detik. Jeda membekukan posisi dan baterai. Nilai daya tidak mewakili kapasitas baterai drone fisik.
+
+## 11. Kesimpulan dan referensi
+
+Membedakan prediksi dan kontak memisahkan galat numerik dari keputusan skor. Dua prediksi meleset pada waktu lepas yang tetap, tetapi kontak selalu menghasilkan 63 poin. Mengganti parasut mengubah gerak yang disimulasikan sehingga hasil pengiriman juga berubah.
+
+Saran Newton mengasumsikan angin nominal dan dek datar di Simulation. Adventure memakai keadaan drone aktual. Model dua dimensi ini mengabaikan rotasi kapal, tumbukan dengan bagian lain kapal, interaksi antarsumbu hambatan, respons autopilot dan waktu pembukaan parasut. Baterai dimodelkan sebagai mekanik permainan.
+
+### Bukti dan berkas pendukung
+
+Jalankan game.py atau LintasSelat.exe. Kode, prosedur dan hasil uji tersedia di https://github.com/RoufielHadi/lintas-selat. Aset visual dan audio dibuat melalui kode. Cuplikan ada di bukti/gambar/demo.gif. Lisensi MIT berlaku pada proyek permainan.
+
+### Daftar pustaka
+
+[1] Morales, D. A. (2011). A generalization on projectile motion with linear resistance. Canadian Journal of Physics, 89(12), 1233–1250.  [Sumber](https://doi.org/10.1139/p11-121)
+
+[2] Sikorski, K. (1982). Bisection is optimal. Numerische Mathematik, 40, 111–117.  [Sumber](https://doi.org/10.1007/BF01459080)
+
+[3] Yang, Y., Qiu, X., & Jia, W. (2026). Numerical investigation of projectile motion with quadratic drag: a computational approach for undergraduate physics teaching. European Journal of Physics, 47, 045010.  [Sumber](https://doi.org/10.1088/1361-6404/ae8c8d)
+
+[4] Maritime and Port Authority of Singapore. (25 Juni 2020). Approved Cases of Crew Change Cross 13,000 as Singapore Observes Day of The Seafarer. Siaran pers MPA, paragraf 4 [Sumber](https://www.mpa.gov.sg/media-centre/details/approved-cases-of-crew-change-cross-13-000-as-singapore-observes-day-of-the-seafarer)
