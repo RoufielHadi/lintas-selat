@@ -11,6 +11,17 @@ def main():
     pg.init()
     import sys
 
+    if "--check-profile" in sys.argv:
+        from lintas.menus import portrait
+
+        game = Game()
+        game.key(pg.K_DOWN)
+        game.key(pg.K_DOWN)
+        game.key(pg.K_RETURN)
+        game.draw(pg.Surface((640, 360)))
+        ok = game.mode == "about" and portrait() is not None
+        pg.quit()
+        raise SystemExit(0 if ok else 1)
     if "--smoke-test" in sys.argv:
         game = Game()
         game.start()

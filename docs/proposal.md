@@ -1,20 +1,20 @@
-# Lintas Selat 2.0 • Proposal
+# Lintas Selat 2.1 • Proposal
 
 Versi publik tanpa lembar identitas. [Petunjuk dan demo](../README.md)
 
 ## 1. Tujuan proyek
 
-Lintas Selat menguji bagaimana ketelitian prediksi, pilihan parasut, gerak dek, dan angin memengaruhi pengiriman paket dari drone. Lima topik dari Modul 3, 7, 8, 9 dan 10 diuji dalam simulasi yang bisa diulang.
+Lintas Selat menguji bagaimana ketelitian prediksi, pilihan parasut, gerak dek dan angin memengaruhi pengiriman paket dari drone. Lima topik dari Modul 3, 7, 8, 9 dan 10 diuji dalam simulasi yang bisa diulang.
 
 ## 2. Rancangan Game
 
 ### 2.1 Tujuan dan alur permainan
 
-Pilih Main dan salah satu mode. Atur tinggi dan laju, lalu tekan Enter. Lepaskan paket dengan Spasi sebelum detik kedelapan. Pusat paket harus berada dalam radius 1,5 m dari pusat dek ketika tiba. Pemain menang setelah tiga kiriman berhasil. Paket atau baterai yang habis lebih dahulu mengakhiri misi.
+Pilih Main lalu mode. Tekan L sebelum terbang untuk memilih Utara atau Selatan. Tiap wilayah memiliki tiga kapal. Atur laju dan tinggi, tekan Enter lalu Spasi sebelum 8 s. Kiriman masuk jika |d| ≤ 1,5 m. Tiga kiriman sukses menyelesaikan misi. Kelola paket dan daya hingga kapal terakhir.
 
 ### 2.2 Peran komputasi numerik
 
-Simulation menyediakan demo D dan prediksi berulang. Adventure menawarkan Easy, Normal dan Hard dengan 8, 6 dan 4 paket. Pemain mengendalikan laju serta ketinggian memakai panah. C mengaktifkan parasut dan Q memilih hukum hambatan. Tab membandingkan prediksi dengan kontak. F membuka statistik dan S mengatur suara.
+Di Simulation, D mengulang waktu lepas di Teluk Pagi, A memakai prediksi metode dan V mengaktifkan profil parasut UAV. Di Adventure, Easy, Normal dan Hard memberi 8, 6 dan 4 paket. Gunakan panah untuk bermanuver, C untuk parasut, Q untuk hambatan, Tab untuk grafik dan F untuk rekap.
 
 ### 2.3 Lingkungan pengembangan
 
@@ -82,17 +82,17 @@ Roufiel Hadi menangani model, implementasi, animasi, pengujian dan dokumentasi.
 
 MPA Singapura mendokumentasikan pengiriman drone ke kapal Kota Nasrat [4]. Permainan mengambil konteks tersebut dan memakai rute fiktif. Nilai angin, gelombang dan konsumsi daya adalah parameter simulasi pendidikan.
 
-Kasus dasar mengikuti hambatan linear [1] dan batas biseksi [2]. Di Adventure, waktu kontak memenuhi y(T) = z(r + T), dengan gerak naik turun dek z(t) = A sin(1,9t + φ). Normal memakai A = 0,45 m dan Hard 0,95 m. Hard menambahkan angin sinusoidal. Posisi awal kapal berubah antarlintasan.
+Tinggi sasaran z = A sin(1,9t + φ) + 1,5 sin θ + 0,8 sin ρ dalam meter. Pitch θ = 0,105A sin(1,45t + φ) dan roll ρ = 0,14A sin(2,1t + φ + 0,8) dalam radian. A bernilai 0,45 m di Normal dan 0,95 m di Hard. Hard menambah angin 0,55a sin(2,4t + φ) untuk amplitudo hembusan a.
 
 Uji konvergensi mengadaptasi Yang dkk. [3]. Selain model linear, bandingkan hambatan kuadratik per sumbu. Untuk kecepatan relatif udara b, percepatan hambatan adalah kb atau cb|b|. Parasut menaikkan k dari 0,2 ke 0,85 s⁻¹ dan c dari 0,02 ke 0,085 m⁻¹.
 
 ### 5.2 Bukti yang akan disertakan
 
-Pisahkan prediksi dari skor. Gunakan biseksi dengan toleransi 10⁻⁹ s dan RK4 dengan langkah 0,005 s untuk kontak. Verifikasi 6.552 kombinasi setelan dasar, bandingkan parasut dan hukum hambatan, lalu simpan hasil CSV, log tes, cuplikan dan grafik. Sediakan kode, petunjuk, lisensi MIT dan aplikasi Windows.
+Uji 13.104 setelan nominal. Bandingkan D (waktu tetap) dan A (keputusan otomatis) pada Euler serta RK4. Verifikasi 18 kampanye Adventure dengan tiga seed per wilayah dan tingkat. Simpan CSV, log dan cuplikan.
 
 ### 5.3 Kriteria keberhasilan permainan
 
-Uji pendaratan pada dek bergerak, mode jeda, skor, rekor, baterai dan perubahan laju. Kriteria numerik mencakup residu ketinggian kurang dari 10⁻⁶ m di kasus dasar serta konsistensi skor untuk waktu pelepasan identik. Rentang uji mencakup tiga rute, tujuh laju, 13 tinggi, dua integrator, empat langkah dan tiga toleransi.
+Targetkan residu tinggi < 10⁻⁶ m dan skor konsisten pada pelepasan identik. Untuk profil V, tetapkan cᵧ = g/4,5² dari laju desain UAV [5]. Bandingkan waktu turun model dari 47 m dengan 11 s terukur. Catat pengaruh asumsi parasut langsung efektif.
 
 ### 5.4 Daftar pustaka
 
@@ -103,3 +103,5 @@ Uji pendaratan pada dek bergerak, mode jeda, skor, rekor, baterai dan perubahan 
 [3] Yang, Y., Qiu, X., & Jia, W. (2026). Numerical investigation of projectile motion with quadratic drag: a computational approach for undergraduate physics teaching. European Journal of Physics, 47, 045010.  [Sumber](https://doi.org/10.1088/1361-6404/ae8c8d)
 
 [4] Maritime and Port Authority of Singapore. (25 Juni 2020). Approved Cases of Crew Change Cross 13,000 as Singapore Observes Day of The Seafarer. Siaran pers MPA, paragraf 4 [Sumber](https://www.mpa.gov.sg/media-centre/details/approved-cases-of-crew-change-cross-13-000-as-singapore-observes-day-of-the-seafarer)
+
+[5] Dalkıran, F. Y., & Kırteke, E. (2024). Design and Implementation of A Low-Cost Parachute Landing System for Fixed-Wing Mini Unmanned Aerial Vehicles. Journal of Aviation, 8(3), 198–205.  [Sumber](https://doi.org/10.30518/jav.1479457)

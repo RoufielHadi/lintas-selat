@@ -10,6 +10,7 @@ from random import Random
 import pygame as pg
 
 from lintas.gameplay import Game
+from lintas.menus import BACK, MAIN_RECTS, MODE_RECTS, PHOTO, SOUND, portrait
 from lintas.model import (
     RADIUS,
     ROUTES,
@@ -50,6 +51,8 @@ def table(name, rows):
 def frame(game, name):
     c = pg.Surface((640, 360))
     game.draw(c)
+    if name == "about" and PHOTO.is_file():
+        name = "profil-lokal"
     pg.image.save(pg.transform.scale(c, (1280, 720)), str(OUT / "gambar" / (name + ".png")))
 
 
@@ -142,10 +145,23 @@ class Tests(unittest.TestCase):
         g.update(1)
         frame(g, "menu")
         for i, key in [(1, "help"), (2, "about")]:
-            g.mouse(75, 203 + 31 * i, True)
+            g.mouse(*MAIN_RECTS[i].center, True)
             self.assertEqual(g.mode, key)
             frame(g, key)
-            g.key(pg.K_ESCAPE)
+            g.mouse(145, 151, True)
+            self.assertEqual(g.mode, key)
+            if key == "about" and PHOTO.is_file():
+                self.assertEqual(portrait().get_size(), (108, 135))
+            g.mouse(*BACK.center, True)
+            self.assertEqual(g.mode, "menu")
+        g.mouse(*SOUND.center, True)
+        self.assertTrue(g.muted)
+        g.mouse(*MAIN_RECTS[0].center, True)
+        self.assertEqual(g.mode, "select")
+        g.mouse(130, MODE_RECTS[1].bottom + 1, True)
+        self.assertEqual(g.mode, "select")
+        g.mouse(*BACK.center, True)
+        g.mouse(*MAIN_RECTS[2].center, False)
         g.key(pg.K_DOWN)
         g.key(pg.K_RETURN)
         self.assertFalse(g.running)
@@ -294,7 +310,8 @@ class Tests(unittest.TestCase):
 
         from lintas.model import STEPS
 
-        count = 0
+        misses = {}
+        failed = [["rute", "V", "H", "metode", "h", "tol", "selisih_m"]]
         for r, v, H, m, h, tol in product(
             ROUTES, range(8, 15), range(12, 25), ["Euler", "RK4"], STEPS, TOLS
         ):
@@ -307,8 +324,12 @@ class Tests(unittest.TestCase):
             self.assertLess(abs(actual.offset(r, corrected)), 1e-7)
             self.assertLess(abs(actual.point(actual.t - 1e-6)[1]), 0.00005)
             self.assertLess(actual.error, 1e-8)
-            count += int(abs(actual.offset(r, s)) > RADIUS)
-        self.assertEqual(count, 67)
+
+            if abs(actual.offset(r, s)) > RADIUS:
+                misses[tol] = misses.get(tol, 0) + 1
+                failed.append([r.name, v, H, m, h, tol, actual.offset(r, s)])
+        self.assertEqual(misses, {0.25: 268, 0.001: 1, 1e-05: 1})
+        table("prediksi_meleset", failed)
 
     def test_gelombang_parasut_drag(self):
         rows = [["kuadratik", "parasut", "T_s", "jarak_m", "selisih_m"]]
@@ -331,7 +352,7 @@ class Tests(unittest.TestCase):
             g = Game()
             g.key(pg.K_RETURN)
             frame(g, "pilih")
-            g.mouse(130, 90 + i * 51, True)
+            g.mouse(*MODE_RECTS[i].center, True)
             self.assertEqual((g.choice, g.left), (i, budget))
             g.key(pg.K_c)
             g.key(pg.K_q)
@@ -381,6 +402,108 @@ class Tests(unittest.TestCase):
             g.update(2)
             g.key(pg.K_SPACE)
             self.assertEqual(first, g.flight.distance)
+
+    def test_auto(self):
+        rows = [["metode", "h_s", "lepas_s", "selisih_m", "skor"]]
+        for method in ("Euler", "RK4"):
+            g = Game()
+            g.start()
+            g.key(pg.K_e)
+            if method == "RK4":
+                g.key(pg.K_m)
+            g.key(pg.K_a)
+            g.update(7)
+            self.assertEqual(g.mode, "result")
+            self.assertAlmostEqual(g.release, g.estimated)
+            rows.append([method, g.cfg.h, g.release, g.offset, g.score])
+            g.key(pg.K_TAB)
+            frame(g, "auto" + method)
+        self.assertGreater(rows[2][-1], rows[1][-1])
+        table("auto", rows)
+
+    def test_profil_uav(self):
+        g = Game()
+        g.start()
+        g.key(pg.K_v)
+        self.assertTrue(g.cfg.field and g.cfg.chute)
+        self.assertLess(contact(replace(g.cfg, altitude=24), 0).t, 6)
+        t, _ = flight_time(47, 1e-9, g.cfg)
+        self.assertAlmostEqual(height(t, 47, g.cfg), 0, places=7)
+        self.assertLess(abs(t - 11), 0.5)
+        table(
+            "uav",
+            [
+                [
+                    "H_m",
+                    "desain_m_s",
+                    "c_y",
+                    "T_model",
+                    "T_ukur",
+                    "v_rerata_model",
+                    "v_ukur",
+                    "galat_T_persen",
+                ],
+                [47, 4.5, g.cfg.vertical_drag, t, 11, 47 / t, 4.27, 100 * abs(t - 11) / 11],
+            ],
+        )
+        g.key(pg.K_c)
+        self.assertFalse(g.cfg.field or g.cfg.chute)
+
+    def test_kampanye(self):
+        rows = [["wilayah", "mode", "seed", "rute", "lepas_s", "selisih_m", "skor_total", "daya"]]
+        for region in range(2):
+            for mode in (1, 2, 3):
+                for seed in (19, 42, 2026):
+                    g = Game()
+                    g.start(mode, seed=seed)
+                    if region:
+                        g.key(pg.K_l)
+                    for level in range(3):
+                        self.assertEqual(g.route.name, ROUTES[region * 3 + level].name)
+                        g.key(pg.K_RETURN)
+                        # Pilot uji memakai prakiraan RK4 setiap 1/30 s.
+                        while g.mode == "run":
+                            g.update(1 / 30)
+                            pred = simulate(
+                                replace(g.live, method="RK4", h=0.1),
+                                g.wind,
+                                g.weather,
+                                g.elapsed,
+                                g.x,
+                            )
+                            if pred.offset(g.route, g.elapsed) >= -0.15:
+                                break
+                        self.assertEqual(g.mode, "run")
+                        g.key(pg.K_SPACE)
+                        if region and mode == 3 and seed == 19:
+                            g.update(0.65)
+                            frame(g, "selatan" + str(level + 1))
+                        g.update(6)
+                        self.assertTrue(g.hit)
+                        rows.append(
+                            [
+                                region,
+                                mode,
+                                seed,
+                                g.route.name,
+                                g.release,
+                                g.offset,
+                                g.score,
+                                g.battery,
+                            ]
+                        )
+                        if level < 2:
+                            g.key(pg.K_RETURN)
+                    self.assertEqual(g.mode, "win")
+        table("kampanye", rows)
+
+    def test_sudut_dek(self):
+        w = Weather(0.95, 0.4)
+        p, r = w.attitude(2)
+        from math import sin
+
+        self.assertAlmostEqual(w.deck(2), 0.95 * sin(4.2) + 1.5 * sin(p) + 0.8 * sin(r))
+        self.assertNotEqual(contact(BASE, 0, w).t, contact(BASE, 0).t)
 
     def test_audio(self):
         g = Game()

@@ -31,6 +31,9 @@ ROUTES = (
     Route("Teluk Pagi", (32, 40, 48, 60), 0, 2),
     Route("Karang Barat", (45, 41, 35, 29), -5, 4),
     Route("Pulau Angin", (36, 48, 56, 74), 4, 6),
+    Route("Muara Kabut", (46, 38, 34, 22), 3, 3),
+    Route("Tanjung Hujan", (34, 42, 46, 58), -6, 5),
+    Route("Selat Badai", (42, 46, 38, 26), -3, 7),
 )
 
 
@@ -44,6 +47,12 @@ class Config:
     quadratic: bool = False
     chute: bool = False
     climb: float = 0.0
+    field: bool = False
+
+    @property
+    def vertical_drag(self):
+        # Dalkıran & Kırteke (2024), laju desain, bukan laju observasi.
+        return G / 4.5**2 if self.field else self.drag
 
     @property
     def drag(self):
@@ -57,8 +66,17 @@ class Weather:
     phase: float = 0.0
     swing: float = 0.0
 
+    def attitude(self, t):
+        # Sudut dalam radian, amplitudo per meter gelombang.
+        return (
+            0.105 * self.wave * sin(1.45 * t + self.phase),
+            0.14 * self.wave * sin(2.1 * t + self.phase + 0.8),
+        )
+
     def deck(self, t):
-        return self.wave * sin(1.9 * t + self.phase)
+        pitch, roll = self.attitude(t)
+        # Proyeksi vertikal titik sasaran pada lengan 1,5 dan 0,8 m.
+        return self.wave * sin(1.9 * t + self.phase) + 1.5 * sin(pitch) + 0.8 * sin(roll)
 
     def breeze(self, t):
         return self.swing * sin(2.4 * t + self.phase)
@@ -67,8 +85,8 @@ class Weather:
 def height(t, altitude, cfg=None):
     """Solusi vertikal dengan hambatan per sumbu. Arah positif ke atas."""
     cfg = cfg or Config()
-    k, v = cfg.drag, cfg.climb
-    if not cfg.quadratic:
+    k, v = cfg.vertical_drag, cfg.climb
+    if not (cfg.quadratic or cfg.field):
         return altitude - (v + G / k) * expm1(-k * t) / k - G * t / k
     terminal = sqrt(G / k)
     omega = G / terminal
@@ -85,12 +103,17 @@ def height(t, altitude, cfg=None):
 
 
 def flight_time(altitude, tol, cfg=None, weather=Weather(), release=0.0):
-    a, b, n = 0.0, 6.0, 0
+    field = cfg is not None and cfg.field
+    a, b, n = 0.0, 12.0 if field else 6.0, 0
 
     def gap(t):
         return height(t, altitude, cfg) - weather.deck(release + t)
 
-    if not 1e-12 <= tol <= 0.5 or not 0 < altitude <= 30 or not gap(0) > 0 > gap(b):
+    if (
+        not 1e-12 <= tol <= 0.5
+        or not 0 < altitude <= (47 if field else 30)
+        or not gap(0) > 0 > gap(b)
+    ):
         raise ValueError("Selang atau toleransi tidak sah")
     while (b - a) / 2 > tol:
         m = (a + b) / 2

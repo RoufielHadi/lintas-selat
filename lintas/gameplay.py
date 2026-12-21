@@ -6,6 +6,7 @@ from random import Random
 
 import pygame as pg
 
+from .menus import BACK, MAIN_RECTS, MODE_RECTS, MODES, PAGES, SOUND
 from .model import (
     RADIUS,
     ROUTES,
@@ -20,9 +21,7 @@ from .model import (
     wind_samples,
 )
 from .runtime import record
-from .view import PAGES, draw
-
-MODES = ("Simulation", "Easy", "Normal", "Hard")
+from .view import draw
 
 
 class Game:
@@ -39,6 +38,7 @@ class Game:
         self.adventure = choice != 0
         self.rng = Random(seed if self.adventure else 42)
         self.cfg = Config()
+        self.region = 0
         self.level, self.left, self.score = 0, (8, 8, 6, 4)[choice], 0
         self.battery = 100.0
         self.history = []
@@ -49,7 +49,9 @@ class Game:
     def new_pass(self):
         self.mode, self.paused, self.compare = "ready", False, False
         self.elapsed, self.release, self.fx = 0.0, None, 0.0
-        self.route = ROUTES[self.level]
+        self.route = ROUTES[3 * self.region + self.level]
+        self.auto = False
+        self.trigger = 2.625
         self.hit = self.demo = False
         self.reason = ""
         self.steer(0, 0)
@@ -99,8 +101,10 @@ class Game:
             self.cfg = replace(cfg, tol=TOLS[(TOLS.index(cfg.tol) + 1) % len(TOLS)])
         elif k == pg.K_q:
             self.cfg = replace(cfg, quadratic=not cfg.quadratic)
+        elif k == pg.K_v and not self.adventure:
+            self.cfg = replace(cfg, field=not cfg.field, chute=True)
         elif k == pg.K_c:
-            self.cfg = replace(cfg, chute=not cfg.chute)
+            self.cfg = replace(cfg, chute=not cfg.chute, field=False)
         elif k == pg.K_g and not self.adventure:
             self.gust = not self.gust
         else:
@@ -152,7 +156,10 @@ class Game:
             if enter or k == pg.K_ESCAPE:
                 self.mode, self.paused = "menu", False
         elif k == pg.K_r:
+            region = self.region
             self.start(self.choice)
+            if region:
+                self.key(pg.K_l)
         elif k == pg.K_p and self.mode in ("run", "drop"):
             self.paused = not self.paused
         elif self.paused:
@@ -160,7 +167,14 @@ class Game:
         elif k == pg.K_h and self.choice < 3:
             self.guide = not self.guide
         elif self.mode == "ready":
-            if k == pg.K_d and self.level == 0 and not self.adventure:
+            if k == pg.K_l and not self.history:
+                self.region = 1 - self.region
+                self.new_pass()
+            elif k == pg.K_a and not self.adventure:
+                self.auto = True
+                self.trigger = min(self.estimated, 7.999)
+                self.launch()
+            elif k == pg.K_d and self.level == self.region == 0 and not self.adventure:
                 self.demo = True
                 self.launch()
             elif enter:
@@ -169,7 +183,7 @@ class Game:
                 self.configure(k)
         elif self.mode == "drop" and k == pg.K_TAB:
             self.compare = not self.compare
-        elif self.mode == "run" and k == pg.K_SPACE and not self.demo:
+        elif self.mode == "run" and k == pg.K_SPACE and not (self.demo or self.auto):
             self.drop()
         elif self.mode in ("result", "win", "lose"):
             if k == pg.K_TAB and self.release is not None:
@@ -186,17 +200,20 @@ class Game:
                     self.mode = "menu"
 
     def mouse(self, x, y, click):
-        if self.mode == "menu" and 39 <= x <= 253 and 197 <= y < 321 and (y - 197) % 31 < 27:
-            self.cursor = (y - 197) // 31
-        elif self.mode == "select" and 86 <= x <= 554 and 79 <= y < 283:
-            self.cursor = (y - 79) // 51
-        elif click and self.mode in PAGES:
+        if click and self.mode == "menu" and SOUND.collidepoint(x, y):
+            self.key(pg.K_s)
+            return
+        if click and self.mode in ("select", *PAGES) and BACK.collidepoint(x, y):
             self.key(pg.K_ESCAPE)
             return
-        else:
+        if self.mode not in ("menu", "select"):
             return
-        if click:
-            self.key(pg.K_RETURN)
+        for i, rect in enumerate(MAIN_RECTS if self.mode == "menu" else MODE_RECTS):
+            if rect.collidepoint(x, y):
+                self.cursor = i
+                if click:
+                    self.key(pg.K_RETURN)
+                return
 
     def pilot(self, dt):
         if not self.adventure:
@@ -230,9 +247,9 @@ class Game:
         self.clock += dt
         if self.mode == "run":
             before = self.elapsed
-            self.elapsed = min(2.625 if self.demo else 8.0, before + dt)
+            self.elapsed = min(self.trigger if self.demo or self.auto else 8.0, before + dt)
             self.pilot(self.elapsed - before)
-            if self.demo and self.elapsed >= 2.625:
+            if (self.auto or self.demo) and self.elapsed >= self.trigger:
                 self.drop()
                 dt = max(0, dt - (self.elapsed - before))
             elif self.elapsed >= 8 or self.battery <= 0:
@@ -256,7 +273,12 @@ class Game:
         points = 100 - round(50 * abs(self.offset) / RADIUS) if hit else 0
         self.score += points
         self.history.append(
-            (self.level, self.release, self.offset if self.release is not None else None, points)
+            (
+                self.level + 3 * self.region,
+                self.release,
+                self.offset if self.release is not None else None,
+                points,
+            )
         )
         self.mode = (
             "win"
@@ -268,7 +290,9 @@ class Game:
         self.best_score, self.saved = self.score, False
         if self.mode != "result":
             if self.save:
-                self.best_score, self.saved = record(MODES[self.choice], self.score)
+                self.best_score, self.saved = record(
+                    MODES[self.choice] + (" Selatan" if self.region else ""), self.score
+                )
             self.summary = True
             self.compare = False
 

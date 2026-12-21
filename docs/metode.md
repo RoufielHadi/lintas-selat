@@ -18,11 +18,15 @@
 
 Posisi mendatar dunia adalah posisi drone pada saat lepas ditambah jarak paket. Adventure mewariskan kecepatan vertikal drone. Persamaan hambatan dihitung terpisah per sumbu. Untuk kecepatan relatif udara u, percepatan hambatan linear adalah ku dan percepatan kuadratik adalah cu|u|. Nilai k = 0,2 atau 0,85 per detik dengan parasut. Nilai c = 0,02 atau 0,085 per meter dengan parasut. Parasut dianggap efektif sejak pelepasan.
 
-Untuk jatuh kuadratik dari keadaan diam, y(t) = H − ln(cosh(√(gc)t))/c. Model juga memisahkan fase naik dan turun saat paket dilepas sambil menanjak. Normal dan Hard memakai z(t) = A sin(1,9t + φ). Hard menambah angin sinusoidal 0,55 kali amplitudo hembusan dengan frekuensi sudut 2,4 rad/s. Baterai adalah mekanik permainan dalam persen. Konsumsi per detik saat drone membawa paket adalah 2 + 0,013V² + 0,6|kecepatan vertikal| + 0,5|input laju|.
+Untuk jatuh kuadratik dari keadaan diam, y(t) = H − ln(cosh(√(gc)t))/c. Model juga memisahkan fase naik dan turun saat paket dilepas sambil menanjak. Normal dan Hard memakai z(t) = A sin(1,9t + φ) + 1,5 sin θ + 0,8 sin ρ. Pitch θ dan roll ρ mengubah tinggi sasaran. Pitch juga memutar gambar kapal di sekitar sasaran. Hard menambah angin sinusoidal 0,55 kali amplitudo hembusan dengan frekuensi sudut 2,4 rad/s. Baterai adalah mekanik permainan dalam persen. Konsumsi per detik saat drone membawa paket adalah 2 + 0,013V² + 0,6|kecepatan vertikal| + 0,5|input laju|.
 
 ## Validasi
 
-Dari 6.552 konfigurasi dasar, 67 saran kasar akan meleset jika diuji pada gerak presisi tinggi. Semua menggunakan toleransi 0,25 s. Panduan presisi tinggi mengenai sasaran pada seluruh kombinasi nominal yang diuji. Perhitungan ini memeriksa konsistensi model dan tidak menyatakan tingkat keberhasilan pengiriman nyata.
+Pada 13.104 konfigurasi nominal, 270 saran prediktor meleset ketika diperiksa dengan model kontak. Dari jumlah itu 268 memakai toleransi 0,25 s dan dua memakai Euler dengan h = 0,5 s pada toleransi lebih kecil. [Rincian kegagalan](../bukti/data/prediksi_meleset.csv). Saran kontak presisi mengenai sasaran pada semua kombinasi nominal.
+
+L memilih tiga rute Utara atau tiga rute Selatan. Mode A menggunakan waktu Newton dari integrator pemain dengan batas 7,999 s. D menjaga waktu lepas tetap di Teluk Pagi. Angin acak dapat membuat prediksi nominal menyimpang. Hujan dan kabut hanya efek visual.
+
+Profil V menggunakan laju desain 4,5 m/s dari [Dalkıran dan Kırteke (2024)](https://doi.org/10.30518/jav.1479457). Hambatan vertikal kuadratik memakai cᵧ = g/4,5². Pada uji terpisah dari 47 m, model memerlukan 10,7624 s dibanding pengamatan 11 s. Pesawat bersayap tetap memiliki bentuk dan waktu pembukaan parasut yang berbeda dari asumsi paket. Angka ini hanya pembanding satu percobaan. Lihat [hasil uji](../bukti/data/uav.csv).
 
 ## Referensi
 

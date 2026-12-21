@@ -1,0 +1,213 @@
+"""Menu Lintas Selat. Gambar dan area klik memakai koordinat yang sama."""
+
+from functools import lru_cache
+from math import cos, sin
+from pathlib import Path
+
+import pygame as pg
+
+from .art import DECK, GOLD, INK, MINT, WHITE, box, drone, line, panel, sea, ship, title, txt
+
+PAGES = ("help", "about")
+MENU = ("Main", "How to Play", "About", "Exit")
+MODES = ("Simulation", "Easy", "Normal", "Hard")
+MAIN_RECTS = tuple(pg.Rect(34, 186 + i * 35, 225, 31) for i in range(4))
+MODE_RECTS = tuple(pg.Rect(64, 75 + i * 53, 512, 47) for i in range(4))
+BACK = pg.Rect(461, 298, 115, 25)
+SOUND = pg.Rect(510, 331, 119, 25)
+PALE = "#bcd3e2"
+NAVY = "#102039"
+STEEL = "#1b3452"
+EDGE = "#365876"
+PHOTO = Path(__file__).resolve().parents[1] / "FotoPembuat.png"
+
+
+@lru_cache(maxsize=1)
+def portrait():
+    """Bingkai profil 4:5 pada layar, tanpa mengubah foto asli."""
+    try:
+        source = pg.image.load(str(PHOTO))
+    except (OSError, pg.error):
+        return None
+    w, h = source.get_size()
+    unit = max(1, min(w // 4, h // 5, round(w * 0.155)))
+    area = pg.Rect(
+        (w - 4 * unit) // 2, max(0, min(h - 5 * unit, round(h * 0.017))), 4 * unit, 5 * unit
+    )
+    if not source.get_rect().contains(area):
+        return None
+    return pg.transform.smoothscale(source.subsurface(area), (108, 135))
+
+
+def icon(c, key, x, y, color):
+    """Ikon piksel dalam bidang 14 × 14."""
+    if key == 0:
+        for j in range(6):
+            box(c, color, x + 2 + j * 2, y + 1 + j, 2, 12 - j * 2)
+    elif key == 1:
+        for j in (0, 8):
+            pg.draw.rect(c, color, (x + j, y + 2, 7, 10), 1)
+            box(c, color, x + j + 2, y + 5, 3, 1)
+            box(c, color, x + j + 2, y + 8, 3, 1)
+        box(c, color, x + 7, y + 3, 1, 10)
+    elif key == 2:
+        pg.draw.circle(c, color, (x + 7, y + 4), 3)
+        box(c, color, x + 3, y + 9, 9, 4)
+        box(c, color, x + 1, y + 11, 13, 3)
+    else:
+        line(c, color, x + 7, y, x + 7, y + 6, 2)
+        for j in (1, 13):
+            box(c, color, x + j - 1, y + 4, 2, 7)
+        box(c, color, x + 2, y + 11, 11, 2)
+        for j in (2, 11):
+            box(c, color, x + j, y + 2, 2, 2)
+
+
+def backdrop(g, c):
+    t = g.clock
+    sea(c, 0, t, t * 12)
+    ship(c, 440 + 58 * sin(t * 0.35), t, cos(t * 0.35), 0, DECK + round(3 * sin(t * 2)))
+    drone(c, 429 + 31 * sin(t * 0.65), 129 + 4 * sin(t * 2), t, True, 3)
+
+
+def menu(g, c):
+    backdrop(g, c)
+    if g.mode != "menu":
+        overlay = pg.Surface(c.get_size(), pg.SRCALPHA)
+        overlay.fill((4, 13, 32, 130))
+        c.blit(overlay, (0, 0))
+        panel(c, 39, 23, 562, 317, "#081327", "#081327")
+        panel(c, 39, 19, 562, 317, NAVY, EDGE)
+        headings = {"select": "Pilih Misi", "help": "How to Play", "about": "About"}
+        box(c, MINT, 64, 36, 4, 18)
+        txt(c, headings[g.mode], 78, 30, 23)
+        txt(c, "LINTAS SELAT   /   2.1", 422, 37, 12, MINT)
+        line(c, EDGE, 64, 63, 575, 63)
+        {"select": select, "help": help_page, "about": about}[g.mode](g, c)
+        panel(c, *BACK, STEEL, "#61839d")
+        txt(c, "ESC  Kembali", BACK.centerx, BACK.y + 5, 13, WHITE, True)
+        return
+    panel(c, 33, 12, 223, 19, INK, EDGE)
+    txt(c, "D R O N E   D E L I V E R Y", 145, 15, 12, MINT, True)
+    title(c, 34, 35)
+    for i, (label, rect) in enumerate(zip(MENU, MAIN_RECTS)):
+        focus = g.cursor == i
+        panel(c, *rect.move(0, 2), "#081427", "#081427")
+        panel(c, *rect, GOLD if focus else NAVY, WHITE if focus else EDGE)
+        color = INK if focus else WHITE
+        icon(c, i, rect.x + 14, rect.y + 8, INK if focus else MINT)
+        txt(c, label, rect.x + 43, rect.y + 5, 17, color)
+        if focus:
+            x = rect.right - 23 + int(2 * sin(g.clock * 6))
+            for j in range(5):
+                box(c, INK, x + j, rect.centery - 5 + j, 3, 2)
+                box(c, INK, x + j, rect.centery + 4 - j, 3, 2)
+    box(c, INK, 0, 328, 640, 32)
+    box(c, EDGE, 0, 328, 640, 1)
+    txt(c, "PANAH", 34, 337, 13, MINT)
+    txt(c, "Pilih", 78, 337, 13)
+    txt(c, "ENTER", 141, 337, 13, MINT)
+    txt(c, "Buka", 185, 337, 13)
+    txt(c, "S   Suara " + ("mati" if g.muted else "aktif"), SOUND.centerx, 337, 13, GOLD, True)
+
+
+def select(g, c):
+    hints = (
+        "Ulangi eksperimen dan bandingkan metode dengan Tab.",
+        "Angin tetap dan panduan jarak lengkap.",
+        "Hadapi ombak dan hembusan angin dengan petunjuk terbatas.",
+        "Terbang tanpa bantuan di tengah angin dinamis dan ombak tinggi.",
+    )
+    for i, rect in enumerate(MODE_RECTS):
+        active = i == g.cursor
+        panel(c, *rect, GOLD if active else STEEL, WHITE if active else EDGE)
+        ink = INK if active else WHITE
+        if i:
+            for k in range(3):
+                box(
+                    c,
+                    (INK if active else MINT) if k < i else ("#cb8a2c" if active else EDGE),
+                    rect.x + 14 + k * 6,
+                    rect.y + 30 - 5 * k,
+                    4,
+                    5 + 5 * k,
+                )
+        else:
+            icon(c, 1, rect.x + 14, rect.y + 16, INK if active else MINT)
+        txt(c, ("Adventure  /  " if i else "") + MODES[i], 106, rect.y + 4, 16, ink)
+        txt(c, hints[i], 106, rect.y + 25, 12, INK if active else PALE, False, False)
+        txt(c, ("8", "8", "6", "4")[i] + " paket", 509, rect.y + 6, 13, INK if active else MINT)
+    txt(c, "PANAH   Pilih         ENTER   Mulai", 64, 303, 13, MINT)
+
+
+def help_page(g, c):
+    rows = (
+        (
+            "01   Persiapan",
+            ("Panah", "Atur laju dan tinggi"),
+            ("M E B", "Metode, h, toleransi"),
+            ("C / Q", "Parasut dan hambatan"),
+        ),
+        (
+            "02   Penerbangan",
+            ("Enter", "Terbang"),
+            ("Spasi", "Lepas sebelum 8 detik"),
+            ("Panah", "Kendali Adventure"),
+        ),
+        (
+            "03   Bantuan",
+            ("G / D", "Angin / demo di simulasi"),
+            ("P / S", "Jeda dan suara"),
+            ("H", "Panduan kecuali Hard"),
+        ),
+        (
+            "04   Hasil",
+            ("Tab", "Grafik saat jatuh / tiba"),
+            ("F", "Statistik setelah tiba"),
+            ("R / Esc", "Ulang / kembali ke menu"),
+        ),
+    )
+    for i, (heading, *keys) in enumerate(rows):
+        x, y = 64 + (i % 2) * 260, 76 + (i // 2) * 107
+        panel(c, x, y, 252, 99, STEEL, EDGE)
+        txt(c, heading, x + 10, y + 7, 15, GOLD)
+        for j, (key, desc) in enumerate(keys):
+            txt(c, key, x + 10, y + 32 + j * 20, 12, MINT)
+            txt(c, desc, x + 74, y + 32 + j * 20, 12, WHITE, False, False)
+    txt(c, "L Wilayah   A Auto   V Profil UAV", 64, 304, 13, WHITE)
+
+
+def about(g, c):
+    panel(c, 64, 76, 163, 209, STEEL, EDGE)
+    box(c, MINT, 89, 87, 113, 139)
+    img = portrait()
+    if img is not None:
+        c.blit(img, (91, 89))
+    else:
+        box(c, INK, 91, 89, 109, 135)
+        drone(c, 145, 172, g.clock, True, 1)
+    txt(c, "Roufiel Hadi", 145, 230, 18, WHITE, True)
+    txt(c, "Pengembang", 145, 250, 12, MINT, True)
+    txt(c, "Informatika • POLBAN", 145, 266, 12, MINT, True)
+    txt(c, "Lintas Selat", 248, 76, 22, GOLD)
+    txt(c, "Pengiriman logistik dengan drone", 249, 104, 13, MINT)
+    for j, s in enumerate(
+        (
+            "Terbangkan drone dan kirim paket ke tiga",
+            "kapal bergerak. Perhitungkan angin dan",
+            "ombak agar paket mendarat di zona hijau.",
+        )
+    ):
+        txt(c, s, 249, 128 + j * 16, 14, WHITE, False, False)
+    line(c, EDGE, 249, 185, 575, 185)
+    txt(c, "Di balik simulasi", 249, 194, 15, MINT)
+    for j, s in enumerate(
+        (
+            "Biseksi mencari waktu jatuh. Euler dan RK4",
+            "menghitung jarak. Interpolasi melacak kapal.",
+            "Newton memilih waktu lepas. Monte Carlo",
+            "menaksir peluang paket masuk saat berangin.",
+        )
+    ):
+        txt(c, s, 249, 216 + j * 16, 13, WHITE, False, False)
+    txt(c, "KOMPUTASI NUMERIK   /   PYTHON + PYGAME", 64, 304, 12, PALE)

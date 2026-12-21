@@ -156,7 +156,7 @@ def sea(c, level, t, camera):
         box(c, color, x, y, w, 1 if j % 5 else 2)
 
 
-def ship(c, x, t, direction, level, deck=DECK):
+def ship(c, x, t, direction, level, deck=DECK, pitch=0):
     """Bagian tengah dek hijau berada tepat pada koordinat sasaran."""
     x = round(x)
     s = pg.Surface((144, 66), pg.SRCALPHA)
@@ -198,7 +198,13 @@ def ship(c, x, t, direction, level, deck=DECK):
         box(s, WHITE if int(t * 3) % 2 else MINT, u, 39, 3, 5)
     if direction < 0:
         s = pg.transform.flip(s, True, False)
-    c.blit(s, (x - 72, deck - 43))
+    if pitch:
+        # Putar terhadap sasaran, bukan pusat sprite.
+        pivot = pg.Vector2(0, -10).rotate_rad(-pitch)
+        s = pg.transform.rotate(s, math.degrees(pitch))
+        c.blit(s, s.get_rect(center=(round(x + pivot.x), round(deck + pivot.y))))
+    else:
+        c.blit(s, (x - 72, deck - 43))
     for j in range(32):
         age = (t * 1.4 + j * 0.13) % 1
         box(

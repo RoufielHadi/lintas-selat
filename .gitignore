@@ -13,3 +13,6 @@ docs/template/
 *.spec
 build/
 *.exe
+# Foto pribadi dan pratinjau dengan identitas hanya untuk paket lokal.
+/FotoPembuat.png
+/bukti/gambar/profil-lokal.png

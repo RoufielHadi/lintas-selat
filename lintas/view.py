@@ -1,13 +1,12 @@
 """Tampilan piksel, telemetri, serta grafik perbandingan per penerbangan."""
 
-from math import cos, sin
+from math import degrees, sin
 
 import pygame as pg
 
 from .art import (
     DECK,
     GOLD,
-    INK,
     MINT,
     RED,
     WHITE,
@@ -18,90 +17,10 @@ from .art import (
     parcel,
     sea,
     ship,
-    title,
     txt,
 )
+from .menus import MODES, PAGES, menu
 from .model import RADIUS
-
-MODES = ("Simulation", "Easy", "Normal", "Hard")
-MENU = ("Main", "How to Play", "About", "Exit")
-PAGES = {
-    "help": [
-        (
-            "01   Main > Simulation atau Adventure",
-            "Atur laju dan tinggi dengan panah. Enter untuk terbang.",
-        ),
-        (
-            "02   Spasi melepas paket sebelum 8 detik",
-            "Antarkan ke tiga zona hijau. Batas meleset 1,5 meter.",
-        ),
-        ("03   Adventure", "Tahan panah untuk akselerasi, rem, naik atau turun."),
-        ("04   Saat persiapan", "M metode, E langkah, B toleransi, C parasut, Q hambatan."),
-        ("05   Saat terbang", "P jeda, H bantuan, S suara. Hard tanpa bantuan."),
-        ("06   Setelah tiba", "Tab grafik, F statistik, Enter lanjut, R ulang, Esc menu."),
-    ],
-    "about": [
-        ("Lintas Selat  /  Edisi 2.0", "Roufiel Hadi  •  Teknik Informatika, POLBAN"),
-        ("Navigasi", "Newton mencari waktu lepas. Interpolasi melacak kapal."),
-        ("Fisika", "Biseksi mendeteksi dek. Euler dan RK4 memprediksi jarak."),
-        ("Cuaca", "Monte Carlo memperkirakan risiko angin di Simulation."),
-        ("Sumber", "Morales (2011), Sikorski (1982), Yang dkk. (2026)."),
-        ("Aset orisinal  /  MIT", "Grafis Pygame dan audio sintetis. S untuk suara."),
-    ],
-}
-
-
-def menu(self, c):
-    t = self.clock
-    sea(c, 0, t, t * 12)
-    ship(c, 442 + 65 * sin(t * 0.35), t, cos(t * 0.35), 0, DECK + round(3 * sin(t * 2)))
-    drone(c, 429 + 31 * sin(t * 0.65), 129 + 4 * sin(t * 2), t, True, 3)
-    if self.mode == "select":
-        select(self, c)
-        return
-    if self.mode in PAGES:
-        panel(c, 49, 19, 542, 322)
-        txt(c, "HOW TO PLAY" if self.mode == "help" else "ABOUT", 76, 33, 22, GOLD)
-        for i, (a, b) in enumerate(PAGES[self.mode]):
-            txt(c, a, 76, 68 + i * 40, 13, MINT)
-            txt(c, b, 76, 84 + i * 40, 13, WHITE, False, False)
-        txt(c, "ESC   Kembali ke menu", 76, 312, 13, GOLD)
-        return
-    txt(c, "D R O N E   /   D E L I V E R Y", 42, 19, 12, MINT)
-    title(c, 40, 41)
-    for i, label in enumerate(MENU):
-        on = self.cursor == i
-        y = 197 + 31 * i
-        panel(c, 39, y, 214, 27, GOLD if on else INK, WHITE if on else "#55667b")
-        txt(c, label, 68, y + 5, 15, INK if on else WHITE)
-        if on:
-            txt(c, ">", 49 + int(2 * sin(t * 6)), y + 5, 15, INK)
-            txt(c, "ENTER", 204, y + 7, 11, INK)
-    panel(c, 36, 331, 340, 20)
-    txt(c, "PANAH   Pilih      ENTER   Buka      ESC   Keluar", 40, 334, 12, WHITE)
-
-    panel(c, 487, 330, 132, 21)
-    txt(c, "S  SUARA " + ("MATI" if self.muted else "AKTIF"), 551, 334, 12, GOLD, True)
-
-
-def select(g, c):
-    panel(c, 68, 27, 504, 304)
-    txt(c, "PILIH MISI", 91, 42, 22, GOLD)
-    txt(c, "SIMULASI  /  ADVENTURE", 384, 50, 12, MINT)
-    for i, (a, b) in enumerate(
-        [
-            ("Simulation", "Eksperimen berulang, demo dan panduan Newton."),
-            ("Adventure   /   Easy", "8 paket, angin tetap, bantuan lengkap."),
-            ("Adventure   /   Normal", "6 paket, ombak, hembusan dan bantuan terbatas."),
-            ("Adventure   /   Hard", "4 paket, angin dinamis, ombak tinggi, tanpa bantuan."),
-        ]
-    ):
-        y = 79 + 51 * i
-        focus = g.cursor == i
-        panel(c, 86, y, 468, 46, GOLD if focus else "#193251")
-        txt(c, a, 101, y + 4, 16, INK if focus else MINT)
-        txt(c, b, 101, y + 24, 13, INK if focus else WHITE)
-    txt(c, "PANAH   Pilih      ENTER   Mulai      ESC   Kembali", 320, 296, 13, WHITE, True)
 
 
 def stats(g, c):
@@ -177,7 +96,14 @@ def comparison(g, c):
             GOLD,
         )
     else:
-        txt(c, "Skor memakai kontak RK4 terperinci.   TAB   Tutup", 70, 241, 13, GOLD)
+        txt(
+            c,
+            f"{'Auto' if g.auto else 'Lepas'} {g.live.method}  {g.release:.4f} s    Kontak {offsets[-1]:+.3f} m    TAB Tutup",
+            70,
+            241,
+            13,
+            GOLD,
+        )
 
 
 def cargo(c, x, y, t, chute):
@@ -210,7 +136,28 @@ def scene(g, c):
 
     sea(c, g.level, g.clock, camera * 6)
     deck = DECK - round(g.weather.deck(t) * 6)
-    ship(c, screen(sx), g.clock, r.positions[1] - r.positions[0], g.level, deck)
+    pitch, roll = g.weather.attitude(t)
+    direction = 1 if r.ship(min(t + 0.00001, 14)) > r.ship(max(0, t - 0.00001)) else -1
+    ship(c, screen(sx), g.clock, direction, g.level, deck, pitch)
+    if g.region and g.level > 0:
+        for j in range(48 + 32 * g.level):
+            y = (j * 59 + g.clock * 168) % 245 + 48
+            x = (j * 103 + g.clock * g.wind * 8) % 640
+            line(c, "#9bb8cf", x, y, x + g.wind * 0.25, y + 4)
+    if g.region and g.level == 0:
+        for j in range(4):
+            mist = pg.Surface((640, 22), pg.SRCALPHA)
+            mist.fill((215, 235, 248, 30))
+            c.blit(mist, (0, 160 + j * 21 + 6 * sin(g.clock + j)))
+    if g.mode == "ready" and not g.history:
+        panel(c, 12, 53, 190, 24)
+        txt(c, "L   Wilayah " + ("Selatan" if g.region else "Utara"), 23, 58, 13, GOLD)
+    if not g.adventure and g.mode == "ready":
+        panel(c, 390, 53, 230, 24)
+        txt(c, "V   Profil UAV  " + ("4,5 m/s" if g.cfg.field else "mati"), 401, 58, 13, MINT)
+    if g.weather.wave:
+        panel(c, 392, 53, 228, 24)
+        txt(c, f"Pitch {degrees(pitch):+4.1f}°   Roll {degrees(roll):+4.1f}°", 404, 58, 13, MINT)
     wind = g.wind + g.weather.breeze(t)
     for j in range(9):
         if abs(wind) > 0.2:
@@ -272,31 +219,33 @@ def draw(g, c):
     cfg = g.live
     panel(c, 8, 278, 624, 76)
     if g.mode == "ready":
-        txt(
-            c,
-            f"{cfg.speed} m/s   {cfg.altitude} m   {cfg.method}   h {cfg.h} s   ε {cfg.tol:g} s   "
-            + ("Kuadratik" if cfg.quadratic else "Linear")
-            + ("   Parasut" if cfg.chute else "   Bebas"),
-            20,
-            285,
-            13,
-            MINT,
-        )
-        txt(
-            c,
-            "Panah: laju/tinggi   M Metode   E Langkah   B Toleransi   Q Drag   C Parasut",
-            20,
-            306,
-            12,
-        )
-        msg = "ENTER Terbang    S Suara    ESC Menu"
-        if not g.adventure:
-            msg += (
-                "    G Angin "
-                + ("acak" if g.gust else "tetap")
-                + ("    D Demo" if g.level == 0 else "")
+        options = [
+            ("← → LAJU", f"{cfg.speed} m/s"),
+            ("↑ ↓ TINGGI", f"{cfg.altitude} m"),
+            ("M METODE", cfg.method),
+            ("E LANGKAH", f"{cfg.h} s"),
+            ("B TOLERANSI", f"{cfg.tol:.5f}".rstrip("0") + " s"),
+            ("Q DRAG X" if cfg.field else "Q HAMBATAN", "Kuadratik" if cfg.quadratic else "Linear"),
+            ("C PARASUT", "UAV" if cfg.field else "Aktif" if cfg.chute else "Mati"),
+        ]
+        for x, (label, value) in zip((20, 98, 180, 260, 345, 446, 548), options):
+            txt(c, label, x, 284, 11, MINT)
+            txt(c, value, x, 300, 14)
+        line(c, "#365876", 20, 321, 619, 321)
+        txt(c, "ENTER   Terbang", 20, 328, 14, GOLD)
+        if g.adventure:
+            txt(c, "Tahan panah untuk bermanuver", 177, 329, 12, WHITE)
+        else:
+            txt(c, "G   Angin " + ("acak" if g.gust else "tetap"), 177, 329, 12, WHITE)
+            txt(
+                c,
+                "A Auto" + ("    D Demo" if g.level == g.region == 0 else ""),
+                319,
+                329,
+                12,
+                WHITE,
             )
-        txt(c, msg, 20, 327, 13, GOLD)
+        txt(c, "S Suara    ESC Menu", 486, 329, 12, WHITE)
     elif g.mode == "run":
         if g.adventure:
             delta = g.prediction.offset(g.route, g.elapsed)
@@ -337,7 +286,11 @@ def draw(g, c):
             box(c, WHITE, 21 + 590 * g.elapsed / 8, 306, 3, 16)
         txt(
             c,
-            "DEMO   Otomatis pada 2,625 s" if g.demo else "SPASI   Lepas paket",
+            "DEMO   Otomatis pada 2,625 s"
+            if g.demo
+            else f"AUTO  {cfg.method}  {g.trigger:.3f} s"
+            if g.auto
+            else "SPASI   Lepas paket",
             20,
             328,
             14,
