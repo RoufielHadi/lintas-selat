@@ -3,10 +3,23 @@
 import pygame as pg
 
 from lintas.gameplay import Game
+from lintas.runtime import Audio
 
 
 def main():
+    pg.mixer.pre_init(22050, -16, 1, 512)
     pg.init()
+    import sys
+
+    if "--smoke-test" in sys.argv:
+        game = Game()
+        game.start()
+        game.key(pg.K_d)
+        for _ in range(300):
+            game.update(1 / 60)
+        game.draw(pg.Surface((640, 360)))
+        pg.quit()
+        raise SystemExit(0 if game.hit and game.mode == "result" else 1)
     width = min(
         1280,
         max(
@@ -18,9 +31,17 @@ def main():
     canvas = pg.Surface((640, 360))
     pg.display.set_caption("Lintas Selat | Drone Delivery")
     clock = pg.time.Clock()
-    game = Game()
+    game = Game(save=True)
+    audio = Audio()
+    previous = None
+    alpha = 0
+    fade = pg.Surface((640, 360))
+    fade.fill("#111d32")
     while game.running:
         dt = min(clock.tick(60) / 1000, 0.1)
+        if game.mode == "run" and game.adventure:
+            held = pg.key.get_pressed()
+            game.steer(held[pg.K_RIGHT] - held[pg.K_LEFT], held[pg.K_UP] - held[pg.K_DOWN])
         game.update(dt)
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -35,7 +56,15 @@ def main():
                     event.pos[1] * 360 // window.get_height(),
                     event.type == pg.MOUSEBUTTONDOWN,
                 )
+        audio.sync(game)
         game.draw(canvas)
+        if previous != game.mode and game.mode in ("menu", "select", "ready", "help", "about"):
+            alpha = 180
+        previous = game.mode
+        if alpha > 0:
+            fade.set_alpha(int(alpha))
+            canvas.blit(fade, (0, 0))
+            alpha = max(0, alpha - 950 * dt)
         pg.transform.scale(canvas, window.get_size(), window)
         pg.display.flip()
     pg.quit()

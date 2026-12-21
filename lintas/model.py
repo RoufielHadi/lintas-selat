@@ -1,7 +1,7 @@
-"""Semua jarak dalam meter dan semua waktu dalam detik."""
+"""Gerak dua sumbu dalam SI. Pisahkan prediksi HUD dari kontak fisik."""
 
-from dataclasses import dataclass
-from math import expm1
+from dataclasses import dataclass, replace
+from math import atan, cos, cosh, expm1, log, log1p, sin, sqrt
 from random import Random
 
 G, K = 9.81, 0.2
@@ -19,7 +19,6 @@ class Route:
     gust: float
 
     def ship(self, t):
-        """Interpolasi linier antartitik rute dalam koordinat dunia."""
         if not 0 <= t <= TIMES[-1]:
             raise ValueError("Waktu di luar rute kapal")
         for i, end in enumerate(TIMES[1:]):
@@ -35,67 +34,111 @@ ROUTES = (
 )
 
 
-def height(t, altitude):
-    """Paket dilepas tanpa kecepatan awal vertikal."""
-    return altitude - G / K * (t + expm1(-K * t) / K)
-
-
-def flight_time(altitude, tol):
-    a, b, count = 0.0, 6.0, 0
-    if not 1e-12 <= tol <= 0.5 or not 0 < altitude <= 30:
-        raise ValueError("Toleransi atau tinggi tidak sah")
-    while (b - a) / 2 > tol:
-        m = (a + b) / 2
-        count += 1
-        if height(m, altitude) > 0:
-            a = m
-        else:
-            b = m
-    return (a + b) / 2, count
-
-
-def exact_x(t, speed, wind):
-    """Jarak mendatar analitik untuk validasi."""
-    return wind * t - (speed - wind) * expm1(-K * t) / K
-
-
-def step(x, v, wind, dt, method):
-    """Satu langkah sistem (x', v') = (v, k(wind-v))."""
-
-    def slope(speed):
-        return speed, K * (wind - speed)
-
-    a, b = slope(v)
-    if method == "Euler":
-        return x + dt * a, v + dt * b
-    if method != "RK4":
-        raise ValueError("Metode harus Euler atau RK4.")
-    c, d = slope(v + dt * b / 2)
-    e, f = slope(v + dt * d / 2)
-    g, j = slope(v + dt * f)
-    return x + dt * (a + 2 * c + 2 * e + g) / 6, v + dt * (b + 2 * d + 2 * f + j) / 6
-
-
-def horizontal(vx, wind, duration, h, method):
-    if not 0.001 <= h <= 0.5 or not 0 < duration <= 6:
-        raise ValueError("Langkah atau durasi di luar batas.")
-    states = [(0.0, 0.0, vx)]
-    t, x = 0.0, 0.0
-    while t < duration:
-        end = min(duration, len(states) * h)
-        x, vx = step(x, vx, wind, end - t, method)
-        t = end
-        states.append((t, x, vx))
-    return states
-
-
 @dataclass(frozen=True)
 class Config:
     speed: float = 10
     altitude: float = 16
     method: str = "Euler"
-    h: float = STEPS[0]
-    tol: float = TOLS[0]
+    h: float = 0.02
+    tol: float = 0.001
+    quadratic: bool = False
+    chute: bool = False
+    climb: float = 0.0
+
+    @property
+    def drag(self):
+        # Kedua hukum memberi percepatan sama pada laju relatif 10 m/s.
+        return (0.85 if self.chute else K) / (10 if self.quadratic else 1)
+
+
+@dataclass(frozen=True)
+class Weather:
+    wave: float = 0.0
+    phase: float = 0.0
+    swing: float = 0.0
+
+    def deck(self, t):
+        return self.wave * sin(1.9 * t + self.phase)
+
+    def breeze(self, t):
+        return self.swing * sin(2.4 * t + self.phase)
+
+
+def height(t, altitude, cfg=None):
+    """Solusi vertikal dengan hambatan per sumbu. Arah positif ke atas."""
+    cfg = cfg or Config()
+    k, v = cfg.drag, cfg.climb
+    if not cfg.quadratic:
+        return altitude - (v + G / k) * expm1(-k * t) / k - G * t / k
+    terminal = sqrt(G / k)
+    omega = G / terminal
+    # Integralkan fase naik sampai puncak, lalu fase turun dari keadaan diam.
+    if v > 0:
+        theta = atan(v / terminal)
+        rise = min(t, theta / omega)
+        altitude += log(cos(theta - omega * rise) / cos(theta)) / k
+        t -= rise
+        v = 0.0
+    from math import sinh
+
+    return altitude - log(cosh(omega * t) - v / terminal * sinh(omega * t)) / k
+
+
+def flight_time(altitude, tol, cfg=None, weather=Weather(), release=0.0):
+    a, b, n = 0.0, 6.0, 0
+
+    def gap(t):
+        return height(t, altitude, cfg) - weather.deck(release + t)
+
+    if not 1e-12 <= tol <= 0.5 or not 0 < altitude <= 30 or not gap(0) > 0 > gap(b):
+        raise ValueError("Selang atau toleransi tidak sah")
+    while (b - a) / 2 > tol:
+        m = (a + b) / 2
+        n += 1
+        if gap(m) > 0:
+            a = m
+        else:
+            b = m
+    return (a + b) / 2, n
+
+
+def exact_x(t, speed, wind, cfg=None):
+    cfg = cfg or Config()
+    v, k = speed - wind, cfg.drag
+    if cfg.quadratic:
+        return wind * t + (1 if v >= 0 else -1) * log1p(k * abs(v) * t) / k
+    return wind * t - v * expm1(-k * t) / k
+
+
+def step(x, v, wind, dt, method, cfg=None, weather=Weather(), time=0):
+    cfg = cfg or Config()
+
+    def slope(u, s):
+        rel = wind + weather.breeze(time + s) - u
+        return u, cfg.drag * rel * (abs(rel) if cfg.quadratic else 1)
+
+    a, b = slope(v, 0)
+    if method == "Euler":
+        return x + dt * a, v + dt * b
+    if method != "RK4":
+        raise ValueError("Metode tidak dikenal")
+    c, d = slope(v + dt * b / 2, dt / 2)
+    e, f = slope(v + dt * d / 2, dt / 2)
+    g, j = slope(v + dt * f, dt)
+    return x + dt * (a + 2 * c + 2 * e + g) / 6, v + dt * (b + 2 * d + 2 * f + j) / 6
+
+
+def horizontal(cfg, wind, duration, weather, release):
+    if not 0.001 <= cfg.h <= 0.5 or not 0 < duration <= 6:
+        raise ValueError("Langkah tidak sah")
+    t, x, v = 0.0, 0.0, cfg.speed
+    states = [(t, x, v)]
+    while t < duration:
+        end = min(duration, len(states) * cfg.h)
+        x, v = step(x, v, wind, end - t, cfg.method, cfg, weather, release + t)
+        t = end
+        states.append((t, x, v))
+    return states
 
 
 @dataclass
@@ -105,6 +148,9 @@ class Flight:
     t: float
     splits: int
     states: list
+    weather: Weather
+    release: float
+    origin: float
 
     @property
     def distance(self):
@@ -112,38 +158,61 @@ class Flight:
 
     @property
     def error(self):
-        return abs(self.distance - exact_x(self.t, self.config.speed, self.wind))
+        if self.weather.swing:
+            ref = horizontal(
+                replace(self.config, method="RK4", h=0.001),
+                self.wind,
+                self.t,
+                self.weather,
+                self.release,
+            )[-1][1]
+        else:
+            ref = exact_x(self.t, self.config.speed, self.wind, self.config)
+        return abs(self.distance - ref)
 
     def point(self, t):
-        if t >= self.t:
-            return self.distance, 0.0
+        """Posisi relatif horizontal dan ketinggian dunia sejak pelepasan."""
         cfg = self.config
-        s, x, v = self.states[min(int(t / cfg.h), len(self.states) - 2)]
-        x, _ = step(x, v, self.wind, t - s, cfg.method)
-        return x, max(0.0, height(t, cfg.altitude))
+        if t >= self.t:
+            return self.distance, self.weather.deck(self.release + self.t)
+        i = min(int(t / cfg.h), len(self.states) - 2)
+        s, x, v = self.states[i]
+        x, _ = step(x, v, self.wind, t - s, cfg.method, cfg, self.weather, self.release + s)
+        return x, height(t, cfg.altitude, cfg)
 
     def offset(self, route, release):
-        return self.config.speed * release + self.distance - route.ship(release + self.t)
+        return (
+            self.origin
+            + self.config.speed * (release - self.release)
+            + self.distance
+            - route.ship(release + self.t)
+        )
 
 
-def simulate(cfg, wind):
-    t, n = flight_time(cfg.altitude, cfg.tol)
-    states = horizontal(cfg.speed, wind, t, cfg.h, cfg.method)
-    return Flight(cfg, wind, t, n, states)
+def simulate(cfg, wind, weather=Weather(), release=0.0, origin=None):
+    t, n = flight_time(cfg.altitude, cfg.tol, cfg, weather, release)
+    states = horizontal(cfg, wind, t, weather, release)
+    return Flight(
+        cfg, wind, t, n, states, weather, release, cfg.speed * release if origin is None else origin
+    )
+
+
+def contact(cfg, wind, weather=Weather(), release=0.0, origin=None):
+    """Skor dan animasi selalu memakai waktu kontak yang dipertajam."""
+    return simulate(replace(cfg, method="RK4", h=0.005, tol=1e-9), wind, weather, release, origin)
 
 
 def optimal_release(route, flight, limit=8):
-    """Newton untuk meminimalkan kuadrat selisih pada setiap ruas rute."""
+    """Satu langkah Newton per ruas untuk prediksi angin konstan dan dek rata."""
     best, loss = 0.0, float("inf")
     for i, end in enumerate(TIMES[1:]):
         lo = max(0.0, TIMES[i] - flight.t)
         hi = min(limit, end - flight.t)
         if hi < lo:
             continue
-        ship_speed = (route.positions[i + 1] - route.positions[i]) / (end - TIMES[i])
-        slope = flight.config.speed - ship_speed
+        u = (route.positions[i + 1] - route.positions[i]) / (end - TIMES[i])
+        slope = flight.config.speed - u
         delta = flight.offset(route, lo)
-        # J' = 2 delta slope, J'' = 2 slope². Ruas datar memakai ujung kiri.
         r = lo if abs(slope) < 1e-12 else min(hi, max(lo, lo - delta / slope))
         value = flight.offset(route, r) ** 2
         if value < loss:
@@ -152,16 +221,22 @@ def optimal_release(route, flight, limit=8):
 
 
 def wind_samples(route, flight, n=256, seed=42):
-    """Perubahan jarak terhadap satu realisasi angin per lemparan.
-
-    Sistem dan kedua integrator bersifat afin dalam w. Selisih dua simulasi
-    memberi sensitivitas eksak sehingga estimasi dapat diperbarui tiap frame.
-    """
     if n < 1:
-        raise ValueError("Jumlah sampel harus positif")
+        raise ValueError("Jumlah sampel tidak sah")
     rng = Random(seed)
-    slope = simulate(flight.config, flight.wind + 1).distance - flight.distance
-    return [slope * rng.uniform(-route.gust, route.gust) for _ in range(n)]
+
+    def distance(delta):
+        return (
+            horizontal(
+                flight.config, flight.wind + delta, flight.t, flight.weather, flight.release
+            )[-1][1]
+            - flight.distance
+        )
+
+    # Hanya hambatan linear yang memberi jarak afin terhadap angin.
+    slope = distance(1)
+    draws = [rng.uniform(-route.gust, route.gust) for _ in range(n)]
+    return [distance(x) if flight.config.quadratic else slope * x for x in draws]
 
 
 def probability(offset, samples):

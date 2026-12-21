@@ -1,18 +1,24 @@
+test_adventure (test_game.Tests.test_adventure) ... ok
 test_angin_jeda (test_game.Tests.test_angin_jeda) ... ok
+test_audio (test_game.Tests.test_audio) ... ok
 test_batas (test_game.Tests.test_batas) ... ok
 test_biseksi (test_game.Tests.test_biseksi) ... ok
 test_demo (test_game.Tests.test_demo) ... ok
 test_eksperimen (test_game.Tests.test_eksperimen) ... ok
 test_euler_rk4 (test_game.Tests.test_euler_rk4) ... ok
+test_gelombang_parasut_drag (test_game.Tests.test_gelombang_parasut_drag) ... ok
 test_interpolasi (test_game.Tests.test_interpolasi) ... ok
 test_kehabisan_paket (test_game.Tests.test_kehabisan_paket) ... ok
+test_kontak_presisi (test_game.Tests.test_kontak_presisi) ... ok
 test_konvergensi (test_game.Tests.test_konvergensi) ... ok
 test_menang (test_game.Tests.test_menang) ... ok
 test_menu (test_game.Tests.test_menu) ... ok
 test_monte_carlo (test_game.Tests.test_monte_carlo) ... ok
 test_newton (test_game.Tests.test_newton) ... ok
+test_rekor (test_game.Tests.test_rekor) ... ok
+test_skenario_terulang (test_game.Tests.test_skenario_terulang) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 0.477s
+Ran 19 tests in 8.678s
 
 OK

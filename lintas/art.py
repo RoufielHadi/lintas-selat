@@ -156,7 +156,7 @@ def sea(c, level, t, camera):
         box(c, color, x, y, w, 1 if j % 5 else 2)
 
 
-def ship(c, x, t, direction, level):
+def ship(c, x, t, direction, level, deck=DECK):
     """Bagian tengah dek hijau berada tepat pada koordinat sasaran."""
     x = round(x)
     s = pg.Surface((144, 66), pg.SRCALPHA)
@@ -198,19 +198,19 @@ def ship(c, x, t, direction, level):
         box(s, WHITE if int(t * 3) % 2 else MINT, u, 39, 3, 5)
     if direction < 0:
         s = pg.transform.flip(s, True, False)
-    c.blit(s, (x - 72, DECK - 43))
+    c.blit(s, (x - 72, deck - 43))
     for j in range(32):
         age = (t * 1.4 + j * 0.13) % 1
         box(
             c,
             "#91e5d5" if j % 2 else WHITE,
             x - direction * (50 + age * 61),
-            SEA + 4 + age * 9 + (j % 6),
+            deck + SEA - DECK + 4 + age * 9 + (j % 6),
             8 * (1 - age),
             1,
         )
     for j in range(3):
-        box(c, MINT, x - 6 + j * 2, DECK - 13 + j * 2 + 2 * math.sin(t * 4), 12 - j * 4, 2)
+        box(c, MINT, x - 6 + j * 2, deck - 13 + j * 2 + 2 * math.sin(t * 4), 12 - j * 4, 2)
 
 
 def parcel(c, x, y, p=1):

@@ -10,3 +10,6 @@ __pycache__/
 .env*
 dist/
 docs/template/
+*.spec
+build/
+*.exe

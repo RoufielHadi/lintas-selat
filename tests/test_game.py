@@ -17,6 +17,8 @@ from lintas.model import (
     Config,
     G,
     K,
+    Weather,
+    contact,
     flight_time,
     height,
     optimal_release,
@@ -25,6 +27,7 @@ from lintas.model import (
     step,
     wind_samples,
 )
+from lintas.runtime import Audio, record
 
 OUT = Path(__file__).resolve().parents[1] / "bukti"
 R = ROUTES[0]
@@ -163,7 +166,10 @@ class Tests(unittest.TestCase):
                 "kapal_m",
                 "selisih_m",
                 "galat_integrasi_m",
-                "status",
+                "prediksi",
+                "T_kontak",
+                "selisih_kontak_m",
+                "hasil",
             ]
         ]
         for name, keys, hit in [
@@ -185,9 +191,10 @@ class Tests(unittest.TestCase):
             if not keys:
                 frame(g, "lintasan")
             g.update(5)
-            self.assertEqual(g.hit, hit)
+            self.assertTrue(g.hit)
+            self.assertEqual(abs(g.prediction.offset(R, RELEASE)) <= RADIUS, hit)
             frame(g, name)
-            q = g.flight
+            q = g.prediction
             rows.append(
                 [
                     name,
@@ -200,10 +207,13 @@ class Tests(unittest.TestCase):
                     q.splits,
                     len(q.states) - 1,
                     10 * RELEASE + q.distance,
-                    R.ship(g.elapsed),
-                    g.offset,
+                    R.ship(RELEASE + q.t),
+                    q.offset(R, RELEASE),
                     q.error,
                     "masuk" if hit else "meleset",
+                    g.flight.t,
+                    g.offset,
+                    "masuk" if g.hit else "meleset",
                 ]
             )
             if name == "rk4":
@@ -215,6 +225,7 @@ class Tests(unittest.TestCase):
     def test_menang(self):
         for method in ("Euler", "RK4"):
             g = Game()
+            g.key(pg.K_RETURN)
             g.key(pg.K_RETURN)
             if method == "RK4":
                 g.key(pg.K_m)
@@ -276,3 +287,120 @@ class Tests(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 call()
+
+    def test_kontak_presisi(self):
+        # Regresi 6.552 kombinasi seluruh menu simulasi awal.
+        from itertools import product
+
+        from lintas.model import STEPS
+
+        count = 0
+        for r, v, H, m, h, tol in product(
+            ROUTES, range(8, 15), range(12, 25), ["Euler", "RK4"], STEPS, TOLS
+        ):
+            cfg = Config(v, H, m, h, tol)
+            pred = simulate(cfg, r.wind)
+            s = optimal_release(r, pred)
+            actual = contact(cfg, r.wind, release=s)
+            self.assertLess(abs(height(actual.t, H)), 1e-6)
+            corrected = optimal_release(r, actual)
+            self.assertLess(abs(actual.offset(r, corrected)), 1e-7)
+            self.assertLess(abs(actual.point(actual.t - 1e-6)[1]), 0.00005)
+            self.assertLess(actual.error, 1e-8)
+            count += int(abs(actual.offset(r, s)) > RADIUS)
+        self.assertEqual(count, 67)
+
+    def test_gelombang_parasut_drag(self):
+        rows = [["kuadratik", "parasut", "T_s", "jarak_m", "selisih_m"]]
+        for quad in (False, True):
+            for chute in (False, True):
+                cfg = replace(BASE, quadratic=quad, chute=chute)
+                q = contact(cfg, 0, release=RELEASE)
+                self.assertLess(q.error, 1e-7)
+                rows.append([quad, chute, q.t, q.distance, q.offset(R, RELEASE)])
+                for climb in (-3, 0, 3):
+                    weather = Weather(0.95, 1, 3)
+                    cfg2 = replace(cfg, climb=climb)
+                    a = contact(cfg2, -3, weather, 2)
+                    self.assertAlmostEqual(height(a.t, 16, cfg2), weather.deck(a.t + 2), places=6)
+                    self.assertLess(a.error, 1e-6)
+        table("fisika", rows)
+
+    def test_adventure(self):
+        for i, budget in enumerate((8, 6, 4), 1):
+            g = Game()
+            g.key(pg.K_RETURN)
+            frame(g, "pilih")
+            g.mouse(130, 90 + i * 51, True)
+            self.assertEqual((g.choice, g.left), (i, budget))
+            g.key(pg.K_c)
+            g.key(pg.K_q)
+            g.key(pg.K_RETURN)
+            g.steer(1, 1)
+            g.update(0.5)
+            self.assertGreater(g.live.speed, 10)
+            self.assertGreater(g.live.altitude, 16)
+            energy = g.battery
+            g.key(pg.K_p)
+            g.update(1)
+            self.assertEqual(g.battery, energy)
+            g.key(pg.K_p)
+            g.steer(-1, 0)
+            g.update(0.5)
+            self.assertAlmostEqual(g.live.speed, 10)
+            g.steer(0, 0)
+            g.update(1.6)
+            g.key(pg.K_SPACE)
+            g.update(1.3)
+            # Pastikan HUD berfungsi saat simulasi berjalan.
+            g.draw(pg.Surface((640, 360)))
+            g.update(5)
+            self.assertIn(g.mode, ("result", "lose"))
+        g.start(3, seed=19)
+        g.key(pg.K_h)
+        self.assertFalse(g.guide)
+        g.battery = 0.01
+        g.key(pg.K_RETURN)
+        g.update(0.1)
+        self.assertEqual(g.mode, "lose")
+
+    def test_skenario_terulang(self):
+        g = Game()
+        for choice in (1, 2, 3):
+            g.start(choice, seed=19)
+            g.key(pg.K_c)
+            g.key(pg.K_RETURN)
+            g.update(2)
+            g.key(pg.K_SPACE)
+            g.update(1.3)
+            frame(g, "adventure" + str(choice))
+            first = g.flight.distance
+            g.start(choice, seed=19)
+            g.key(pg.K_c)
+            g.key(pg.K_RETURN)
+            g.update(2)
+            g.key(pg.K_SPACE)
+            self.assertEqual(first, g.flight.distance)
+
+    def test_audio(self):
+        g = Game()
+        audio = Audio()
+        audio.sync(g)
+        g.key(pg.K_s)
+        self.assertTrue(g.muted)
+        g.start()
+        audio.sync(g)
+        if audio.ok:
+            self.assertEqual(audio.bg.get_volume(), 0)
+            self.assertGreater(audio.motor.get_length(), 0.9)
+
+    def test_rekor(self):
+        from uuid import uuid4
+
+        path = OUT / "data" / (uuid4().hex + ".tmp")
+        try:
+            self.assertEqual(record("Hard", 90, path), (90, True))
+            self.assertEqual(record("Hard", 40, path), (90, True))
+            self.assertEqual(record("Normal", 14, path), (14, True))
+        finally:
+            path.unlink(missing_ok=True)

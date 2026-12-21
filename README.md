@@ -1,60 +1,65 @@
-# Lintas Selat • Drone Delivery
+# Lintas Selat 2.0
 
-Antarkan paket dari drone ke tiga kapal bergerak dengan delapan paket. Perhatikan arah kapal dan angin sebelum melepas muatan. Pusat paket harus mendarat dalam jarak 1,5 m dari pusat dek hijau.
+[![Windows CI](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml/badge.svg)](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml)
+[Unduh rilis Windows](https://github.com/RoufielHadi/lintas-selat/releases/latest) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
 
-![Cuplikan dari menu hingga pengiriman pertama](bukti/gambar/demo.gif)
+Antarkan paket dari drone ke tiga kapal bergerak. Bidik bagian tengah dek hijau dalam batas ±1,5 m. Perhatikan arah kapal, tinggi gelombang dan angin. Parasut memperlambat jatuhnya paket sekaligus mengubah jarak mendatar.
 
-## Menjalankan game
+![Cuplikan permainan Adventure](bukti/gambar/demo.gif)
 
-Gunakan Python 3.13 dan Pygame 2.6.1. Dari folder yang memuat game.py, jalankan di PowerShell.
+## Mulai bermain
+
+Di Windows x64, jalankan LintasSelat.exe dari rilis. Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
 
 ```powershell
 python -m pip install -r requirements.txt
 python game.py
 ```
 
-Pilih **Main** dengan mouse atau tombol panah dan Enter. Tekan Enter lagi untuk terbang. Di Teluk Pagi, coba lepas paket sekitar 2,48 s dengan setelan awal. Tekan Tab setelah paket jatuh untuk membandingkan hasil Euler dan RK4.
+Pilih **Main**, pilih mode, lalu tekan Enter untuk memulai penerbangan. Lepas paket dengan Spasi sebelum detik ke-8. Tekan Enter setelah hasil muncul. Tiga kiriman berhasil menyelesaikan permainan. Paket yang terlewat atau meleset tetap terpakai. Setiap kiriman masuk menghasilkan 50–100 poin.
 
-| Tahap | Kontrol |
+| Mode | Paket | Kondisi |
+|---|---:|---|
+| Simulation | 8 | Rute tetap, eksperimen terulang, panduan Newton, risiko Monte Carlo |
+| Adventure Easy | 8 | Posisi awal acak, angin nominal, prediksi selisih lengkap |
+| Adventure Normal | 6 | Hembusan per paket, ombak 0,45 m, petunjuk terbatas |
+| Adventure Hard | 4 | Angin berubah terhadap waktu, ombak 0,95 m, tanpa bantuan |
+
+Adventure dimulai dengan daya 100%. Manuver dan laju tinggi menguras daya lebih cepat. Baterai habis sebelum pelepasan mengakhiri misi. Rekor per mode disimpan di %LOCALAPPDATA%/LintasSelat/records.json pada Windows atau di folder pengguna jika LOCALAPPDATA tidak tersedia.
+
+| Tahap | Tombol |
 |---|---|
-| Menu | ↑ ↓ dan Enter atau klik Main, How to Play, About, Exit |
-| Persiapan | ← → mengatur laju 8–14 m/s, ↑ ↓ mengatur tinggi 12–24 m |
-| Metode | M mengganti Euler/RK4, E memilih langkah, B memilih toleransi |
-| Angin | G mengaktifkan satu hembusan acak per paket. Nilainya tetap selama jatuh |
-| Misi | Enter terbang, Spasi melepas, P menjeda, H menampilkan atau menyembunyikan petunjuk |
-| Hasil | Tab membandingkan, Enter lanjut, R mulai ulang, Esc kembali ke menu |
-| Demo | D saat persiapan rute pertama melepas otomatis pada 2,625 s |
+| Menu | Klik atau ↑ ↓ dan Enter. How to Play berisi petunjuk dan About memuat kredit |
+| Persiapan | ← → laju, ↑ ↓ tinggi, C parasut, Q hambatan linear/kuadratik |
+| Prediksi | M Euler/RK4, E langkah, B toleransi, G hembusan Simulation |
+| Penerbangan Adventure | Tahan ← → untuk rem/akselerasi, ↑ ↓ untuk naik/turun |
+| Misi | Spasi melepas, P jeda, H bantuan kecuali Hard, S suara, R ulang, Esc menu |
+| Saat paket jatuh atau setelah tiba | Tab membuka grafik selisih. F setelah tiba membuka statistik |
 
-Setiap lintasan dimulai kembali pada waktu rute nol. Melewati batas delapan detik menghabiskan satu paket. Setiap kiriman yang masuk memberi 50–100 poin sesuai ketepatan. Jika hembusan dimatikan, simulasi memakai angin nominal. Indikator peluang tetap menampilkan risiko jika hembusan terjadi.
+## Demo praktikum
 
-## Eksperimen
+Dari Main pilih Simulation. Tekan R sebelum setiap percobaan. Di rute pertama, D melepas otomatis pada 2,625 s. Tekan Tab untuk melihat grafik.
 
-Tekan R untuk kembali ke setelan awal sebelum setiap baris. Gunakan D setelah menekan tombol tambahan.
+| Tombol | Metode | Prediksi selisih | Kontak aktual model |
+|---|---|---:|---:|
+| D | Euler 0,02 s | +1,135 m | +1,112 m |
+| B D | Euler, toleransi 0,25 s | +1,803 m | +1,112 m |
+| E D | Euler 0,5 s | +1,778 m | +1,112 m |
+| E M D | RK4 0,5 s | +1,109 m | +1,112 m |
 
-| Kasus | Tombol tambahan | Selisih terhadap dek | Hasil |
-|---|---|---:|---|
-| A | Tanpa perubahan | +1,135 m | Masuk |
-| B | B | +1,803 m | Meleset |
-| C | E | +1,778 m | Meleset |
-| D | E lalu M | +1,109 m | Masuk |
+![Grafik perbandingan](bukti/gambar/banding.png)
 
-A–B menguji toleransi biseksi. A–C menguji langkah Euler. C–D menguji pengaruh metode. Jalankan `python uji.py` untuk memperbarui 13 tes, lima tabel CSV, log dan tangkapan layar tanpa membuka jendela.
+Pada waktu lepas yang identik, prediksi dapat berubah sementara skor tetap konsisten. Tombol C lalu D memperagakan pengaruh fisik parasut pada waktu lepas yang sama. Gunakan Enter untuk memainkan sendiri dan ikuti zona hijau.
 
-- [Metode, asumsi dan hasil](docs/metode.md)
-- [Hasil simulasi](bukti/data/hasil.csv) dan [konvergensi](bukti/data/konvergensi.csv)
-- [Interpolasi kapal](bukti/data/interpolasi.csv), [risiko angin](bukti/data/risiko.csv), [optimasi waktu](bukti/data/optimasi.csv)
-- [Log pengujian](bukti/data/pengujian.txt)
+## Pengujian dan distribusi
 
-## Struktur proyek
+Jalankan `python uji.py` untuk 19 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan enam tabel CSV dalam bukti/. GIF merupakan rekaman terpisah. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
 
-| Lokasi | Isi |
-|---|---|
-| game.py | Titik masuk, event dan tampilan |
-| lintas/art.py | Sprite pixel art, rotor, ombak, awan, kota dan efek paralaks |
-| lintas/gameplay.py | Menu, kontrol, aturan dan panel perbandingan |
-| lintas/model.py | Model gerak dan fungsi numerik |
-| tests/test_game.py | Uji unit, skenario dan ekspor bukti |
-| bukti/ | Data numerik, cuplikan dan tangkapan layar |
-| docs/ | Dokumentasi teknis |
+```powershell
+python -m pip install pyinstaller==6.12.0
+python -m PyInstaller --noconfirm --onefile --windowed --name LintasSelat --exclude-module numpy game.py
+```
 
-Seluruh ilustrasi digambar langsung dengan Pygame pada kanvas 640 × 360. Game menggunakan font monospace sistem dan dapat dimainkan secara luring setelah instalasi. Ini adalah simulasi pendidikan dua dimensi. Parameter permainan tidak dikalibrasi untuk operasi drone di laut.
+Berkas Windows ada di dist/. Aset visual dan audio dibuat melalui kode. Game dapat berjalan tanpa audio jika perangkat tidak tersedia. Proyek ini merupakan simulasi pendidikan dua dimensi. Parameter tidak dikalibrasi untuk penerbangan nyata.
+
+[Hasil](bukti/data/hasil.csv) · [Model fisika](bukti/data/fisika.csv) · [Konvergensi](bukti/data/konvergensi.csv) · [Interpolasi](bukti/data/interpolasi.csv) · [Risiko](bukti/data/risiko.csv) · [Optimasi](bukti/data/optimasi.csv) · [Log](bukti/data/pengujian.txt)

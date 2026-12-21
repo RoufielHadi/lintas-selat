@@ -1,84 +1,85 @@
-"""Pengendali misi, menu dan tampilan simulasi."""
+"""Alur permainan dan kendali terbang."""
 
 from dataclasses import replace
-from math import cos, sin
+from math import pi
 from random import Random
 
 import pygame as pg
 
-from .art import (
-    DECK,
-    GOLD,
-    INK,
-    MINT,
-    RED,
-    WHITE,
-    box,
-    drone,
-    line,
-    panel,
-    parcel,
-    sea,
-    ship,
-    title,
-    txt,
-)
 from .model import (
     RADIUS,
     ROUTES,
     STEPS,
     TOLS,
     Config,
+    Weather,
+    contact,
     optimal_release,
     probability,
     simulate,
     wind_samples,
 )
+from .runtime import record
+from .view import PAGES, draw
 
-MENU = ("Main", "How to Play", "About", "Exit")
-PAGES = {
-    "help": [
-        ("01   Siapkan drone", "Kiri/kanan mengatur laju. Atas/bawah mengatur tinggi."),
-        ("02   Enter untuk terbang", "Perhatikan jarak kapal dan indikator waktu pelepasan."),
-        ("03   Spasi untuk melepas", "Paket mewarisi laju drone. Bidik zona hijau ±1,5 m."),
-        ("04   Antarkan tiga paket", "Tersedia 8 paket. Enter mengulang rute atau lanjut."),
-        ("Kontrol tambahan", "H bantuan   P jeda   Tab hasil   Esc menu   R ulang"),
-        ("Saat persiapan", "M metode   E langkah   B toleransi   G hembusan acak"),
-    ],
-    "about": [
-        ("Lintas Selat   /   Drone Delivery", "Simulasi logistik maritim untuk Komputasi Numerik."),
-        ("Pengembang", "Roufiel Hadi   •   Teknik Informatika, POLBAN"),
-        ("Fisika", "Biseksi mencari waktu jatuh. Euler/RK4 menghitung jarak."),
-        ("Navigasi", "Interpolasi posisi kapal dan optimasi waktu dengan Newton."),
-        ("Risiko", "Monte Carlo menaksir peluang saat angin berubah."),
-        ("Referensi", "Morales (2011), Sikorski (1982), Yang dkk. (2026)."),
-    ],
-}
+MODES = ("Simulation", "Easy", "Normal", "Hard")
 
 
 class Game:
-    def __init__(self):
+    def __init__(self, save=False):
+        self.save = save
         self.clock = 0.0
         self.mode = "menu"
-        self.cursor = 0
+        self.cursor = self.choice = 0
         self.running = True
-        self.paused = False
+        self.muted = self.paused = self.hit = False
 
-    def start(self):
+    def start(self, choice=0, seed=None):
+        self.choice = choice
+        self.adventure = choice != 0
+        self.rng = Random(seed if self.adventure else 42)
         self.cfg = Config()
-        self.level, self.left, self.score = 0, 8, 0
-        self.guide, self.gust = True, False
-        self.prepare()
+        self.level, self.left, self.score = 0, (8, 8, 6, 4)[choice], 0
+        self.battery = 100.0
+        self.history = []
+        self.guide = choice < 3
+        self.gust = choice >= 2
+        self.new_pass()
 
-    def prepare(self):
+    def new_pass(self):
         self.mode, self.paused, self.compare = "ready", False, False
         self.elapsed, self.release, self.fx = 0.0, None, 0.0
         self.route = ROUTES[self.level]
+        self.hit = self.demo = False
+        self.reason = ""
+        self.steer(0, 0)
+        self.tilt = 0.0
+        self.phase = 0.0
+        self.summary = False
+        self.x = 0.0
+        if self.adventure:
+            shift = self.rng.uniform(-3, 3)
+            self.route = replace(
+                self.route, positions=tuple(p + shift for p in self.route.positions)
+            )
+            self.phase = self.rng.uniform(0, 2 * pi)
+        self.weather = Weather(
+            (0, 0, 0.45, 0.95)[self.choice],
+            self.phase,
+            self.route.gust * 0.55 if self.choice == 3 else 0,
+        )
+        self.wind = self.route.wind
+        self.prepare()
+
+    def prepare(self):
+        self.live = self.cfg
         self.flight = simulate(self.cfg, self.route.wind)
-        self.best = optimal_release(self.route, self.flight)
-        self.samples = wind_samples(self.route, self.flight)
-        self.hit = False
-        self.demo = False
+        self.estimated = optimal_release(self.route, self.flight)
+        self.nominal = contact(self.cfg, self.route.wind)
+        self.best = optimal_release(self.route, self.nominal)
+        self.samples = wind_samples(self.route, self.flight) if not self.adventure else []
+        self.prediction = self.flight
+        self.chart = []
 
     def configure(self, k):
         cfg = self.cfg
@@ -96,88 +97,152 @@ class Game:
             self.cfg = replace(cfg, h=STEPS[(STEPS.index(cfg.h) + 1) % len(STEPS)])
         elif k == pg.K_b:
             self.cfg = replace(cfg, tol=TOLS[(TOLS.index(cfg.tol) + 1) % len(TOLS)])
-        elif k == pg.K_g:
+        elif k == pg.K_q:
+            self.cfg = replace(cfg, quadratic=not cfg.quadratic)
+        elif k == pg.K_c:
+            self.cfg = replace(cfg, chute=not cfg.chute)
+        elif k == pg.K_g and not self.adventure:
             self.gust = not self.gust
+        else:
+            return
         self.prepare()
+
+    def steer(self, horizontal, vertical):
+        self.throttle, self.lift = horizontal, vertical
+
+    def launch(self):
+        self.mode = "run"
+        if self.gust:
+            amp = self.route.gust
+            rng = self.rng if self.adventure else Random(700 + self.left - 1)
+            self.wind += rng.uniform(-amp, amp)
 
     def drop(self):
         self.release = self.elapsed
         self.left -= 1
-        if self.gust:
-            amp = self.route.gust
-            wind = self.route.wind + Random(700 + self.left).uniform(-amp, amp)
-            self.flight = simulate(self.cfg, wind)
+        args = (self.wind, self.weather, self.release, self.x)
+        self.flight = contact(self.live, *args)
+        self.chart = [simulate(replace(self.live, method=m), *args) for m in ("Euler", "RK4")]
+        self.prediction = self.chart[int(self.live.method == "RK4")]
+        self.chart_errors = [q.error for q in self.chart]
         self.mode = "drop"
 
     def key(self, k):
         enter = k in (pg.K_RETURN, pg.K_KP_ENTER)
-        if self.mode == "menu":
+        if k == pg.K_s:
+            self.muted = not self.muted
+            return
+        if self.mode in ("menu", "select"):
             if k in (pg.K_DOWN, pg.K_UP):
                 self.cursor = (self.cursor + (1 if k == pg.K_DOWN else -1)) % 4
             elif enter or k == pg.K_SPACE:
-                if self.cursor == 0:
-                    self.start()
+                if self.mode == "select":
+                    self.start(self.cursor)
+                    self.cursor = 0
                 elif self.cursor == 3:
                     self.running = False
                 else:
-                    self.mode = ("", "help", "about")[self.cursor]
+                    self.mode = ("select", "help", "about")[self.cursor]
             elif k == pg.K_ESCAPE:
-                self.running = False
+                if self.mode == "menu":
+                    self.running = False
+                else:
+                    self.mode, self.cursor = "menu", 0
         elif self.mode in PAGES or k == pg.K_ESCAPE:
             if enter or k == pg.K_ESCAPE:
-                self.mode = "menu"
-                self.paused = False
+                self.mode, self.paused = "menu", False
         elif k == pg.K_r:
-            self.start()
+            self.start(self.choice)
         elif k == pg.K_p and self.mode in ("run", "drop"):
             self.paused = not self.paused
         elif self.paused:
             return
-        elif k == pg.K_h:
+        elif k == pg.K_h and self.choice < 3:
             self.guide = not self.guide
         elif self.mode == "ready":
-            if k == pg.K_d and self.level == 0:
+            if k == pg.K_d and self.level == 0 and not self.adventure:
                 self.demo = True
-                self.mode = "run"
+                self.launch()
             elif enter:
-                self.mode = "run"
+                self.launch()
             else:
                 self.configure(k)
+        elif self.mode == "drop" and k == pg.K_TAB:
+            self.compare = not self.compare
         elif self.mode == "run" and k == pg.K_SPACE and not self.demo:
             self.drop()
         elif self.mode in ("result", "win", "lose"):
             if k == pg.K_TAB and self.release is not None:
                 self.compare = not self.compare
+                self.summary = False
+            elif k == pg.K_f:
+                self.summary = not self.summary
+                self.compare = False
             elif enter:
                 if self.mode == "result":
                     self.level += int(self.hit)
-                    self.prepare()
+                    self.new_pass()
                 else:
                     self.mode = "menu"
 
     def mouse(self, x, y, click):
         if self.mode == "menu" and 39 <= x <= 253 and 197 <= y < 321 and (y - 197) % 31 < 27:
             self.cursor = (y - 197) // 31
-            if click:
-                self.key(pg.K_RETURN)
+        elif self.mode == "select" and 86 <= x <= 554 and 79 <= y < 283:
+            self.cursor = (y - 79) // 51
         elif click and self.mode in PAGES:
             self.key(pg.K_ESCAPE)
+            return
+        else:
+            return
+        if click:
+            self.key(pg.K_RETURN)
+
+    def pilot(self, dt):
+        if not self.adventure:
+            self.x = self.elapsed * self.cfg.speed
+            return
+        # Sub-langkah kecil agar akselerasi dan konsumsi energi stabil pada FPS rendah.
+        while dt > 0:
+            d = min(dt, 1 / 120)
+            v = self.live.speed
+            u = max(6, min(18, v + 4 * self.throttle * d))
+            self.x += (v + u) * d / 2
+            climb = self.live.climb
+            climb += max(-8 * d, min(8 * d, 3 * self.lift - climb))
+            h = max(10, min(24, self.live.altitude + d * climb))
+            if h in (10, 24):
+                climb = 0.0
+            self.tilt += (self.throttle * 11 - self.tilt) * d * 6
+            self.live = replace(self.live, speed=u, altitude=h, climb=climb)
+            self.battery = max(
+                0.0,
+                self.battery
+                - d * (2 + 0.013 * u * u + 0.6 * abs(climb) + 0.5 * abs(self.throttle)),
+            )
+            dt -= d
+        if self.guide:
+            self.prediction = simulate(self.live, self.wind, self.weather, self.elapsed, self.x)
 
     def update(self, dt):
         if self.paused:
             return
         self.clock += dt
         if self.mode == "run":
-            self.elapsed = min(8.0, self.elapsed + dt)
+            before = self.elapsed
+            self.elapsed = min(2.625 if self.demo else 8.0, before + dt)
+            self.pilot(self.elapsed - before)
             if self.demo and self.elapsed >= 2.625:
-                remainder = self.elapsed - 2.625
-                self.elapsed = 2.625
                 self.drop()
-                self.elapsed += remainder
-            elif self.elapsed >= 8:
+                dt = max(0, dt - (self.elapsed - before))
+            elif self.elapsed >= 8 or self.battery <= 0:
                 self.left -= 1
+                self.reason = "Baterai habis" if self.battery <= 0 else "Melewati batas 8 detik"
                 self.finish(False)
-        elif self.mode == "drop":
+                return
+            else:
+                return
+        if self.mode == "drop":
             end = self.release + self.flight.t
             self.elapsed = min(end, self.elapsed + dt)
             if self.elapsed >= end:
@@ -188,206 +253,27 @@ class Game:
 
     def finish(self, hit):
         self.hit = hit
-        if hit:
-            self.score += 100 - round(50 * abs(self.offset) / RADIUS)
-        self.mode = (
-            "win" if hit and self.level == 2 else "lose" if not hit and not self.left else "result"
+        points = 100 - round(50 * abs(self.offset) / RADIUS) if hit else 0
+        self.score += points
+        self.history.append(
+            (self.level, self.release, self.offset if self.release is not None else None, points)
         )
+        self.mode = (
+            "win"
+            if hit and self.level == 2
+            else "lose"
+            if self.battery <= 0 or (not hit and not self.left)
+            else "result"
+        )
+        self.best_score, self.saved = self.score, False
+        if self.mode != "result":
+            if self.save:
+                self.best_score, self.saved = record(MODES[self.choice], self.score)
+            self.summary = True
+            self.compare = False
 
-    def menu(self, c):
-        t = self.clock
-        sea(c, 0, t, t * 12)
-        ship(c, 442 + 65 * sin(t * 0.35), t, cos(t * 0.35), 0)
-        drone(c, 429 + 31 * sin(t * 0.65), 129 + 4 * sin(t * 2), t, True, 3)
-        if self.mode in PAGES:
-            panel(c, 49, 19, 542, 322)
-            txt(c, "HOW TO PLAY" if self.mode == "help" else "ABOUT", 76, 33, 22, GOLD)
-            for i, (a, b) in enumerate(PAGES[self.mode]):
-                txt(c, a, 76, 68 + i * 40, 13, MINT)
-                txt(c, b, 76, 84 + i * 40, 13, WHITE, False, False)
-            txt(c, "ESC   Kembali ke menu", 76, 312, 13, GOLD)
-            return
-        txt(c, "D R O N E   /   D E L I V E R Y", 42, 19, 12, MINT)
-        title(c, 40, 41)
-        for i, label in enumerate(MENU):
-            on = self.cursor == i
-            y = 197 + 31 * i
-            panel(c, 39, y, 214, 27, GOLD if on else INK, WHITE if on else "#55667b")
-            txt(c, label, 68, y + 5, 15, INK if on else WHITE)
-            if on:
-                txt(c, ">", 49 + int(2 * sin(t * 6)), y + 5, 15, INK)
-                txt(c, "ENTER", 204, y + 7, 11, INK)
-        panel(c, 36, 331, 340, 20)
-        txt(c, "PANAH   Pilih      ENTER   Buka      ESC   Keluar", 40, 334, 12, WHITE)
-
-    def comparison(self, c):
-        panel(c, 82, 82, 476, 143)
-        txt(c, f"SIMULASI ULANG   •   t jatuh {self.flight.t:.6f} s", 99, 95, 15, GOLD)
-        txt(c, "Metode     Jarak      Galat X      Selisih     Hasil", 99, 122, 13, MINT)
-        for i, m in enumerate(("Euler", "RK4")):
-            q = simulate(replace(self.cfg, method=m), self.flight.wind)
-            dx = q.offset(self.route, self.release)
-            msg = f"{m:8} {q.distance:7.3f} m   {q.error:.2e} m   {dx:+6.3f} m    "
-            txt(c, msg + ("Masuk" if abs(dx) <= RADIUS else "Meleset"), 99, 143 + 20 * i, 13, WHITE)
-        txt(c, "Galat X terhadap jarak analitik pada waktu yang sama.", 99, 194, 12, MINT)
+    def chance(self):
+        return probability(self.flight.offset(self.route, self.elapsed), self.samples)
 
     def draw(self, c):
-        if self.mode == "menu" or self.mode in PAGES:
-            self.menu(c)
-            return
-        cfg, r, q = self.cfg, self.route, self.flight
-        t = self.elapsed
-        sx = r.ship(t)
-        dx = cfg.speed * t
-        camera = min(dx * 0.8 - 23, sx - 16)
-        if self.release is not None:
-            px, py = q.point(t - self.release)
-            px += self.release * cfg.speed
-            camera = max(camera, px - 91)
-        screen = lambda world: round((world - camera) * 6)
-        sea(c, self.level, self.clock, camera * 6)
-        ship(c, screen(sx), self.clock, r.positions[1] - r.positions[0], self.level)
-        if q.wind:
-            for j in range(8):
-                u = (j * 143 + self.clock * 18 * q.wind - camera * 6) % 675 - 20
-                line(c, "#fff1cf", u, 78 + j * 15, u + q.wind * 2, 78 + j * 15)
-        drone(c, screen(dx), DECK - cfg.altitude * 6, self.clock, self.release is None)
-        done = self.mode in ("result", "win", "lose")
-        if self.release is not None:
-            for j in range(0, 25, 2):
-                s = q.t * j / 24
-                if s > t - self.release:
-                    break
-                x, y = q.point(s)
-                box(c, WHITE, screen(self.release * cfg.speed + x), DECK - y * 6 + 4, 2, 2)
-            x, y = screen(px), DECK - py * 6
-            if not done or self.hit or self.fx < 0.45 or abs(self.offset) < 12:
-                parcel(c, x, y - 5 if done else y)
-            if done and self.fx < 1:
-                for j in range(26):
-                    a = self.fx
-                    box(
-                        c,
-                        (GOLD, MINT, WHITE)[j % 3] if self.hit else "#9feeff",
-                        x + sin(j * 13) * a * 42,
-                        DECK - a * (40 + j * 3) + 108 * a * a,
-                        2,
-                        3,
-                    )
-        panel(c, 8, 7, 624, 40)
-        fields = [
-            (21, f"RUTE 0{self.level + 1} / 03", r.name),
-            (166, "KAPAL", f"{sx:.1f} m"),
-            (263, "ANGIN", f"{q.wind:+.1f} m/s"),
-            (381, "PAKET", str(self.left) + " / 8"),
-            (477, "SKOR", str(self.score)),
-            (553, "WAKTU", f"{t:.2f} s"),
-        ]
-        for x, a, b in fields:
-            txt(c, a, x, 11, 11, MINT)
-            txt(c, b, x, 24, 15)
-        panel(c, 8, 278, 624, 76)
-        if self.mode == "ready":
-            txt(
-                c,
-                f"Laju {cfg.speed} m/s    Tinggi {cfg.altitude} m    Angin {'acak' if self.gust else 'tetap'}    {cfg.method}    h {cfg.h} s    ε {cfg.tol:g} s",
-                20,
-                286,
-                13,
-                MINT,
-            )
-            txt(
-                c,
-                "← → Laju   ↑ ↓ Tinggi   G Angin   M Metode   E Langkah   B Toleransi",
-                20,
-                306,
-                13,
-            )
-            txt(
-                c,
-                "ENTER   Terbang      H   Bantuan "
-                + ("aktif" if self.guide else "mati")
-                + "    ESC Menu"
-                + ("    D Demo" if self.level == 0 else ""),
-                20,
-                328,
-                14,
-                GOLD,
-            )
-        elif not done:
-            if self.mode == "run":
-                offset = q.offset(r, t)
-                chance = probability(offset, self.samples)
-                msg = (
-                    f"Saran {self.best:.2f} s    Peluang saat ada hembusan {chance:.0%}"
-                    if self.guide
-                    else "Amati gerak dek dan laju drone."
-                )
-                txt(c, msg, 22, 287, 14, MINT)
-                box(c, "#385070", 22, 311, 590, 6)
-                if self.guide:
-                    for j in range(295):
-                        if abs(q.offset(r, j * 8 / 295)) <= RADIUS:
-                            box(c, MINT, 22 + 2 * j, 310, 2, 8)
-                box(c, WHITE, 21 + 590 * t / 8, 306, 3, 16)
-                txt(
-                    c,
-                    "DEMO   Otomatis pada 2,625 s"
-                    if self.demo
-                    else "SPASI   Lepas sekarang"
-                    if self.guide and abs(offset) <= RADIUS
-                    else "SPASI   Lepas paket",
-                    22,
-                    327,
-                    15,
-                    GOLD,
-                )
-            else:
-                txt(
-                    c, f"Paket mengudara    {t - self.release:.2f} / {q.t:.3f} s", 22, 291, 16, MINT
-                )
-                txt(
-                    c,
-                    f"{cfg.method}    {len(q.states) - 1} langkah    Biseksi {q.splits} iterasi",
-                    22,
-                    322,
-                    14,
-                )
-            txt(c, "P   Jeda    ESC   Menu", 435, 328, 13)
-        else:
-            note = (
-                "SEMUA TERKIRIM"
-                if self.mode == "win"
-                else "PAKET HABIS"
-                if self.mode == "lose"
-                else "TEPAT SASARAN"
-                if self.hit
-                else "MELESET"
-            )
-            txt(c, note, 21, 287, 16, MINT if self.hit else RED)
-            if self.release is None:
-                txt(c, "Batas waktu pelepasan 8 detik terlewati.", 21, 307, 13)
-            else:
-                txt(c, f"Selisih {self.offset:+.3f} m    Lepas {self.release:.3f} s", 216, 287, 14)
-                txt(
-                    c,
-                    f"Paket {px:.3f} m    Dek {sx:.3f} m    {cfg.method}    TAB   Bandingkan",
-                    21,
-                    307,
-                    13,
-                )
-            txt(
-                c,
-                "ENTER   "
-                + ("Lanjut" if self.mode == "result" else "Menu")
-                + "      R   Ulang dari awal      ESC   Menu",
-                21,
-                329,
-                13,
-                GOLD,
-            )
-            if self.compare:
-                self.comparison(c)
-        if self.paused:
-            panel(c, 176, 144, 288, 49)
-            txt(c, "JEDA    P untuk melanjutkan", 320, 159, 16, GOLD, True)
+        draw(self, c)
