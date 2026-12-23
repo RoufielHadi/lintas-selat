@@ -21,8 +21,13 @@ test_profil_uav (test_game.Tests.test_profil_uav) ... ok
 test_rekor (test_game.Tests.test_rekor) ... ok
 test_skenario_terulang (test_game.Tests.test_skenario_terulang) ... ok
 test_sudut_dek (test_game.Tests.test_sudut_dek) ... ok
+test_gudang (test_voyage.VoyageTests.test_gudang) ... ok
+test_jalur (test_voyage.VoyageTests.test_jalur) ... ok
+test_reaksi (test_voyage.VoyageTests.test_reaksi) ... ok
+test_rintangan (test_voyage.VoyageTests.test_rintangan) ... ok
+test_simpan (test_voyage.VoyageTests.test_simpan) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 24.168s
+Ran 28 tests in 36.732s
 
 OK

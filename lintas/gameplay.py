@@ -22,11 +22,14 @@ from .model import (
 )
 from .runtime import record
 from .view import draw
+from .voyage import Voyage, load_stars
 
 
-class Game:
+class Game(Voyage):
     def __init__(self, save=False):
         self.save = save
+        self.mission = None
+        self.stars = load_stars() if save else {}
         self.clock = 0.0
         self.mode = "menu"
         self.cursor = self.choice = 0
@@ -34,6 +37,7 @@ class Game:
         self.muted = self.paused = self.hit = False
 
     def start(self, choice=0, seed=None):
+        self.mission = None
         self.choice = choice
         self.adventure = choice != 0
         self.rng = Random(seed if self.adventure else 42)
@@ -136,11 +140,21 @@ class Game:
         if k == pg.K_s:
             self.muted = not self.muted
             return
+        if self.mode == "board" or self.mission:
+            self.voyage_key(k)
+            return
+        if self.mode == "select" and k == pg.K_k and self.cursor:
+            self.start(self.cursor)
+            self.cursor = 0
+            return
         if self.mode in ("menu", "select"):
             if k in (pg.K_DOWN, pg.K_UP):
                 self.cursor = (self.cursor + (1 if k == pg.K_DOWN else -1)) % 4
             elif enter or k == pg.K_SPACE:
                 if self.mode == "select":
+                    if self.cursor:
+                        self.board(self.cursor)
+                        return
                     self.start(self.cursor)
                     self.cursor = 0
                 elif self.cursor == 3:
@@ -200,6 +214,9 @@ class Game:
                     self.mode = "menu"
 
     def mouse(self, x, y, click):
+        if self.mode == "board" or self.mission:
+            self.voyage_mouse(x, y, click)
+            return
         if click and self.mode == "menu" and SOUND.collidepoint(x, y):
             self.key(pg.K_s)
             return
@@ -226,7 +243,8 @@ class Game:
             u = max(6, min(18, v + 4 * self.throttle * d))
             self.x += (v + u) * d / 2
             climb = self.live.climb
-            climb += max(-8 * d, min(8 * d, 3 * self.lift - climb))
+            acc, rate = (14, 4.5) if self.mission else (8, 3)
+            climb += max(-acc * d, min(acc * d, rate * self.lift - climb))
             h = max(10, min(24, self.live.altitude + d * climb))
             if h in (10, 24):
                 climb = 0.0
@@ -245,6 +263,8 @@ class Game:
         if self.paused:
             return
         self.clock += dt
+        if self.mission and self.voyage_tick(dt):
+            return
         if self.mode == "run":
             before = self.elapsed
             self.elapsed = min(self.trigger if self.demo or self.auto else 8.0, before + dt)
@@ -280,6 +300,9 @@ class Game:
                 points,
             )
         )
+        if self.mission:
+            self.settle(hit)
+            return
         self.mode = (
             "win"
             if hit and self.level == 2

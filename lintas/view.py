@@ -19,6 +19,7 @@ from .art import (
     ship,
     txt,
 )
+from .harbor import campaign_view, landscape, obstacles
 from .menus import MODES, PAGES, menu
 from .model import RADIUS
 
@@ -135,6 +136,8 @@ def scene(g, c):
         return round((v - camera) * 6)
 
     sea(c, g.level, g.clock, camera * 6)
+    if g.mission:
+        landscape(g, c, camera)
     deck = DECK - round(g.weather.deck(t) * 6)
     pitch, roll = g.weather.attitude(t)
     direction = 1 if r.ship(min(t + 0.00001, 14)) > r.ship(max(0, t - 0.00001)) else -1
@@ -149,13 +152,13 @@ def scene(g, c):
             mist = pg.Surface((640, 22), pg.SRCALPHA)
             mist.fill((215, 235, 248, 30))
             c.blit(mist, (0, 160 + j * 21 + 6 * sin(g.clock + j)))
-    if g.mode == "ready" and not g.history:
+    if g.mode == "ready" and not g.history and not g.mission:
         panel(c, 12, 53, 190, 24)
         txt(c, "L   Wilayah " + ("Selatan" if g.region else "Utara"), 23, 58, 13, GOLD)
     if not g.adventure and g.mode == "ready":
         panel(c, 390, 53, 230, 24)
         txt(c, "V   Profil UAV  " + ("4,5 m/s" if g.cfg.field else "mati"), 401, 58, 13, MINT)
-    if g.weather.wave:
+    if g.weather.wave and not g.mission:
         panel(c, 392, 53, 228, 24)
         txt(c, f"Pitch {degrees(pitch):+4.1f}°   Roll {degrees(roll):+4.1f}°", 404, 58, 13, MINT)
     wind = g.wind + g.weather.breeze(t)
@@ -165,6 +168,8 @@ def scene(g, c):
                 j * 143 + g.clock * 18 * g.wind - camera * 6 + sin(t * 2) * g.weather.swing * 6
             ) % 675 - 20
             line(c, "#fff1cf", x, 78 + j * 15, x + wind * 2, 78 + j * 15)
+    if g.mission:
+        obstacles(g, c, screen)
     body = pg.Surface((78, 64), pg.SRCALPHA)
     drone(body, 39, 32, g.clock, g.release is None)
     body = pg.transform.rotate(body, -g.tilt)
@@ -197,9 +202,9 @@ def scene(g, c):
     panel(c, 8, 6, 624, 40)
     fields = [
         (20, MODES[g.choice].upper(), r.name),
-        (159, "DEK", f"{sx:.1f} m"),
+        (159, "KIRIM", f"{g.leg}/{g.mission.total}") if g.mission else (159, "DEK", f"{sx:.1f} m"),
         (247, "ANGIN", f"{wind:+.1f} m/s"),
-        (352, "PAKET", g.left),
+        (352, "SORTI" if g.mission else "PAKET", g.left),
         (415, "SKOR", g.score),
         (483, "DAYA", f"{g.battery:.0f}%" if g.adventure else "∞"),
         (558, "WAKTU", f"{t:.2f} s"),
@@ -212,6 +217,9 @@ def scene(g, c):
 
 
 def draw(g, c):
+    if g.mode == "board" or g.mission:
+        campaign_view(g, c, scene, comparison)
+        return
     if g.mode in ("menu", "select", *PAGES):
         menu(g, c)
         return

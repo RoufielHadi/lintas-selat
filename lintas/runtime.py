@@ -77,6 +77,15 @@ class Audio:
             "miss": sound(
                 0.42, lambda t: (rng.uniform(-1, 1) + 0.4 * sin(tau * 84 * t)) * (1 - t / 0.42) ** 2
             ),
+            "load": sound(
+                0.35, lambda t: sin(tau * (330 if t < 0.18 else 495) * t) * max(0, 1 - t / 0.35)
+            ),
+            "win": sound(
+                0.88,
+                lambda t: (
+                    sin(tau * (523, 659, 784, 1047)[min(3, int(t / 0.22))] * t) * (1 - t / 0.88)
+                ),
+            ),
             "click": sound(0.07, lambda t: 0.5 * sin(tau * 560 * t) * (1 - t / 0.07)),
         }
         self.bg.play(-1)
@@ -86,12 +95,14 @@ class Audio:
         if not self.ok:
             return
         active = not g.muted and not g.paused
-        flying = g.mode in ("run", "drop")
+        flying = g.mode in ("run", "drop", "return")
         self.bg.set_volume((0.23 if flying else 0.52) if active else 0)
         self.motor.set_volume((0.19 + g.cfg.speed * 0.009) if flying and active else 0)
         if active and self.last and self.last != g.mode:
             k = "hit" if g.hit else "miss"
             if g.mode not in ("win", "lose", "result"):
                 k = "drop" if g.mode == "drop" else "click"
+            if g.mode in ("load", "win"):
+                k = g.mode
             self.sfx[k].play()
         self.last = g.mode

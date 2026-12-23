@@ -69,7 +69,15 @@ def main():
                 )
         audio.sync(game)
         game.draw(canvas)
-        if previous != game.mode and game.mode in ("menu", "select", "ready", "help", "about"):
+        if previous != game.mode and game.mode in (
+            "menu",
+            "select",
+            "ready",
+            "help",
+            "about",
+            "board",
+            "dock",
+        ):
             alpha = 180
         previous = game.mode
         if alpha > 0:

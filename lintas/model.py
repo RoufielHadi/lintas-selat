@@ -48,6 +48,7 @@ class Config:
     chute: bool = False
     climb: float = 0.0
     field: bool = False
+    mass: float = 1.0
 
     @property
     def vertical_drag(self):
@@ -57,7 +58,7 @@ class Config:
     @property
     def drag(self):
         # Kedua hukum memberi percepatan sama pada laju relatif 10 m/s.
-        return (0.85 if self.chute else K) / (10 if self.quadratic else 1)
+        return (0.85 if self.chute else K) / ((10 if self.quadratic else 1) * self.mass)
 
 
 @dataclass(frozen=True)

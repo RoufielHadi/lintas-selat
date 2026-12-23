@@ -10,7 +10,7 @@ from .art import DECK, GOLD, INK, MINT, WHITE, box, drone, line, panel, sea, shi
 
 PAGES = ("help", "about")
 MENU = ("Main", "How to Play", "About", "Exit")
-MODES = ("Simulation", "Easy", "Normal", "Hard")
+MODES = ("Simulation", "Easy", "Medium", "Hard")
 MAIN_RECTS = tuple(pg.Rect(34, 186 + i * 35, 225, 31) for i in range(4))
 MODE_RECTS = tuple(pg.Rect(64, 75 + i * 53, 512, 47) for i in range(4))
 BACK = pg.Rect(461, 298, 115, 25)
@@ -81,7 +81,7 @@ def menu(g, c):
         headings = {"select": "Pilih Misi", "help": "How to Play", "about": "About"}
         box(c, MINT, 64, 36, 4, 18)
         txt(c, headings[g.mode], 78, 30, 23)
-        txt(c, "LINTAS SELAT   /   2.1", 422, 37, 12, MINT)
+        txt(c, "LINTAS SELAT   /   3.0", 422, 37, 12, MINT)
         line(c, EDGE, 64, 63, 575, 63)
         {"select": select, "help": help_page, "about": about}[g.mode](g, c)
         panel(c, *BACK, STEEL, "#61839d")
@@ -114,9 +114,9 @@ def menu(g, c):
 def select(g, c):
     hints = (
         "Ulangi eksperimen dan bandingkan metode dengan Tab.",
-        "Angin tetap dan panduan jarak lengkap.",
-        "Hadapi ombak dan hembusan angin dengan petunjuk terbatas.",
-        "Terbang tanpa bantuan di tengah angin dinamis dan ombak tinggi.",
+        "Belajar muat dan terbang. Waktu bidik lebih panjang.",
+        "Angin menguat. Hindari burung, kabel dan tiang.",
+        "Rintangan ganda, badai dan tambahan muatan.",
     )
     for i, rect in enumerate(MODE_RECTS):
         active = i == g.cursor
@@ -136,34 +136,34 @@ def select(g, c):
             icon(c, 1, rect.x + 14, rect.y + 16, INK if active else MINT)
         txt(c, ("Adventure  /  " if i else "") + MODES[i], 106, rect.y + 4, 16, ink)
         txt(c, hints[i], 106, rect.y + 25, 12, INK if active else PALE, False, False)
-        txt(c, ("8", "8", "6", "4")[i] + " paket", 509, rect.y + 6, 13, INK if active else MINT)
-    txt(c, "PANAH   Pilih         ENTER   Mulai", 64, 303, 13, MINT)
+        txt(c, "12 level" if i else "8 paket", 509, rect.y + 6, 13, INK if active else MINT)
+    txt(c, "ENTER Mulai     K Klasik (Adventure)", 64, 303, 13, MINT)
 
 
 def help_page(g, c):
     rows = (
         (
             "01   Persiapan",
-            ("Panah", "Atur laju dan tinggi"),
-            ("M E B", "Metode, h, toleransi"),
-            ("C / Q", "Parasut dan hambatan"),
+            ("← →", "Pilih peti sesuai order"),
+            ("Enter", "Muat lalu terbang"),
+            ("↑ ↓", "Hindari zona merah"),
         ),
         (
             "02   Penerbangan",
-            ("Enter", "Terbang"),
-            ("Spasi", "Lepas sebelum 8 detik"),
-            ("Panah", "Kendali Adventure"),
+            ("← →", "Rem atau percepat"),
+            ("Spasi", "Lepas di zona hijau"),
+            ("Panah", "Naik atau turun"),
         ),
         (
             "03   Bantuan",
             ("G / D", "Angin / demo di simulasi"),
             ("P / S", "Jeda dan suara"),
-            ("H", "Panduan kecuali Hard"),
+            ("M E B", "Metode / h / toleransi"),
         ),
         (
             "04   Hasil",
             ("Tab", "Grafik saat jatuh / tiba"),
-            ("F", "Statistik setelah tiba"),
+            ("Enter", "Kembali / level baru"),
             ("R / Esc", "Ulang / kembali ke menu"),
         ),
     )
@@ -174,7 +174,7 @@ def help_page(g, c):
         for j, (key, desc) in enumerate(keys):
             txt(c, key, x + 10, y + 32 + j * 20, 12, MINT)
             txt(c, desc, x + 74, y + 32 + j * 20, 12, WHITE, False, False)
-    txt(c, "L Wilayah   A Auto   V Profil UAV", 64, 304, 13, WHITE)
+    txt(c, "Simulasi   L Wilayah   A Auto   V UAV", 64, 304, 13, WHITE)
 
 
 def about(g, c):
@@ -193,8 +193,8 @@ def about(g, c):
     txt(c, "Pengiriman logistik dengan drone", 249, 104, 13, MINT)
     for j, s in enumerate(
         (
-            "Terbangkan drone dan kirim paket ke tiga",
-            "kapal bergerak. Perhitungkan angin dan",
+            "Muat peti dan kirim ke kapal di 12",
+            "pelabuhan. Antisipasi angin, burung dan",
             "ombak agar paket mendarat di zona hijau.",
         )
     ):

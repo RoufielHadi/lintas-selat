@@ -1,6 +1,6 @@
 # Lintas Selat 2.1 • Laporan
 
-Versi publik tanpa lembar identitas. [Petunjuk dan demo](../README.md)
+Dokumen eksperimen versi 2.1. Di versi 3.0 sorot tingkat kesulitan dan tekan K untuk Adventure Klasik. Normal kini bernama Medium. Lihat [tambahan kampanye](kampanye.md). [Petunjuk dan demo](../README.md)
 
 ## 1. Masalah dan sasaran permainan
 
