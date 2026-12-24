@@ -44,21 +44,41 @@ def main():
     clock = pg.time.Clock()
     game = Game(save=True)
     audio = Audio()
+    fullscreen = False
     previous = None
     alpha = 0
     fade = pg.Surface((640, 360))
     fade.fill("#111d32")
     while game.running:
         dt = min(clock.tick(60) / 1000, 0.1)
-        if game.mode == "run" and game.adventure:
+        if game.fullscreen != fullscreen:
+            fullscreen = game.fullscreen
+            window = (
+                pg.display.set_mode((0, 0), pg.FULLSCREEN)
+                if fullscreen
+                else pg.display.set_mode((width, width * 9 // 16))
+            )
+        if game.mode in ("run", "manual") and game.adventure:
             held = pg.key.get_pressed()
-            game.steer(held[pg.K_RIGHT] - held[pg.K_LEFT], held[pg.K_UP] - held[pg.K_DOWN])
+            alt = game.mission and game.wasd
+            game.steer(
+                int(held[pg.K_RIGHT] or (alt and held[pg.K_d]) or 0)
+                - int(held[pg.K_LEFT] or (alt and held[pg.K_a]) or 0),
+                int(held[pg.K_UP] or (alt and held[pg.K_w]) or 0)
+                - int(held[pg.K_DOWN] or (alt and held[pg.K_s]) or 0),
+            )
         game.update(dt)
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 game.running = False
             elif event.type == pg.KEYDOWN:
-                game.key(event.key)
+                if not (
+                    game.mission
+                    and game.wasd
+                    and event.key == pg.K_s
+                    and game.mode in ("manual", "run")
+                ):
+                    game.key(pg.K_s if event.key == pg.K_F2 else event.key)
             elif event.type == pg.MOUSEMOTION or (
                 event.type == pg.MOUSEBUTTONDOWN and event.button == 1
             ):

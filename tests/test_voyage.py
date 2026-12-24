@@ -29,8 +29,16 @@ def start(d):
 
 
 def load(g):
-    while g.bin != g.cargo:
+    if g.battery < 48:
+        g.key(pg.K_b)
+        g.update(1.7)
+    if g.target != g.order_ship:
+        g.key(pg.K_t)
+    for _ in range(len(BINS)):
+        if g.bin == g.cargo:
+            break
         g.key(pg.K_RIGHT)
+    assert g.bin == g.cargo and g.mode == "dock"
     g.key(pg.K_RETURN)
     g.update(1.2)
     assert g.mode == "ready"
@@ -120,6 +128,7 @@ class VoyageTests(unittest.TestCase):
                         g.update(1.2)
                 self.assertEqual(g.mode, "win")
                 self.assertIn(g.mission.code, g.stars)
+                g.update(1)
                 if index == 11:
                     shot(g, "tamat" + str(d))
                 g.key(pg.K_RETURN)

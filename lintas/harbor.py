@@ -4,9 +4,11 @@ from math import cos, pi, sin
 
 import pygame as pg
 
+from . import visual
 from .art import DECK, GOLD, INK, MINT, RED, WHITE, box, drone, line, panel, sea, txt
+from .delivery import GOALS, METHODS, TITLES
 from .menus import EDGE, MODES, PALE, STEEL
-from .voyage import BINS, CARGO, CELLS, GO, LABEL, MASS, SKY, Mission, collision, obstacle
+from .voyage import BINS, CARGO, GO, LABEL, MASS, SKY, collision
 
 
 def star(c, x, y, color):
@@ -24,49 +26,12 @@ def star(c, x, y, color):
 
 
 def order(g):
-    return " / ".join(LABEL[k] for k in g.hazards) or "Jalur bebas"
-
-
-def board(g, c):
-    m = Mission(g.choice, g.cursor)
-    sea(c, m.port[2], g.clock, 0)
-    panel(c, 20, 14, 600, 331, "#0e1c32", EDGE)
-    txt(c, "Rute Nusantara", 39, 29, 23, WHITE)
-    txt(c, MODES[g.choice].upper(), 250, 35, 15, MINT)
-    total = sum(g.stars.get(f"{g.choice}-{i}", 0) for i in range(12))
-    star(c, 515, 43, GOLD)
-    txt(c, f"{total:02} / 36", 534, 35, 14, GOLD)
-    line(c, EDGE, 39, 65, 601, 65)
-    for i, r in enumerate(CELLS):
-        active = i == g.cursor
-        unlocked = g.unlocked(i)
-        fill = GOLD if active else STEEL if unlocked else "#142740"
-        panel(c, *r, fill, WHITE if active else EDGE)
-        ink = INK if active else WHITE if unlocked else "#6883a3"
-        txt(c, f"{i + 1:02}", r.centerx, r.y + 4, 18, ink, True)
-        count = g.stars.get(f"{g.choice}-{i}", 0)
-        if count:
-            for a in range(count):
-                star(c, r.centerx + 19 * (a - (count - 1) / 2), r.y + 33, INK if active else GOLD)
-        else:
-            txt(c, "Buka" if unlocked else "Terkunci", r.centerx, r.y + 28, 11, ink, True)
-    panel(c, 39, 196, 561, 72, STEEL, EDGE)
-    txt(c, m.port[0], 54, 205, 18, GOLD)
-    txt(c, f"{SKY[m.sky]}    {m.total} kiriman    {6 - g.choice} cadangan", 280, 208, 13, WHITE)
-    desc = " / ".join(LABEL[k] for k in m.hazards(0)) or "Latihan membidik"
-    txt(c, f"{m.port[1]}    •    {desc}", 54, 237, 13, MINT)
-    txt(c, "ESC Kembali     Panah pilih level", 40, 295, 13, PALE)
-    ok = g.unlocked(g.cursor)
-    panel(c, *GO, GOLD if ok else STEEL)
-    txt(
-        c,
-        "ENTER  Mulai" if ok else "Selesaikan " + str(g.cursor),
-        GO.centerx,
-        295,
-        14,
-        INK if ok else WHITE,
-        True,
-    )
+    names = dict(LABEL)
+    if g.mission.index in (6, 9):
+        names["B"] = "Drone"
+    if g.mission.index in (2, 8, 11):
+        names["M"] = "Crane"
+    return " / ".join(names[k] for k in g.hazards) or "Jalur bebas"
 
 
 def landscape(g, c, camera):
@@ -127,6 +92,14 @@ def landscape(g, c, camera):
             if m.index in (4, 9):
                 box(c, GOLD, x, 239, 3, 2)
                 box(c, WHITE, x + 7, 236, 4, 2)
+    if g.visual:
+        if m.sky == 2 and t % 6 < 0.22:
+            flash = pg.Surface((640, 275), pg.SRCALPHA)
+            flash.fill((166, 205, 249, int(66 * (1 - t % 6 / 0.22))))
+            c.blit(flash, (0, 0))
+        for j in range(40):
+            x = (j * 31 + t * 4) % 640
+            box(c, PALE, x, 260 + sin(t * 2 + j) * 3, 4, 1)
     if not m.sky:
         return
     shade = pg.Surface((640, 360), pg.SRCALPHA)
@@ -143,7 +116,7 @@ def landscape(g, c, camera):
 
 def obstacles(g, c, screen):
     for i, kind in enumerate(g.hazards):
-        u, h = obstacle(kind, i, g.elapsed)
+        u, h = g.hazard(i)
         x = screen(u)
         y = DECK - 5 - round(6 * h)
         if g.x > u + 2:
@@ -152,7 +125,9 @@ def obstacles(g, c, screen):
             kind == "B" and abs(g.live.altitude - 16) < 2.5
         )
         tint = RED if danger else MINT
-        if kind == "B":
+        if kind == "B" and g.mission.index in (6, 9):
+            drone(c, x, y, g.clock, False)
+        elif kind == "B":
             for j in range(3):
                 a = x + 14 * (j - 1)
                 b = y - 11 + (j % 2) * 5
@@ -161,6 +136,11 @@ def obstacles(g, c, screen):
                     line(c, WHITE, a, b, a + 9 * side, b - wing, 2)
                 box(c, INK, a - 4, b, 8, 3)
                 box(c, GOLD, a - 6, b, 3, 2)
+        elif kind == "M" and g.mission.index in (2, 8, 11):
+            line(c, GOLD, x - 5, 252, x - 5, y, 5)
+            line(c, INK, x - 10, y, x + 19, y, 4)
+            line(c, INK, x + 14, y, x + 14, y + 15)
+            box(c, RED, x + 6, y + 15, 16, 10)
         elif kind == "M":
             box(c, INK, x - 4, y, 9, 255 - y)
             for a in range(y, 250, 12):
@@ -195,7 +175,7 @@ def dock(g, c):
         box(c, "#744553", i * 25, 236, 22, 6)
     for i in range(4):
         box(c, INK, 22 + i * 94, 246, 13, 34)
-    t = min(1, g.fx / 1.15)
+    t = min(1, g.fx / (g.load_time if g.mode == "load" else 1.6 if g.mode == "charge" else 1.15))
     x = 244 + 445 * (1 - t) ** 2 if g.mode == "return" else 244
     y = 160 + 3 * sin(g.clock * 4)
     drone(c, x, y, g.clock, False, 2)
@@ -206,86 +186,132 @@ def dock(g, c):
         box(c, INK, 48, 221, 236, 10)
         for j in range(17):
             box(c, PALE, 51 + 13 * j, 223, 7, 3)
-        box(c, INK, px - 18, py - 14, 36, 28)
-        box(c, (WHITE, "#64d4ef", GOLD)[g.bin], px - 16, py - 12, 32, 24)
-        txt(c, (" + ", "H2O", "BOX")[g.bin], px, py - 9, 15, RED if not g.bin else INK, True)
-    panel(c, 363, 103, 252, 119)
-    txt(c, "MANIFEST KAPAL", 380, 117, 13, MINT)
-    txt(c, f"{CARGO[g.cargo]}  {MASS[g.cargo]} kg", 380, 140, 18, WHITE)
-    txt(c, f"Cadangan   {g.left - g.mission.total + g.leg}", 380, 175, 13, PALE)
-    txt(c, "Baterai diganti di dermaga", 380, 196, 12, PALE)
-    panel(c, 12, 274, 616, 78)
+        visual.crate(c, px, py, g.bin, 3)
+    panel(c, 363, 93, 252, 130)
+    txt(c, f"{g.ship_name}   /   {TITLES[g.mission.index]}", 376, 101, 14, MINT)
+    txt(c, f"{CARGO[g.cargo]}   {MASS[g.cargo]} kg", 376, 124, 17, WHITE)
+    txt(
+        c,
+        f"Cadangan {g.left - g.mission.total + g.leg}    Daya {g.battery:.0f}%",
+        376,
+        151,
+        13,
+        GOLD,
+    )
+    txt(c, GOALS[g.mission.index], 376, 177, 11, PALE)
+    txt(
+        c,
+        "Wajib ganti daya" if g.battery < 48 else "Pilih peti sesuai pesanan",
+        376,
+        196,
+        12,
+        RED if g.battery < 48 else MINT,
+    )
+    panel(c, 10, 238, 619, 114)
+    txt(c, "C  " + METHODS[g.rig], 25, 249, 14, GOLD)
+    txt(c, "B  Ganti baterai", 226, 249, 13, WHITE)
+    txt(c, "T  " + ("Aruna", "Bima")[g.target] if g.convoy else "P  Jeda", 453, 249, 13, MINT)
     if g.mode == "dock":
         for j, r in enumerate(BINS):
             panel(c, *r, GOLD if j == g.bin else STEEL)
-            txt(c, CARGO[j], r.centerx, r.y + 9, 14, INK if j == g.bin else WHITE, True)
+            visual.crate(c, r.centerx, r.centery, j, 2)
         panel(c, *GO, MINT)
-        txt(c, "ENTER  Muat", GO.centerx, 294, 14, INK, True)
+        txt(c, "ENTER Muat", GO.centerx, 286, 14, INK, True)
         txt(
             c,
-            "Peti salah. Cocokkan dengan manifest."
+            g.warning_text
             if g.warning
-            else "← → Pilih peti sesuai manifest              ESC Peta",
-            34,
-            329,
+            else f"← →  {CARGO[g.bin]}     Pilih sesuai manifest      ESC Peta",
+            25,
+            327,
             13,
             RED if g.warning else WHITE,
         )
     else:
         txt(
             c,
-            "Kembali ke dermaga" if g.mode == "return" else "Mengunci muatan",
+            {
+                "load": "Mengunci muatan",
+                "return": "Kembali ke dermaga",
+                "charge": "Mengganti baterai dan servis",
+            }[g.mode],
             320,
-            290,
+            285,
             16,
             GOLD,
             True,
         )
-        box(c, STEEL, 64, 323, 512, 6)
-        box(c, MINT, 64, 323, 512 * t, 6)
+        box(c, STEEL, 64, 320, 512, 6)
+        box(c, MINT, 64, 320, 512 * t, 6)
 
 
 def campaign_view(g, c, scene, comparison):
     if g.mode == "board":
-        return board(g, c)
-    if g.mode in ("dock", "load", "return"):
+        return visual.map_screen(g, c, star)
+    if g.mode == "manual":
+        return visual.manual(g, c)
+    if g.mode in ("dock", "load", "return", "charge"):
         dock(g, c)
     else:
-        scene(g, c)
+        visual.flight_scene(g, c, landscape, obstacles)
         panel(c, 12, 52, 616, 22)
         txt(
             c,
-            f"LV {g.mission.index + 1:02}   {SKY[g.mission.sky]}   {CARGO[g.cargo]}    {order(g)}",
+            f"LV {g.mission.index + 1:02}   {SKY[g.mission.sky]}   {CARGO[g.cargo]}    {METHODS[g.rig]}   "
+            + (("Aruna", "Bima")[g.target] if g.convoy else g.ship_name),
             22,
             56,
             12,
             GOLD,
         )
         txt(c, f"Tinggi {g.live.altitude:4.1f} m", 506, 56, 12, MINT)
+        if g.pilot_auto:
+            txt(c, "AUTO", 32, 80, 13, GOLD)
+        if g.endless:
+            txt(c, f"ENDLESS {g.round + 1}", 520, 82, 13, GOLD)
         panel(c, 9, 277, 622, 77)
         if g.mode == "ready":
             txt(c, "ENTER  Terbang      ↑ ↓ Ketinggian      ← → Laju", 26, 287, 15, GOLD)
-            txt(c, "Tiang / burung: naik ke 20 m. Kabel: turun ke 12 m.", 26, 310, 13)
-            txt(c, "SPASI saat penanda di zona hijau. Batas 10 detik.", 26, 331, 13, MINT)
+            txt(c, "Naik ke 20 m untuk halangan. Turun ke 12 m untuk kabel.", 26, 310, 13)
+            txt(c, "SPASI saat hijau. C ganti metode, T pilih kapal konvoi.", 26, 331, 13, MINT)
         elif g.mode == "run":
             delta = g.prediction.offset(g.route, g.elapsed)
-            blocked = g.x < g.gate
+            blocked = g.x < g.gate or g.restricted()
             msg = (
                 "Lewati rintangan dulu"
                 if blocked
                 else "SPASI  LEPAS!"
-                if abs(delta) <= 1.5
+                if abs(delta) <= g.radius
                 else "Dek terlewat"
                 if delta > 0
                 else "Dek mendekat"
             )
             if blocked and g.x >= 21 and len(g.hazards) > 1:
                 msg = "Rintangan kedua"
+            if g.mission.index == 0 and not g.leg and g.choice == 1 and delta < -7:
+                msg = "Tunggu di zona hijau"
+            if g.mission.index == 7 and g.elapsed % 4 < 0.65 and blocked:
+                msg = "Sinyal lemah"
+            if g.restricted():
+                msg = "Helikopter! Tunggu"
+            elif g.target != g.order_ship:
+                msg = "T pilih " + g.ship_name
+            elif not blocked and g.assist == 0:
+                msg = "Bidik dek secara manual"
+            elif (
+                not blocked
+                and g.prediction.energy
+                > (89 if g.cargo in (0, 4) or g.mission.index in (2, 11) else 235) * g.cfg.mass
+            ):
+                msg = "Risiko rusak!"
             txt(c, msg, 24, 285, 16, RED if g.warning else MINT)
-            txt(c, f"{g.live.speed:4.1f} m/s    Target {delta:+5.1f} m", 362, 287, 14)
+            if g.assist and not (blocked and g.mission.index == 7 and g.elapsed % 4 < 0.65):
+                txt(c, f"{g.live.speed:4.1f} m/s    Target {delta:+5.1f} m", 362, 287, 14)
             box(c, EDGE, 27, 313, 586, 8)
-            box(c, MINT if not blocked else PALE, 275, 310, 90, 14)
-            box(c, GOLD, 317 + min(290, max(-290, 30 * delta)), 305, 6, 23)
+            if g.assist and not (blocked and g.mission.index == 7 and g.elapsed % 4 < 0.65):
+                box(c, MINT if not blocked else PALE, 320 - 30 * g.radius, 310, 60 * g.radius, 14)
+            if g.assist and not (blocked and g.mission.index == 7 and g.elapsed % 4 < 0.65):
+                box(c, GOLD, 317 + min(290, max(-290, 30 * delta)), 305, 6, 23)
             txt(c, "↑ ↓ Manuver    ← → Laju    SPASI Lepas    P Jeda    ESC Peta", 24, 333, 12)
         elif g.mode == "drop":
             txt(c, "Paket mengudara", 25, 289, 16, GOLD)
@@ -294,9 +320,9 @@ def campaign_view(g, c, scene, comparison):
             txt(c, "TAB Grafik numerik    P Jeda", 25, 332, 12)
         else:
             done = g.mode in ("win", "lose")
-            if done:
+            if done and g.fx > 0.7:
                 panel(c, 132, 96, 376, 124)
-                final = g.mission.index == 11
+                final = g.mission.index == 11 and not g.endless
                 msg = (
                     (MODES[g.choice] + " tamat!" if final else "Level selesai")
                     if g.hit
@@ -306,7 +332,7 @@ def campaign_view(g, c, scene, comparison):
                 if g.hit:
                     for i in range(3):
                         star(c, 290 + 30 * i, 155, GOLD if i < g.rating else EDGE)
-                for j in range(32):
+                for j in range(32 if g.hit else 0):
                     x = 105 + 430 * (j * 37 % 43) / 43
                     y = 78 + int((j * 79 + g.fx * (32 + j)) % 178)
                     if x < 134 or x > 506 or y > 220 or y < 94:
@@ -315,7 +341,7 @@ def campaign_view(g, c, scene, comparison):
                     c,
                     "Gagal menyimpan"
                     if g.hit and not g.saved
-                    else f"Skor {g.score}    Gagal {g.errors}    Kombo {g.streak}",
+                    else f"Skor {g.score}   Gagal {g.errors}   F Detail",
                     320,
                     183,
                     14,
@@ -331,19 +357,37 @@ def campaign_view(g, c, scene, comparison):
             )
             txt(c, note, 25, 286, 16, MINT if g.hit else RED)
             if g.release is not None:
-                txt(c, f"Selisih {g.offset:+.2f} m    TAB Grafik", 25, 309, 13)
+                txt(
+                    c,
+                    f"{g.quality}   {g.flight.energy:.0f} J    {g.offset:+.2f} m    TAB Grafik   Daya terpakai {g.spent:.0f}",
+                    25,
+                    309,
+                    13,
+                )
             nxt = (
                 "Peta"
-                if g.mode == "win" and g.mission.index == 11
+                if g.mode == "win" and g.mission.index == 11 and not g.endless
                 else "Level berikut"
                 if g.mode == "win"
                 else "Coba lagi"
                 if g.mode == "lose"
-                else "Pulang ke dermaga"
+                else "Pulang / M Manual"
+                if not g.crash
+                else "Ke dermaga"
             )
             txt(c, "ENTER " + nxt + "      R Ulang level    ESC Peta", 25, 330, 13, GOLD)
         if g.compare:
             comparison(g, c)
-    if g.paused:
-        panel(c, 175, 136, 290, 48)
-        txt(c, "JEDA    P untuk lanjut", 320, 152, 15, WHITE, True)
+        elif g.diag and g.mode in ("win", "lose", "result"):
+            panel(c, 122, 78, 396, 181)
+            txt(c, "Catatan penerbangan", 146, 91, 19, GOLD)
+            for j, label in enumerate(
+                [
+                    f"Akurasi {100 * g.leg / max(1, g.leg + g.errors):.1f}%     Kombo {g.streak}",
+                    f"Daya terpakai {g.spent:.1f}    Ganti {g.swaps} kali",
+                    f"Terbang + servis {g.flight_seconds:.2f} s",
+                    f"Koin {g.credits}     Rekor Endless {g.record_run} level",
+                    "F Tutup",
+                ]
+            ):
+                txt(c, label, 146, 126 + 23 * j, 14, MINT if j == 4 else WHITE)

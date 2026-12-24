@@ -1,5 +1,9 @@
 # Model pengiriman dan arsitektur
 
+## Versi 4.0
+
+Kampanye [Rute Nusantara](kampanye.md) memakai lintas/delivery.py untuk integrasi dan kontak, lintas/voyage.py untuk alur, lintas/career.py untuk progres serta lintas/visual.py dan lintas/harbor.py untuk animasi. Bagian selanjutnya menjelaskan laboratorium Simulation dan Adventure Klasik.
+
 ## Aliran data
 
 - game.py menangani jam, input, transisi serta jendela. lintas/gameplay.py menyimpan keadaan misi dan mengendalikan pelepasan.

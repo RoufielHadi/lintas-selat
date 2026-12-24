@@ -1,3 +1,13 @@
+test_animasi (test_delivery.DeliveryTests.test_animasi) ... ok
+test_auto_kampanye (test_delivery.DeliveryTests.test_auto_kampanye) ... ok
+test_baterai (test_delivery.DeliveryTests.test_baterai) ... ok
+test_bengkel (test_delivery.DeliveryTests.test_bengkel) ... ok
+test_hambatan_terukur (test_delivery.DeliveryTests.test_hambatan_terukur) ... ok
+test_progress (test_delivery.DeliveryTests.test_progress) ... ok
+test_regresi (test_delivery.DeliveryTests.test_regresi) ... ok
+test_seed (test_delivery.DeliveryTests.test_seed) ... ok
+test_target (test_delivery.DeliveryTests.test_target) ... ok
+test_trajectory (test_delivery.DeliveryTests.test_trajectory) ... ok
 test_adventure (test_game.Tests.test_adventure) ... ok
 test_angin_jeda (test_game.Tests.test_angin_jeda) ... ok
 test_audio (test_game.Tests.test_audio) ... ok
@@ -28,6 +38,6 @@ test_rintangan (test_voyage.VoyageTests.test_rintangan) ... ok
 test_simpan (test_voyage.VoyageTests.test_simpan) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 36.732s
+Ran 38 tests in 47.260s
 
 OK

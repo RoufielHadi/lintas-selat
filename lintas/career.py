@@ -1,0 +1,235 @@
+"""Progres lokal, bengkel dan kendali kampanye."""
+
+import json
+
+import pygame as pg
+
+from . import voyage
+from .delivery import BADGES, UPGRADES
+
+
+def init(g):
+    g.overlay = None
+    g.tab = 0
+    g.endless = False
+    g.round = 0
+    g.volume = 6
+    g.visual = True
+    g.wasd = True
+    g.fullscreen = False
+    g.assist = 2
+    g.pilot_auto = False
+    g.credits = 0
+    g.gear = set()
+    g.badges = set()
+    g.checkpoints = {}
+    g.record_run = 0
+    g.seed = 41
+    if not g.save:
+        return
+    try:
+        data = json.loads(voyage.path().with_name("pilot4.json").read_text("utf8"))
+        if not isinstance(data, dict):
+            return
+        for k in ("credits", "record_run", "volume", "assist", "seed"):
+            if type(data.get(k)) is int:
+                setattr(g, k, max(0, data[k]))
+        for k in ("wasd", "visual", "pilot_auto"):
+            if type(data.get(k)) is bool:
+                setattr(g, k, data[k])
+        g.volume = min(g.volume, 10)
+        g.assist = min(g.assist, 2)
+        for k in ("gear", "badges"):
+            if isinstance(data.get(k), list):
+                setattr(g, k, set(a for a in data[k] if isinstance(a, str)))
+        if isinstance(data.get("checkpoints"), dict):
+            g.checkpoints = data["checkpoints"]
+    except (OSError, ValueError):
+        pass
+
+
+def persist(g):
+    if not g.save:
+        return
+    try:
+        dest = voyage.path().with_name("pilot4.json")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(".tmp")
+        data = {
+            k: getattr(g, k)
+            for k in (
+                "volume",
+                "visual",
+                "wasd",
+                "assist",
+                "pilot_auto",
+                "credits",
+                "seed",
+                "checkpoints",
+                "record_run",
+            )
+        }
+        tmp.write_text(json.dumps(dict(data, gear=sorted(g.gear), badges=sorted(g.badges))), "utf8")
+        tmp.replace(dest)
+    except OSError:
+        g.saved = False
+
+
+FIELDS = (
+    "leg",
+    "left",
+    "errors",
+    "score",
+    "streak",
+    "battery",
+    "hp",
+    "spent",
+    "flight_seconds",
+    "swaps",
+)
+
+
+def checkpoint(g):
+    if g.endless:
+        return
+    if g.mode in ("win", "lose"):
+        g.checkpoints.pop(g.mission.code, None)
+    else:
+        g.checkpoints[g.mission.code] = {f: getattr(g, f) for f in FIELDS}
+    persist(g)
+
+
+def award(g, idx):
+    g.badges.add(BADGES[idx])
+
+
+def finish_leg(g, hit):
+    if hit:
+        award(g, 0)
+        if abs(g.offset) < 0.1:
+            award(g, 1)
+        if g.mission.sky == 2:
+            award(g, 2)
+        if g.battery > 65:
+            award(g, 3)
+        g.score += (
+            10 * (2 - g.assist) * int(not g.pilot_auto)
+            + 10 * (g.quality == "Sempurna")
+            - 15 * (g.quality == "Tergores")
+        )
+    if g.mode == "win":
+        if not g.errors:
+            award(g, 4)
+        if all(f"{d}-{i}" in g.stars for d in (1, 2, 3) for i in range(12)):
+            award(g, 5)
+        g.credits += g.rating * 10 + 5 * g.choice
+        if g.endless:
+            g.round += 1
+            g.record_run = max(g.record_run, g.round)
+    if g.endless:
+        persist(g)
+    else:
+        checkpoint(g)
+
+
+def overlay(g, name):
+    g.overlay = name
+    g.tab = 0
+    g.paused = name is not None
+
+
+def options(g):
+    if g.overlay == "pause":
+        return ["Lanjut", "Ulang level", "Pengaturan", "Ke peta", "Menu utama"]
+    if g.overlay == "exit":
+        return ["Batal", "Keluar ke peta"]
+    if g.overlay == "restart":
+        return ["Batal", "Ulang dari awal"]
+    if g.overlay == "shop":
+        return [n + ("   Terpasang" if n in g.gear else "   30 koin") for n in UPGRADES] + [
+            "Kembali"
+        ]
+    if g.overlay == "badges":
+        return [("✓  " if n in g.badges else "-  ") + n for n in BADGES] + ["Kembali"]
+    return [
+        f"Volume       {g.volume}/10",
+        "Layar penuh  " + ("Ya" if g.fullscreen else "Tidak"),
+        "Detail       " + ("Tinggi" if g.visual else "Ringan"),
+        "Kendali      " + ("Panah + WASD" if g.wasd else "Panah"),
+        "Bantuan      " + ("Minimal", "Lintasan", "Lengkap")[g.assist],
+        "Auto lepas   " + ("Ya" if g.pilot_auto else "Tidak"),
+        "Kembali",
+    ]
+
+
+def restart(g):
+    g.checkpoints.pop(g.mission.code, None)
+    persist(g)
+    g.begin(g.mission.index)
+
+
+def menu_key(g, k):
+    n = g.overlay
+    if k in (pg.K_ESCAPE, pg.K_p):
+        overlay(g, "pause" if n == "settings" and g.mission else None)
+        return
+    if k in (pg.K_UP, pg.K_DOWN):
+        g.tab = (g.tab + (1 if k == pg.K_DOWN else -1)) % len(options(g))
+        return
+    if k not in (pg.K_RETURN, pg.K_KP_ENTER, pg.K_LEFT, pg.K_RIGHT, pg.K_SPACE):
+        return
+    i = g.tab
+    if n != "settings" and k in (pg.K_LEFT, pg.K_RIGHT):
+        return
+    if n == "pause":
+        overlay(g, [None, "restart", "settings", None, None][i])
+        if i == 3:
+            g.board(g.choice)
+        if i == 4:
+            g.mission = None
+            g.mode = "menu"
+            g.cursor = 0
+    elif n in ("exit", "restart"):
+        overlay(g, None)
+        if i and n == "exit":
+            g.board(g.choice)
+        elif i:
+            restart(g)
+    elif n == "shop" and i < 7:
+        name = UPGRADES[i]
+        if name not in g.gear and g.credits >= 30:
+            g.gear.add(name)
+            g.credits -= 30
+            persist(g)
+    elif n == "settings" and i < 6:
+        delta = -1 if k == pg.K_LEFT else 1
+        if i == 0:
+            g.volume = (g.volume + delta) % 11
+        elif i == 1:
+            g.fullscreen = not g.fullscreen
+        elif i == 2:
+            g.visual = not g.visual
+        elif i == 3:
+            g.wasd = not g.wasd
+        elif i == 4:
+            g.assist = (g.assist + delta) % 3
+        elif i == 5:
+            g.pilot_auto = not g.pilot_auto
+        persist(g)
+    else:
+        overlay(g, "pause" if n == "settings" and g.mission else None)
+
+
+def return_tick(g, dt):
+    g.fx += dt
+    g.battery = max(0, g.battery - 2 * dt)
+    g.spent += 2 * dt
+    g.back_h = max(0, min(24, g.back_h + g.lift * 10 * dt))
+    if (1.5 < g.fx < 1.95 and g.back_h < 13) or g.battery <= 0:
+        g.hp = max(1, g.hp - 15)
+        g.back_ok = False
+    if g.fx >= 4.5:
+        if g.back_ok and g.back_h <= 3:
+            g.score += 25
+        g.dock()
+        checkpoint(g)

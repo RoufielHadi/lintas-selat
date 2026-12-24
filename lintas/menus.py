@@ -81,7 +81,7 @@ def menu(g, c):
         headings = {"select": "Pilih Misi", "help": "How to Play", "about": "About"}
         box(c, MINT, 64, 36, 4, 18)
         txt(c, headings[g.mode], 78, 30, 23)
-        txt(c, "LINTAS SELAT   /   3.0", 422, 37, 12, MINT)
+        txt(c, "LINTAS SELAT   /   4.0", 422, 37, 12, MINT)
         line(c, EDGE, 64, 63, 575, 63)
         {"select": select, "help": help_page, "about": about}[g.mode](g, c)
         panel(c, *BACK, STEEL, "#61839d")
@@ -108,6 +108,7 @@ def menu(g, c):
     txt(c, "Pilih", 78, 337, 13)
     txt(c, "ENTER", 141, 337, 13, MINT)
     txt(c, "Buka", 185, 337, 13)
+    txt(c, "O   Pengaturan", 286, 337, 13, MINT)
     txt(c, "S   Suara " + ("mati" if g.muted else "aktif"), SOUND.centerx, 337, 13, GOLD, True)
 
 
@@ -156,9 +157,9 @@ def help_page(g, c):
         ),
         (
             "03   Bantuan",
-            ("G / D", "Angin / demo di simulasi"),
-            ("P / S", "Jeda dan suara"),
-            ("M E B", "Metode / h / toleransi"),
+            ("C / T", "Alat / kapal konvoi"),
+            ("P / F2", "Jeda / suara"),
+            ("B / M", "Baterai / pulang manual"),
         ),
         (
             "04   Hasil",
@@ -174,7 +175,7 @@ def help_page(g, c):
         for j, (key, desc) in enumerate(keys):
             txt(c, key, x + 10, y + 32 + j * 20, 12, MINT)
             txt(c, desc, x + 74, y + 32 + j * 20, 12, WHITE, False, False)
-    txt(c, "Simulasi   L Wilayah   A Auto   V UAV", 64, 304, 13, WHITE)
+    txt(c, "Simulasi   D Demo   M E B Metode", 64, 304, 13, WHITE)
 
 
 def about(g, c):

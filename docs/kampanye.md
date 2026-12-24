@@ -1,6 +1,6 @@
-# Lintas Selat 3.0 — Rute Nusantara
+# Lintas Selat 4.0 — Rute Nusantara
 
-Tambahan untuk proposal dan laporan eksperimen 2.1. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
+Panduan eksperimen dan permainan versi 4.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
 
 ## Lokasi dan tantangan
 
@@ -10,14 +10,14 @@ Nama pelabuhan merujuk pada [Pelindo Tanjung Priok](https://pelindo.co.id/index.
 |---|---|---|---|---|
 | 01 | Tanjung Priok | Cerah | Latihan waktu lepas | 2 / 2 / 3 |
 | 02 | Benoa | Cerah | Burung | 2 / 2 / 3 |
-| 03 | Belawan | Gerimis | Tiang | 2 / 2 / 3 |
+| 03 | Belawan | Gerimis | Crane | 2 / 2 / 3 |
 | 04 | Makassar | Cerah | Kabel | 3 / 3 / 4 |
 | 05 | Labuan Bajo | Gerimis | Burung, kapal mendekat | 3 / 3 / 4 |
 | 06 | Balikpapan | Cerah | Tiang, senja | 3 / 3 / 4 |
-| 07 | Bitung | Gerimis | Kabel lalu burung | 3 / 3 / 4 |
+| 07 | Bitung | Gerimis | Kabel lalu drone | 3 / 3 / 4 |
 | 08 | Sorong | Badai | Burung, dek bergelombang | 3 / 3 / 4 |
-| 09 | Ambon | Gerimis | Tiang lalu kabel | 3 / 3 / 4 |
-| 10 | Jayapura | Badai | Burung lalu tiang | 4 / 4 / 4 |
+| 09 | Ambon | Gerimis | Crane lalu kabel | 3 / 3 / 4 |
+| 10 | Jayapura | Badai | Drone lalu tiang | 4 / 4 / 4 |
 | 11 | Kupang | Gerimis | Kabel lalu tiang | 4 / 4 / 4 |
 | 12 | Tanjung Perak | Badai | Burung lalu kabel | 4 / 4 / 4 |
 
@@ -27,16 +27,30 @@ Urutan dua rintangan dibalik pada kiriman genap. Medium menambah burung di latih
 
 ## Muatan dan metode
 
-Drone membawa satu peti sekali jalan. Pemain mencocokkan manifest sebelum penguncian peti. Perjalanan pulang dan penggantian baterai diringkas menjadi animasi. Setiap percobaan dimulai dengan daya penuh.
+Drone membawa satu peti per penerbangan. Obat, air, suku cadang, makanan, elektronik, dokumen dan kit SAR memiliki massa 0,8, 1,2, 1,0, 0,9, 0,75, 0,65 dan 1,15 kg. Kenali peti dari simbolnya. Tekan C sebelum terbang untuk mengganti alat. Pada level konvoi (4, 7 dan 12) T memilih nama kapal tujuan. Periksa label di atas kapal dan nama di telemetri. Kapal pendamping merupakan penanda visual. Perhitungan tumbukan memakai kapal pesanan.
 
-Dengan ukuran peti sama, hambatan linear per massa memakai k = 0,2/m untuk m dalam kg. Obat 0,8 kg memberi k = 0,25 per detik, air 1,2 kg memberi 0,1667 dan suku cadang 1 kg memberi 0,2. Peti air mempertahankan laju lebih lama ketika angin nol. Angka massa dan hambatan merupakan asumsi permainan.
+| Alat | Model | Konsekuensi |
+|---|---|---|
+| Jatuh bebas | Hambatan linear dengan k = 0,2/m | Durasi pendek, risiko benturan |
+| Parasut | Kanopi mengembang dari 0,32 hingga 0,80 s | Energi turun, pengaruh angin meningkat |
+| Winch | Turun 4,5 m/s sambil menyelaraskan laju | Menggunakan dua unit daya per detik penurunan |
 
-Biseksi menghitung saat ketinggian paket sama dengan tinggi sasaran. RK4 pada h = 0,05 s memperbarui prediksi posisi paket. Interpolasi memberi posisi kapal. Saat selisih mendekati nol, waktu simulasi per detik nyata turun menjadi 0,28 s di Easy, 0,42 s di Medium dan 0,54 s di Hard. Kontak akhir memakai RK4 pada h = 0,005 s dan biseksi dengan toleransi 10⁻⁹ s. Tekan Tab untuk membandingkan prediksi Euler dan RK4. Newton dan Monte Carlo tetap tersedia dalam Simulation.
+Percepatan angin mengikuti model hambatan per sumbu. Pilot memperoleh prediksi RK4 dengan langkah 0,08 s atau 0,04 s setelah peningkatan navigasi. Tab menampilkan Euler dan RK4 pada 0,05 s. Kontak menggunakan RK4 0,005 s dan 22 iterasi biseksi di dalam langkah kontak. Permukaan dua dimensi terdiri dari laut, dek miring, kabin dan kontainer. Kemiringan dan tinggi sasaran diproyeksikan ke tampilan samping. Perhitungan energi mendekati kecepatan relatif memakai gerak pusat dek. Satuan daya merupakan anggaran permainan. Angka kerusakan tidak cocok untuk menetapkan prosedur operasi drone nyata.
 
-## Skor dan pengujian
+## Aturan dan progres
 
-Setiap kiriman dengan |d| ≤ 1,5 m mendapat 100 − round(50|d|/1,5) poin. Kiriman beruntun ke-n menambah 10(n−1) poin. Setelah gagal, kombo kembali ke nol. Satu bintang menandai level selesai, dua untuk paling banyak satu kegagalan dan tiga untuk level tanpa gagal dengan rata-rata minimal 85 poin termasuk bonus.
+Paket rapuh (obat, elektronik, level 3 dan 12) rusak mulai 89 kali massa dalam joule. Untuk lainnya batasnya 235 kali massa. Status tergores dimulai pada 66% batas. Zona target ±1,5 m atau ±1,2 m di level 10. Batas pelepasan 10 detik, 8,6 detik di level 2 dan 9 detik untuk makanan di level lain. Waktu melambat mendekati target. Pilot otomatis hanya mengatur pelepasan. Pemain tetap harus memilih muatan dan menghindari rintangan.
 
-Jalankan `python uji.py`. Pilot otomatis memakai tinggi dan indikator pada permainan dengan laju tetap 9 m/s. Pada uji pertama ia membidik pusat dek pada 30 pembaruan per detik. Pada uji kedua ia menunggu 0,25 detik sejak zona hijau terlihat pada 20 pembaruan per detik. Kedua skenario menyelesaikan 36 level atau 117 kiriman masing-masing. Pengujian lain memeriksa salah peti, tabrakan, percobaan ulang, jeda, kunci level dan pemulihan progres. Belum ada uji pengguna untuk menilai kenyamanan kontrol.
+Skor dasar 100 − round(50|d|/1,5) ditambah 10(n−1) untuk keberhasilan beruntun ke-n. Bonus presisi 10 poin untuk paket utuh pada |d| < 0,25 m. Goresan mengurangi 15 poin. Bantuan lintasan atau minimal memberi 10 atau 20 poin tambahan bila pelepasan otomatis mati. Satu bintang diperoleh saat selesai, dua jika gagal paling banyak sekali, tiga jika tanpa gagal dan rata-rata skor pada penyelesaian minimal 85. Koin per level adalah 10 kali bintang ditambah 5 kali indeks kesulitan (1–3).
 
-[Lintasan dan skor](../bukti/data/nusantara.csv) · [Jeda reaksi](../bukti/data/reaksi.csv) · [Rekaman Ambon](../bukti/gambar/nusantara.gif)
+Buka bengkel di peta dengan B. Setiap peningkatan permanen berharga 30 koin. Y menampilkan tujuh pencapaian. E memulai Endless dengan rangkaian level, skor kumulatif dan rekor putaran. N mengubah posisi rintangan secara deterministik. Profil versi 4 ada di pilot4.json dan bintang di campaign.json. Hanya hasil kiriman yang selesai disimpan. R mengulang level dan menghapus checkpoint setelah konfirmasi.
+
+Daya berkurang selama penerbangan. Di dermaga B menjalankan servis selama 1,6 detik. Jika baterai di bawah 48 unit, isi ulang sebelum memuat. Kembali otomatis menggunakan enam unit. Pulang manual dapat menambah 25 poin jika berhasil melintasi tiang dan mendarat. Lihat [laporan bagian 12–14](laporan.md) untuk pengujian kontrol, integrasi daya dan regresi.
+
+## Cakupan uji
+
+Untuk setiap 117 kiriman, uji posisi membandingkan lintasan pilot 30 Hz berkecepatan 9 m/s dengan 99 seed. Ada 11.583 pasangan kiriman dan seed. Sebelum gerbang pelepasan, gerak pilot sama untuk pasangan tingkat dan urutan rintangan yang sama. Tes menggunakan kembali lintasan itu dan memeriksa jarak untuk setiap posisi bahaya. Uji penerbangan lengkap dilakukan terpisah pada seed 41 melalui dua skenario kendali. Keberhasilan pilot uji tidak mengukur tingkat keberhasilan pemain manusia.
+
+## Bukti
+
+[Demo](../bukti/gambar/nusantara.gif) · [Tumbukan](../bukti/gambar/jatuh.png) · [Percikan](../bukti/gambar/percikan0.png) · [Pengambilan peti](../bukti/gambar/kontak4.png) · [Pulang](../bukti/gambar/pulang4.png) · [Bengkel](../bukti/gambar/bengkel.png)

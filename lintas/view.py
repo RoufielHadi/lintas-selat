@@ -67,16 +67,33 @@ def comparison(g, c):
     offsets = [q.offset(g.route, g.release) for q in rows]
     span = max(2, max(abs(d) for d in offsets) * 1.12)
     scale = 146 / span
-    box(c, "#1c4751", 381 - 1.5 * scale, 91, 3 * scale, 77)
+    radius = g.radius if g.mission else RADIUS
+    box(c, "#1c4751", 381 - radius * scale, 91, 2 * radius * scale, 77)
     line(c, WHITE, 381, 89, 381, 171)
     for i, (label, d) in enumerate(zip(("Euler", "RK4", "Kontak"), offsets)):
         y = 95 + 26 * i
-        color = MINT if abs(d) <= RADIUS else RED
+        color = MINT if abs(d) <= radius else RED
         txt(c, f"{label:7} {d:+7.3f}", 70, y, 14, color)
         box(c, color, 381 + min(0, d) * scale, y + 3, max(2, abs(d) * scale), 9)
-    txt(c, "-1,5      Zona hijau = masuk      +1,5", 381, 173, 11, MINT, True)
+    txt(
+        c,
+        f"Jarak sasaran ±{radius:g} m" if g.mission else "-1,5      Zona hijau = masuk      +1,5",
+        381,
+        173,
+        11,
+        MINT,
+        True,
+    )
     a, b = g.chart
-    txt(c, f"T prediksi {a.t:.5f} s    T kontak {g.flight.t:.5f} s", 70, 195, 13)
+    txt(
+        c,
+        f"T Euler {a.t:.3f}   RK4 {b.t:.3f}   Kontak {g.flight.t:.3f} s"
+        if g.mission
+        else f"T prediksi {a.t:.5f} s    T kontak {g.flight.t:.5f} s",
+        70,
+        195,
+        13,
+    )
     txt(
         c,
         f"Galat jarak pada T prediksi   Euler {g.chart_errors[0]:.2e}   RK4 {g.chart_errors[1]:.2e} m",

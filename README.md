@@ -1,15 +1,15 @@
-# Lintas Selat 3.0
+# Lintas Selat 4.0
 
 [![Windows CI](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml/badge.svg)](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml)
 [Unduh rilis Windows](https://github.com/RoufielHadi/lintas-selat/releases/latest) · [Proposal](docs/proposal.md) · [Laporan](docs/laporan.md) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
 
-Pilih peti di dermaga, hindari burung dan tiang, lalu kirim muatan ke kapal bergerak. Kampanye Rute Nusantara berisi 36 level dengan total 117 pengiriman. Simulation dan Adventure Klasik tetap tersedia untuk praktikum.
+Pilih alat, muat peti, hindari rintangan dan jaga agar paket tiba dalam keadaan utuh. Kampanye Rute Nusantara berisi 36 level dengan total 117 pengiriman. Simulation dan Adventure Klasik tetap tersedia untuk praktikum.
 
-![Muat, terbang dan kembali di Ambon](bukti/gambar/nusantara.gif)
+![Pengiriman di Tanjung Priok](bukti/gambar/nusantara.gif)
 
 ## Mulai bermain
 
-Untuk versi 3.0, gunakan sumber di branch main atau unduh artefak LintasSelat-Windows dari [build GitHub Actions](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml) yang berhasil. Periksa nomor versi sebelum mengunduh rilis Windows. Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
+Untuk versi 4.0, gunakan sumber di branch main atau unduh artefak LintasSelat-Windows dari [build GitHub Actions](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml) yang berhasil. Periksa nomor versi sebelum mengunduh rilis Windows. Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -28,18 +28,25 @@ Pilih **Main → Easy, Medium atau Hard → level**. Gunakan panah dan Enter ata
 
 ![Pilihan pelabuhan](bukti/gambar/peta1.png)
 
-1. Baca manifest. Pilih peti dengan ← → dan tekan Enter untuk memuat. Salah pilih tidak menghabiskan kesempatan.
-2. Tekan Enter saat siap. Tahan ↑ untuk melewati tiang atau burung pada 20 m. Turun dengan ↓ menuju 12 m untuk melewati kabel. Gunakan ← → untuk mengurangi atau menambah laju. Mulai manuver kedua setelah rintangan pertama lewat.
-3. Setelah jalur bersih, waktu melambat saat prediksi mendekati target. Tekan Spasi atau klik saat penanda di zona hijau. Batas lepas 10 detik simulasi. Tab menampilkan grafik numerik.
-4. Tekan Enter untuk kembali ke dermaga, mengganti baterai dan memuat peti berikutnya. Kiriman yang selesai tetap dihitung jika percobaan berikutnya gagal. Kehabisan cadangan dan gagal lagi akan mengulang level itu saja.
+1. Pilih peti sesuai manifest dengan ← →. B mengganti baterai dan memperbaiki rangka. Di bawah 48 unit daya, lakukan servis dahulu. C beralih antara jatuh bebas, parasut dan winch. Tekan T untuk mencocokkan nama kapal pada misi konvoi.
+2. Tekan Enter untuk memuat lalu Enter untuk terbang. Tahan ↑ untuk melewati rintangan pada 20 m. Turun dengan ↓ menuju 12 m untuk kabel. Gunakan ← → untuk mengubah laju. Alternatifnya gunakan WASD.
+3. Lepas dengan Spasi atau klik setelah melewati rintangan. Perhatikan indikator hijau, arah angin dan risiko benturan. Tekan Tab untuk grafik dan F untuk rekap setelah kontak.
+4. Enter membawa drone pulang otomatis. M saat hasil antara memulai perjalanan pulang manual jika drone tidak jatuh. Lewati tiang di atas 13 m dan turun sampai 3 m atau lebih rendah sebelum 4,5 detik untuk 25 poin tambahan.
 
-P menjeda, S mengatur suara, R mengulang level, Esc kembali ke peta. Bintang terbaik setiap level disimpan di `%LOCALAPPDATA%/LintasSelat/campaign.json` pada Windows. Progres di tengah level tidak disimpan ketika keluar.
+| Layar | Kontrol |
+|---|---|
+| Menu dan peta | O untuk volume, bantuan, kontrol, detail, layar penuh dan pelepasan otomatis. F11 mengubah layar penuh. |
+| Peta | B bengkel, Y pencapaian, N mengganti seed, E Endless. Pilih nomor pelabuhan dengan klik atau panah dan Enter. |
+| Penerbangan | P jeda, F2 suara, R ulang dengan konfirmasi, Esc kembali ke peta. |
+| Progres | Bintang dan checkpoint disimpan di `%LOCALAPPDATA%/LintasSelat` pada Windows. Endless tidak menyimpan posisi di tengah misi. |
 
-[Daftar lokasi, aturan skor dan pengujian](docs/kampanye.md) · [117 kiriman](bukti/data/nusantara.csv) · [Uji reaksi](bukti/data/reaksi.csv)
+![Parasut terbuka](bukti/gambar/alat1.png)
+
+[Petunjuk dan skor](docs/kampanye.md) · [117 kiriman](bukti/data/nusantara.csv) · [Uji reaksi](bukti/data/reaksi.csv) · [Perbandingan alat](bukti/data/metode4.csv) · [Daya](bukti/data/daya.csv) · [Regresi](bukti/data/regresi.csv) · [Uji hambatan](bukti/data/hambatan.csv)
 
 ## Praktikum dan Adventure Klasik
 
-Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan versi 2.1 mendokumentasikan mode tersebut. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Batas sasaran ±1,5 m berlaku di semua mode.
+Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 4.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Batas sasaran ±1,5 m berlaku di semua mode.
 
 | Mode | Paket | Kondisi |
 |---|---:|---|
@@ -61,7 +68,7 @@ Adventure Klasik dimulai dengan daya 100%. Manuver dan laju tinggi menguras daya
 | Misi | Spasi melepas, P jeda, H bantuan kecuali Hard, S suara, R ulang, Esc menu |
 | Saat paket jatuh atau setelah tiba | Tab membuka grafik selisih. F setelah tiba membuka statistik |
 
-## Eksperimen versi 2.1
+## Eksperimen klasik
 
 Di Simulation Utara tekan **E lalu A** untuk Euler dengan langkah 0,5 s. Tekan **R, E, M, A** untuk mengulang dengan RK4. Perbedaan waktu lepas mengubah skor dari 78 menjadi 100. Tekan Tab untuk melihat grafik.
 
@@ -90,7 +97,7 @@ Pada waktu lepas yang identik, prediksi dapat berubah sementara skor tetap konsi
 
 ## Pengujian dan distribusi
 
-Jalankan `python uji.py` untuk 28 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan dua belas tabel CSV dalam bukti/. GIF merupakan rekaman terpisah. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
+Jalankan `python uji.py` untuk 38 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan 16 tabel CSV dalam bukti/. GIF merupakan rekaman terpisah. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
 
 ```powershell
 python -m pip install pyinstaller==6.12.0

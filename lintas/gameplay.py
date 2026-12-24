@@ -6,6 +6,7 @@ from random import Random
 
 import pygame as pg
 
+from . import career, delivery
 from .menus import BACK, MAIN_RECTS, MODE_RECTS, MODES, PAGES, SOUND
 from .model import (
     RADIUS,
@@ -28,6 +29,7 @@ from .voyage import Voyage, load_stars
 class Game(Voyage):
     def __init__(self, save=False):
         self.save = save
+        career.init(self)
         self.mission = None
         self.stars = load_stars() if save else {}
         self.clock = 0.0
@@ -38,6 +40,7 @@ class Game(Voyage):
 
     def start(self, choice=0, seed=None):
         self.mission = None
+        self.endless = False
         self.choice = choice
         self.adventure = choice != 0
         self.rng = Random(seed if self.adventure else 42)
@@ -136,6 +139,22 @@ class Game(Voyage):
         self.mode = "drop"
 
     def key(self, k):
+        if self.overlay:
+            return career.menu_key(self, k)
+        if k == pg.K_F11:
+            self.fullscreen = not self.fullscreen
+            return
+        if k == pg.K_o and self.mode in ("menu", "board", "select"):
+            career.overlay(self, "settings")
+            return
+        if (
+            k == pg.K_TAB
+            and self.mode in ("drop", "result")
+            and not self.mission
+            and not self.adventure
+        ):
+            career.award(self, 6)
+            career.persist(self)
         enter = k in (pg.K_RETURN, pg.K_KP_ENTER)
         if k == pg.K_s:
             self.muted = not self.muted
@@ -214,6 +233,16 @@ class Game(Voyage):
                     self.mode = "menu"
 
     def mouse(self, x, y, click):
+        if self.overlay:
+            idx = (y - 66) // 31
+            if 138 <= x <= 502 and 0 <= idx < len(career.options(self)):
+                self.tab = idx
+                if click:
+                    self.key(pg.K_RETURN)
+            return
+        if self.mode == "menu" and click and 278 <= x <= 450 and y >= 330:
+            self.key(pg.K_o)
+            return
         if self.mode == "board" or self.mission:
             self.voyage_mouse(x, y, click)
             return
@@ -240,7 +269,12 @@ class Game(Voyage):
         while dt > 0:
             d = min(dt, 1 / 120)
             v = self.live.speed
-            u = max(6, min(18, v + 4 * self.throttle * d))
+            u = max(
+                6,
+                min(
+                    18, v + (5 if self.mission and "Motor" in self.gear else 4) * self.throttle * d
+                ),
+            )
             self.x += (v + u) * d / 2
             climb = self.live.climb
             acc, rate = (14, 4.5) if self.mission else (8, 3)
@@ -250,13 +284,33 @@ class Game(Voyage):
                 climb = 0.0
             self.tilt += (self.throttle * 11 - self.tilt) * d * 6
             self.live = replace(self.live, speed=u, altitude=h, climb=climb)
+            old = self.battery
             self.battery = max(
                 0.0,
                 self.battery
                 - d * (2 + 0.013 * u * u + 0.6 * abs(climb) + 0.5 * abs(self.throttle)),
             )
+            if self.mission:
+                # Integrasi trapesium untuk daya dengan muatan dan angin depan.
+                def power(speed):
+                    return (
+                        1.48
+                        + 0.013 * speed**2
+                        + 0.5 * self.cfg.mass
+                        + 0.6 * abs(climb)
+                        + 0.5 * abs(self.throttle)
+                        + 0.08 * max(0, -self.wind - self.weather.breeze(self.elapsed))
+                    )
+
+                draw = d * (power(u) + power(v)) / 2
+                if self.mission.index == 8:
+                    draw *= 1.27
+                self.spent += draw
+                self.battery = max(0, old - draw)
             dt -= d
-        if self.guide:
+        if self.mission:
+            self.prediction = delivery.trace(self, h=0.04 if "Navigasi" in self.gear else 0.08)
+        elif self.guide:
             self.prediction = simulate(self.live, self.wind, self.weather, self.elapsed, self.x)
 
     def update(self, dt):
@@ -283,6 +337,8 @@ class Game(Voyage):
             end = self.release + self.flight.t
             self.elapsed = min(end, self.elapsed + dt)
             if self.elapsed >= end:
+                if self.mission:
+                    return delivery.arrival(self)
                 self.offset = self.flight.offset(self.route, self.release)
                 self.finish(abs(self.offset) <= RADIUS)
         elif self.mode in ("result", "win", "lose"):
@@ -290,6 +346,7 @@ class Game(Voyage):
 
     def finish(self, hit):
         self.hit = hit
+        self.fx = 0
         points = 100 - round(50 * abs(self.offset) / RADIUS) if hit else 0
         self.score += points
         self.history.append(
@@ -324,3 +381,7 @@ class Game(Voyage):
 
     def draw(self, c):
         draw(self, c)
+        if self.overlay:
+            from .visual import overlay
+
+            overlay(self, c)

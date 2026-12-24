@@ -1,20 +1,20 @@
-# Lintas Selat 2.1 • Proposal
+# Lintas Selat 4.0 • Proposal
 
-Dokumen eksperimen versi 2.1. Di versi 3.0 sorot tingkat kesulitan dan tekan K untuk Adventure Klasik. Normal kini bernama Medium. Lihat [tambahan kampanye](kampanye.md). [Petunjuk dan demo](../README.md)
+Versi publik tanpa lembar identitas. [Petunjuk dan demo](../README.md)
 
 ## 1. Tujuan proyek
 
-Lintas Selat menguji bagaimana ketelitian prediksi, pilihan parasut, gerak dek dan angin memengaruhi pengiriman paket dari drone. Lima topik dari Modul 3, 7, 8, 9 dan 10 diuji dalam simulasi yang bisa diulang.
+Proyek individu menguji bagaimana pilihan metode memengaruhi prediksi, keputusan pelepasan dan kualitas kiriman. Lima topik inti berasal dari modul 3, 7, 8, 9 dan 10.
 
 ## 2. Rancangan Game
 
 ### 2.1 Tujuan dan alur permainan
 
-Pilih Main lalu mode. Tekan L sebelum terbang untuk memilih Utara atau Selatan. Tiap wilayah memiliki tiga kapal. Atur laju dan tinggi, tekan Enter lalu Spasi sebelum 8 s. Kiriman masuk jika |d| ≤ 1,5 m. Tiga kiriman sukses menyelesaikan misi. Kelola paket dan daya hingga kapal terakhir.
+Pilih Main, lalu Easy, Medium atau Hard. Tiap tingkat berisi 12 pelabuhan dengan 2–4 peti per level. Cocokkan manifest, muat dengan Enter dan pilih alat dengan C. Atur ketinggian, laju dan kapal tujuan (T). Tekan Spasi untuk mengirim. Setelah tiba, Enter membawa drone kembali secara otomatis dan M mengaktifkan pendaratan manual pada perjalanan yang memenuhi syarat.
 
 ### 2.2 Peran komputasi numerik
 
-Di Simulation, D mengulang waktu lepas di Teluk Pagi, A memakai prediksi metode dan V mengaktifkan profil parasut UAV. Di Adventure, Easy, Normal dan Hard memberi 8, 6 dan 4 paket. Gunakan panah untuk bermanuver, C untuk parasut, Q untuk hambatan, Tab untuk grafik dan F untuk rekap.
+Di Simulation, L memilih wilayah, D mengulang kasus Teluk Pagi, A memakai saran Newton dan V mengaktifkan profil UAV [5]. Untuk Adventure Klasik tekan K saat menyorot kesulitan. Dua mode ini memakai tiga kiriman, tenggat 8 s dan radius 1,5 m. Kampanye memakai batas lepas 8,6–10 s, radius 1,2–1,5 m serta batas energi benturan.
 
 ### 2.3 Lingkungan pengembangan
 
@@ -82,19 +82,37 @@ Roufiel Hadi menangani model, implementasi, animasi, pengujian dan dokumentasi.
 
 MPA Singapura mendokumentasikan pengiriman drone ke kapal Kota Nasrat [4]. Permainan mengambil konteks tersebut dan memakai rute fiktif. Nilai angin, gelombang dan konsumsi daya adalah parameter simulasi pendidikan.
 
-Tinggi sasaran z = A sin(1,9t + φ) + 1,5 sin θ + 0,8 sin ρ dalam meter. Pitch θ = 0,105A sin(1,45t + φ) dan roll ρ = 0,14A sin(2,1t + φ + 0,8) dalam radian. A bernilai 0,45 m di Normal dan 0,95 m di Hard. Hard menambah angin 0,55a sin(2,4t + φ) untuk amplitudo hembusan a.
+Tinggi sasaran z = A sin(1,9t + φ) + 1,5 sin θ + 0,8 sin ρ dalam meter. Pitch θ = 0,105A sin(1,45t + φ) dan roll ρ = 0,14A sin(2,1t + φ + 0,8) dalam radian. A bernilai 0,45 m di Medium dan 0,95 m di Hard. Hard menambah angin 0,55a sin(2,4t + φ) untuk amplitudo hembusan a.
 
 Uji konvergensi mengadaptasi Yang dkk. [3]. Selain model linear, bandingkan hambatan kuadratik per sumbu. Untuk kecepatan relatif udara b, percepatan hambatan adalah kb atau cb|b|. Parasut menaikkan k dari 0,2 ke 0,85 s⁻¹ dan c dari 0,02 ke 0,085 m⁻¹.
 
 ### 5.2 Bukti yang akan disertakan
 
-Uji 13.104 setelan nominal. Bandingkan D (waktu tetap) dan A (keputusan otomatis) pada Euler serta RK4. Verifikasi 18 kampanye Adventure dengan tiga seed per wilayah dan tingkat. Simpan CSV, log dan cuplikan.
+Uji 13.104 konfigurasi, 18 kampanye klasik, dua pola kendali pada 117 kiriman Nusantara dan pengaruh alat pada energi. Simpan log, CSV dan bukti visual. Uji penggantian baterai dan pemulihan progres.
 
 ### 5.3 Kriteria keberhasilan permainan
 
 Targetkan residu tinggi < 10⁻⁶ m dan skor konsisten pada pelepasan identik. Untuk profil V, tetapkan cᵧ = g/4,5² dari laju desain UAV [5]. Bandingkan waktu turun model dari 47 m dengan 11 s terukur. Catat pengaruh asumsi parasut langsung efektif.
 
-### 5.4 Daftar pustaka
+## 6. Rancangan kampanye Nusantara
+
+### 6.1 Variasi tugas dan umpan balik
+
+Nama pelabuhan mengacu pada Pelindo [6]. Tata letak, rintangan dan cuaca disusun untuk permainan. Pemain memulai latihan di Tanjung Priok. Level berikutnya mencakup obat darurat, muatan rapuh, konvoi, pencarian dan pertolongan, malam, badai dan navigasi presisi. Pada akhir tingkat, pemain menghadapi beberapa kendala sekaligus.
+
+Tujuh jenis peti memakai massa 0,65–1,20 kg. Pemain mendapat bonus untuk ketelitian dan keberhasilan beruntun. Koin digunakan di bengkel. Setiap pengiriman selesai menjadi titik simpan kampanye. Endless memakai skor lintas pelabuhan.
+
+### 6.2 Keputusan pemain dan model
+
+Biseksi menentukan waktu kontak pada lintasan yang diintegrasikan. RK4 dan Euler dibandingkan melalui Tab. Interpolasi menentukan posisi kapal. Newton dan Monte Carlo tetap diuji di Simulation. Uji tambahan memakai trapesium untuk daya dan regresi untuk menilai model hambatan [7].
+
+Bandingkan jatuh bebas, parasut dan winch. Untuk parasut, naikkan hambatan dari detik 0,32 hingga 0,80. Winch menurunkan peti 4,5 m/s sambil menyelaraskan gerak horizontal terhadap kapal. Ukur E = m‖v paket − v dek‖²/2. Ambang kerusakan merupakan parameter permainan.
+
+### 6.3 Rancangan pengujian
+
+Pertahankan kondisi awal saat mengganti alat. Ubah massa saja pada uji daya. Bandingkan galat gaya pada tiga observasi yang dipisahkan dari tujuh data pelatihan. Uji ketuntasan level dengan pilot berkecepatan tetap dan dengan jeda 0,25 s setelah zona hijau muncul. Keberhasilan pilot otomatis perlu dilengkapi uji manusia untuk menilai kenyamanan.
+
+### 6.4 Daftar pustaka
 
 [1] Morales, D. A. (2011). A generalization on projectile motion with linear resistance. Canadian Journal of Physics, 89(12), 1233–1250.  [Sumber](https://doi.org/10.1139/p11-121)
 
@@ -105,3 +123,7 @@ Targetkan residu tinggi < 10⁻⁶ m dan skor konsisten pada pelepasan identik. 
 [4] Maritime and Port Authority of Singapore. (25 Juni 2020). Approved Cases of Crew Change Cross 13,000 as Singapore Observes Day of The Seafarer. Siaran pers MPA, paragraf 4 [Sumber](https://www.mpa.gov.sg/media-centre/details/approved-cases-of-crew-change-cross-13-000-as-singapore-observes-day-of-the-seafarer)
 
 [5] Dalkıran, F. Y., & Kırteke, E. (2024). Design and Implementation of A Low-Cost Parachute Landing System for Fixed-Wing Mini Unmanned Aerial Vehicles. Journal of Aviation, 8(3), 198–205.  [Sumber](https://doi.org/10.30518/jav.1479457)
+
+[6] Pelindo. Laporan Tahunan 2024. Daftar cabang pelabuhan.  [Sumber](https://pelindo.co.id/download/id-laporan-tahunan-tahun-2024#page=840)
+
+[7] Serway, R. A., & Jewett, J. W. Physics for Scientists and Engineers, edisi 6, hlm. 166, tabel 6.2 dan gambar 6.18. Data kecepatan terminal filter.  [Sumber](https://www.thatonemathguy.com/uploads/7/0/1/3/70134499/physics_for_scientists_and_engineers_6e_by_serway_and_jewett_3.pdf#page=166)

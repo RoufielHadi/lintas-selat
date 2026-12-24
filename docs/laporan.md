@@ -1,6 +1,6 @@
-# Lintas Selat 2.1 • Laporan
+# Lintas Selat 4.0 • Laporan
 
-Dokumen eksperimen versi 2.1. Di versi 3.0 sorot tingkat kesulitan dan tekan K untuk Adventure Klasik. Normal kini bernama Medium. Lihat [tambahan kampanye](kampanye.md). [Petunjuk dan demo](../README.md)
+Versi publik tanpa lembar identitas. [Petunjuk dan demo](../README.md)
 
 ## 1. Masalah dan sasaran permainan
 
@@ -19,17 +19,17 @@ Dapatkah perubahan ketelitian metode mengubah skor untuk paket yang dilepas pada
 
 MPA Singapura mencatat pengiriman drone ke kapal Kota Nasrat [4]. Permainan menggunakan konteks pengiriman itu dan menyederhanakan pelepasan menjadi gerak jatuh bebas dengan hambatan linear [1]. Data rute dan angin dibuat untuk simulasi. Model belum dikalibrasi untuk operasi nyata.
 
-Tabel menunjukkan lintasan nominal. Simulation mengulang kondisi awal dan menyediakan hembusan berbenih tetap melalui G. Adventure menggeser posisi awal hingga ±3 m. Normal dan Hard menambahkan gelombang, sementara Hard juga mengubah angin selama penerbangan. Besaran tabel memakai arah positif ke kanan.
+Tabel menunjukkan lintasan nominal. Simulation mengulang kondisi awal dan menyediakan hembusan berbenih tetap melalui G. Adventure Klasik menggeser posisi awal hingga ±3 m. Medium dan Hard menambahkan gelombang, sementara Hard juga mengubah angin selama penerbangan. Besaran tabel memakai arah positif ke kanan.
 
 ## 2. Cara bermain dan implementasi
 
 ### 2.1 Tujuan dan alur permainan
 
-Pilih Main lalu mode. Tekan L sebelum terbang untuk memilih Utara atau Selatan. Tiap wilayah memiliki tiga kapal. Atur laju dan tinggi, tekan Enter lalu Spasi sebelum 8 s. Kiriman masuk jika |d| ≤ 1,5 m. Tiga kiriman sukses menyelesaikan misi. Kelola paket dan daya hingga kapal terakhir.
+Pilih Main, lalu Easy, Medium atau Hard. Tiap tingkat berisi 12 pelabuhan dengan 2–4 peti per level. Cocokkan manifest, muat dengan Enter dan pilih alat dengan C. Atur ketinggian, laju dan kapal tujuan (T). Tekan Spasi untuk mengirim. Setelah tiba, Enter membawa drone kembali secara otomatis dan M mengaktifkan pendaratan manual pada perjalanan yang memenuhi syarat.
 
 ### 2.2 Peran komputasi numerik
 
-Di Simulation, D mengulang waktu lepas di Teluk Pagi, A memakai prediksi metode dan V mengaktifkan profil parasut UAV. Di Adventure, Easy, Normal dan Hard memberi 8, 6 dan 4 paket. Gunakan panah untuk bermanuver, C untuk parasut, Q untuk hambatan, Tab untuk grafik dan F untuk rekap.
+Di Simulation, L memilih wilayah, D mengulang kasus Teluk Pagi, A memakai saran Newton dan V mengaktifkan profil UAV [5]. Untuk Adventure Klasik tekan K saat menyorot kesulitan. Dua mode ini memakai tiga kiriman, tenggat 8 s dan radius 1,5 m. Kampanye memakai batas lepas 8,6–10 s, radius 1,2–1,5 m serta batas energi benturan.
 
 ### 2.3 Lingkungan pengembangan
 
@@ -123,11 +123,11 @@ Posisi lepas 10 × 2,625 = 26,25 m. Saat kontak, tambahan jarak 15,954971 m memb
 
 ![pilih](../bukti/gambar/pilih.png)
 
-Pilih Simulation untuk pengujian berulang atau salah satu dari tiga kesulitan Adventure.
+Simulation untuk praktikum. Sorot tingkat lalu tekan K untuk membuka Adventure Klasik.
 
 ![adventure3](../bukti/gambar/adventure3.png)
 
-Adventure Hard dengan parasut. Telemetri menampilkan posisi dek, angin, persediaan dan daya.
+Adventure Klasik Hard dengan parasut. Data gerak dan daya tampil selama penerbangan.
 
 ## 7. Bukti pengiriman dan perbandingan
 
@@ -164,7 +164,7 @@ Pada kasus ini, membagi h menjadi dua menurunkan galat Euler sekitar dua kali da
 
 ### 8.3 Cara mengulang
 
-Jalankan python uji.py untuk 23 tes, tangkapan layar serta sepuluh tabel CSV. Uji menu, demo, kemenangan, kehabisan paket, cuaca, baterai, audio dan rekor lulus. Log ada di bukti/data/pengujian.txt. Tabel konvergensi memakai hasil simulasi di bukti/data/konvergensi.csv.
+Jalankan python uji.py. Semua 38 tes lulus. Folder bukti/data memuat log dan 16 CSV, termasuk konvergensi, rute, energi dan regresi.
 
 ## 9. Navigasi, risiko dan waktu pelepasan
 
@@ -196,7 +196,7 @@ Minimalkan J(r) = d(r)². Pada ruas berkecepatan u, J′ = 2d(V − u) dan J″ 
 
 Untuk prediksi Euler, kenaikan tinggi memajukan waktu optimal 0,141 s. Kedua saran memberi |d| < 10⁻⁶ m menurut prediktornya. Panduan presisi tinggi pada H = 16 m memberi 2,486052 s.
 
-## 10. Pendaratan dan eksperimen Adventure
+## 10. Pendaratan dan eksperimen klasik
 
 ### 10.1 Memeriksa kontak pada 13.104 konfigurasi
 
@@ -221,7 +221,7 @@ Bandingkan baris pertama dan kedua untuk pengaruh parasut, kemudian baris pertam
 
 Panah mendatar memberi percepatan hingga 4 m/s² dengan laju 6–18 m/s. Panah vertikal menghasilkan laju hingga ±3 m/s pada tinggi 10–24 m. Paket mewarisi kedua komponen laju. Posisi lepas merupakan hasil integrasi gerak drone selama manuver.
 
-Tinggi sasaran z = A sin(1,9t + φ) + 1,5 sin θ + 0,8 sin ρ dalam meter. Pitch θ = 0,105A sin(1,45t + φ) dan roll ρ = 0,14A sin(2,1t + φ + 0,8) dalam radian. A bernilai 0,45 m di Normal dan 0,95 m di Hard. Hard menambah angin 0,55a sin(2,4t + φ) untuk amplitudo hembusan a.
+Tinggi sasaran z = A sin(1,9t + φ) + 1,5 sin θ + 0,8 sin ρ dalam meter. Pitch θ = 0,105A sin(1,45t + φ) dan roll ρ = 0,14A sin(2,1t + φ + 0,8) dalam radian. A bernilai 0,45 m di Medium dan 0,95 m di Hard. Hard menambah angin 0,55a sin(2,4t + φ) untuk amplitudo hembusan a.
 
 Laju konsumsi daya sebelum pelepasan dalam persen per detik adalah 2 + 0,013V² + 0,6|vᵧ| + 0,5|input mendatar|. Pada 10 m/s tanpa manuver, konsumsi 3,3% per detik. Jeda membekukan posisi dan baterai. Nilai daya tidak mewakili kapasitas baterai drone fisik.
 
@@ -231,7 +231,7 @@ Laju konsumsi daya sebelum pelepasan dalam persen per detik adalah 2 + 0,013V² 
 
 Di Simulation Utara tekan E lalu A. Ulangi dengan R, E, M, A. Hanya integrator yang berubah. Dengan h = 0,5 s, Euler melepas pada 2,40277 s dan menghasilkan −0,666 m (78 poin). RK4 melepas pada 2,48639 s dan menghasilkan +0,003 m (100 poin). Euler memperkirakan jarak terlalu jauh sehingga melepas lebih awal. Pada demo D waktu lepas tetap dan kedua skor sama. Lihat auto.csv.
 
-### 11.2 Uji setiap tingkat Adventure
+### 11.2 Uji setiap tingkat Adventure Klasik
 
 Utara mencakup tiga rute pertama pada tabel bagian 1. Selatan menambahkan kabut dan hujan visual. Pilot uji memeriksa prakiraan RK4 setiap 1/30 s dan melepas saat d ≥ −0,15 m. Dua wilayah × tiga tingkat × tiga seed (19, 42, 2026) menghasilkan 18 kemenangan dalam 54 kiriman. Data kampanye.csv merekam waktu, selisih, skor dan daya. Pilot mengetahui angin aktual sehingga hasil ini hanya menguji alur misi.
 
@@ -243,15 +243,67 @@ Profil V memakai y(t) = H − ln(cosh(√(gcᵧ)t))/cᵧ dari keadaan diam. Bise
 
 Uji 47 m dijalankan di luar layar. Di game tinggi awal tetap 12–24 m. V mengubah hambatan vertikal dan mengaktifkan parasut. Q mengatur sumbu horizontal. Asumsi parasut langsung efektif dan perbedaan bentuk muatan membatasi penerapan hasil pada paket drone dan kapal nyata.
 
-## 12. Kesimpulan dan referensi
+## 12. Kampanye dan keputusan pemain
+
+![peta1](../bukti/gambar/peta1.png)
+
+Peta interaktif. Lokasi mengacu pada nama pelabuhan Pelindo [6]. Jalur dan cuaca bersifat fiktif.
+
+![dermaga](../bukti/gambar/dermaga.png)
+
+Tujuh peti memiliki tanda dan massa berbeda. Pemain memeriksa pesanan sebelum mengunci peti.
+
+### 12.1 Progres dan pengelolaan energi
+
+Selesaikan 36 level untuk membuka seluruh rute. Tiap tingkat dimulai dari Tanjung Priok. Easy, Medium dan Hard memberi 5, 4 dan 3 percobaan tambahan per level. B mengganti baterai di dermaga. Koin membeli peningkatan permanen. Bintang dan titik simpan dicatat secara lokal.
+
+## 13. Pengaruh alat terhadap benturan
+
+### 13.1 Perhitungan terkontrol
+
+Uji memakai peti obat 0,8 kg di Tanjung Priok, ketinggian 16 m, kecepatan 9 m/s dan tiga detik kendali netral. RK4 memakai h = 0,005 s. Hanya alat yang berubah. Sasaran perbandingan adalah saat lintasan melewati tinggi pusat dek. Percobaan ini tidak mensyaratkan peti tepat di atas kapal.
+
+Untuk parasut, k = (0,2 + 1,02s)/m dengan s = 3u² − 2u³ dan u = (t − 0,32)/0,48 dibatasi ke [0, 1]. Pada t = 0,56 s, u = 0,5 sehingga k = 0,8875 s⁻¹. Winch memakai y′ = −4,5 dan v′ = 4(v kapal − v).
+
+| Alat | Durasi / jarak | Energi relatif |
+| --- | --- | --- |
+| Jatuh bebas | 1,953 s / 13,917 m | 102,39 J |
+| Parasut | 2,947 s / 9,621 m | 16,40 J |
+| Winch | 3,556 s / 3,572 m | 8,10 J |
+
+Untuk winch dengan selisih horizontal mendekati nol, E = ½ × 0,8 × 4,5² = 8,10 J. Batas peti rapuh adalah 89m = 71,2 J. Jatuh bebas melampaui batas tersebut. Parasut dan winch memperpanjang waktu turun dan mengurangi energi. Data ada di metode4.csv.
+
+![alat1](../bukti/gambar/alat1.png)
+
+Kanopi mengembang bertahap. Dalam permainan, biseksi juga memeriksa dek, kabin, kontainer dan laut.
+
+## 14. Pengujian tambahan dan ketuntasan
+
+### 14.1 Integrasi trapesium untuk pemakaian daya
+
+Hitung Σ Δt(Pᵢ + Pᵢ₊₁)/2. Laju daya dasar per detik P = 1,48 + 0,013v² + 0,5m + 0,6|vᵧ| + 0,5|input laju| + 0,08 max(0, −w). Pada level 9 faktor pengali 1,27. Pada 9 m/s tanpa manuver selama 3 s, massa 0,8 dan 1,2 kg menghabiskan 8,804 dan 9,404 unit. Selisih manual 3 × 0,5 × (1,2 − 0,8) = 0,6 unit. Data ada di daya.csv. Angka ini hanya untuk pengelolaan sumber daya permainan.
+
+### 14.2 Regresi untuk memeriksa hambatan
+
+Pada v(t) = v₀ exp(−kt), kemiringan regresi ln v terhadap t adalah −k. Untuk k = 0,2 s⁻¹, estimasi dari Euler pada h = 0,5 s adalah 0,210420. Pada 0,02 s hasilnya 0,200401. Langkah kecil mengurangi bias integrator (regresi.csv).
+
+Eksperimen terpisah memakai tabel 6.2 Serway dan Jewett [7]. Untuk F ≈ bvⁿ, b = Σ(Fvⁿ)/Σ(v²ⁿ). Tujuh pasangan pertama melatih model dan tiga terakhir mengujinya. Pangkat 1 dan 2 memberi galat absolut rata-rata 0,03660 N dan 0,00782 N. Contoh kuadratik pada 2,80 m/s memberi 0,016665 × 2,80² = 0,13065 N terhadap 0,129 N. Koefisien filter tidak dipindahkan ke drone. Lihat hambatan.csv.
+
+### 14.3 Bukti ketuntasan dan batas uji
+
+Dua pilot menguji 36 kiriman Easy, 36 Medium dan 45 Hard. Pilot pertama mengikuti pusat sasaran pada 30 pembaruan per detik. Pilot kedua menunggu 0,25 s sejak penanda masuk zona hijau pada 20 pembaruan per detik. Keduanya menyelesaikan 117 kiriman pada seed awal. Data ada di nusantara.csv dan reaksi.csv.
+
+Uji terpisah memeriksa salah kapal, kegagalan, animasi, bantuan pelepasan, bengkel, jeda dan pemulihan progres. Pengujian tidak membuktikan semua kombinasi seed dan peningkatan bisa diselesaikan atau bahwa tingkat kesulitan nyaman bagi semua pemain.
+
+## 15. Kesimpulan dan referensi
 
 Membedakan prediksi dan kontak memisahkan galat numerik dari keputusan skor. Dua prediksi meleset pada waktu lepas yang tetap, tetapi kontak selalu menghasilkan 63 poin. Mengganti parasut mengubah gerak yang disimulasikan sehingga hasil pengiriman juga berubah.
 
-Newton memakai angin nominal dan dek datar di Simulation. Adventure memproyeksikan pitch dan roll ke tinggi sasaran. Model dua dimensi mengabaikan tumbukan di luar dek, kopling hambatan antarsumbu dan waktu pembukaan parasut. Daya hanya mewakili anggaran manuver.
+Kampanye mengaitkan pemilihan alat dengan waktu tiba, kondisi peti dan daya. Newton dan Monte Carlo memakai asumsi Simulation. Gerak kapal, daerah kontak, angin, daya, winch dan ambang kerusakan adalah pendekatan dua dimensi. Uji UAV [5] serta data filter [7] tidak memvalidasi operasi drone di laut.
 
 ### Bukti dan berkas pendukung
 
-Jalankan game.py atau LintasSelat.exe. Kode, prosedur dan hasil uji tersedia di https://github.com/RoufielHadi/lintas-selat. Aset visual dan audio dibuat melalui kode. Cuplikan ada di bukti/gambar/demo.gif. Lisensi MIT berlaku pada proyek permainan.
+Jalankan game.py atau dist/LintasSelat.exe dari paket lokal. Repositori https://github.com/RoufielHadi/lintas-selat memuat kode MIT, hasil uji dan rekaman bukti/gambar/nusantara.gif. Foto profil pribadi hanya disertakan secara lokal.
 
 ### Daftar pustaka
 
@@ -264,3 +316,7 @@ Jalankan game.py atau LintasSelat.exe. Kode, prosedur dan hasil uji tersedia di 
 [4] Maritime and Port Authority of Singapore. (25 Juni 2020). Approved Cases of Crew Change Cross 13,000 as Singapore Observes Day of The Seafarer. Siaran pers MPA, paragraf 4 [Sumber](https://www.mpa.gov.sg/media-centre/details/approved-cases-of-crew-change-cross-13-000-as-singapore-observes-day-of-the-seafarer)
 
 [5] Dalkıran, F. Y., & Kırteke, E. (2024). Design and Implementation of A Low-Cost Parachute Landing System for Fixed-Wing Mini Unmanned Aerial Vehicles. Journal of Aviation, 8(3), 198–205.  [Sumber](https://doi.org/10.30518/jav.1479457)
+
+[6] Pelindo. Laporan Tahunan 2024. Daftar cabang pelabuhan.  [Sumber](https://pelindo.co.id/download/id-laporan-tahunan-tahun-2024#page=840)
+
+[7] Serway, R. A., & Jewett, J. W. Physics for Scientists and Engineers, edisi 6, hlm. 166, tabel 6.2 dan gambar 6.18. Data kecepatan terminal filter.  [Sumber](https://www.thatonemathguy.com/uploads/7/0/1/3/70134499/physics_for_scientists_and_engineers_6e_by_serway_and_jewett_3.pdf#page=166)
