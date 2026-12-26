@@ -24,13 +24,30 @@ def main():
         raise SystemExit(0 if ok else 1)
     if "--smoke-test" in sys.argv:
         game = Game()
+        canvas = pg.Surface((640, 360))
+        audio = Audio()
+        # Main > Easy > Tanjung Priok > muat > lepas landas.
+        for key in (pg.K_RETURN, pg.K_DOWN, pg.K_RETURN, pg.K_RETURN, pg.K_RETURN):
+            game.key(key)
+            audio.sync(game)
+            game.draw(canvas)
+        game.update(1.2)
+        game.key(pg.K_RETURN)
+        audio.sync(game)
+        game.draw(canvas)
+        launched = game.mode == "run" and game.elapsed == 0
+        for _ in range(5):
+            game.update(1 / 60)
+            audio.sync(game)
+            game.draw(canvas)
+        game = Game()
         game.start()
         game.key(pg.K_d)
         for _ in range(300):
             game.update(1 / 60)
         game.draw(pg.Surface((640, 360)))
         pg.quit()
-        raise SystemExit(0 if game.hit and game.mode == "result" else 1)
+        raise SystemExit(0 if launched and game.hit and game.mode == "result" else 1)
     width = min(
         1280,
         max(

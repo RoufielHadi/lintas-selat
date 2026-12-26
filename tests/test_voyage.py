@@ -88,6 +88,8 @@ class VoyageTests(unittest.TestCase):
             (ROOT / folder).mkdir(exist_ok=True, parents=True)
 
     def test_jalur(self):
+        # Setiap lepas landas harus bisa digambar sebelum update pertama.
+        canvas = pg.Surface((640, 360))
         rows = [["mode", "level", "lokasi", "kiriman", "rintangan", "lepas_s", "selisih_m", "skor"]]
         for d in (1, 2, 3):
             g = start(d)
@@ -100,6 +102,9 @@ class VoyageTests(unittest.TestCase):
                     if index == 0 and d == 1 and not leg:
                         shot(g, "dermaga")
                     load(g)
+                    self.assertEqual(g.elapsed, 0)
+                    g.draw(canvas)
+                    self.assertEqual(g.prediction.sample(0)[4], g.lane_z)
 
                     def snap(game):
                         if d == 3 and leg == 0 and 6 <= game.x < 6.3:

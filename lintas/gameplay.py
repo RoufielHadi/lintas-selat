@@ -128,6 +128,13 @@ class Game(Voyage):
             rng = self.rng if self.adventure else Random(700 + self.left - 1)
             self.wind += rng.uniform(-amp, amp)
 
+        # Input dan gambar pertama diproses sebelum pembaruan fisika berikutnya.
+        if self.mission:
+            self.predict_campaign()
+
+    def predict_campaign(self):
+        self.prediction = delivery.trace(self, h=0.04 if "Navigasi" in self.gear else 0.08)
+
     def drop(self):
         self.release = self.elapsed
         self.left -= 1
@@ -325,7 +332,7 @@ class Game(Voyage):
                 self.battery = max(0, old - draw)
             dt -= d
         if self.mission:
-            self.prediction = delivery.trace(self, h=0.04 if "Navigasi" in self.gear else 0.08)
+            self.predict_campaign()
         elif self.guide:
             self.prediction = simulate(self.live, self.wind, self.weather, self.elapsed, self.x)
 
