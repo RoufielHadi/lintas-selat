@@ -9,6 +9,11 @@ from .delivery import BADGES, UPGRADES
 
 
 def init(g):
+    g.delivered = 0
+    g.console = ""
+    g.samples_n = 32
+    g.step_index = 2
+    g.medals = 0
     g.overlay = None
     g.tab = 0
     g.endless = False
@@ -31,7 +36,7 @@ def init(g):
         data = json.loads(voyage.path().with_name("pilot4.json").read_text("utf8"))
         if not isinstance(data, dict):
             return
-        for k in ("credits", "record_run", "volume", "assist", "seed"):
+        for k in ("delivered", "medals", "credits", "record_run", "volume", "assist", "seed"):
             if type(data.get(k)) is int:
                 setattr(g, k, max(0, data[k]))
         for k in ("wasd", "visual", "pilot_auto"):
@@ -67,6 +72,8 @@ def persist(g):
                 "seed",
                 "checkpoints",
                 "record_run",
+                "delivered",
+                "medals",
             )
         }
         tmp.write_text(json.dumps(dict(data, gear=sorted(g.gear), badges=sorted(g.badges))), "utf8")
@@ -95,7 +102,12 @@ def checkpoint(g):
     if g.mode in ("win", "lose"):
         g.checkpoints.pop(g.mission.code, None)
     else:
-        g.checkpoints[g.mission.code] = {f: getattr(g, f) for f in FIELDS}
+        g.checkpoints[g.mission.code] = dict(
+            {f: getattr(g, f) for f in FIELDS},
+            contract=g.contract,
+            locked=g.locked,
+            rotors=g.rotors.copy(),
+        )
     persist(g)
 
 
@@ -103,12 +115,14 @@ def award(g, idx):
     g.badges.add(BADGES[idx])
 
 
-def finish_leg(g, hit):
+def score_leg(g, hit):
     if hit:
+        g.delivered += 1
+        g.medals += int(g.medal)
         award(g, 0)
-        if abs(g.offset) < 0.1:
+        if g.radial < 0.1:
             award(g, 1)
-        if g.mission.sky == 2:
+        if g.sky == 2:
             award(g, 2)
         if g.battery > 65:
             award(g, 3)
@@ -117,12 +131,17 @@ def finish_leg(g, hit):
             + 10 * (g.quality == "Sempurna")
             - 15 * (g.quality == "Tergores")
         )
+
+
+def finish_leg(g, hit):
+    from .dispatch import PAY
+
     if g.mode == "win":
         if not g.errors:
             award(g, 4)
         if all(f"{d}-{i}" in g.stars for d in (1, 2, 3) for i in range(12)):
             award(g, 5)
-        g.credits += g.rating * 10 + 5 * g.choice
+        g.credits += PAY[g.contract]
         if g.endless:
             g.round += 1
             g.record_run = max(g.record_run, g.round)
@@ -225,7 +244,7 @@ def return_tick(g, dt):
     g.battery = max(0, g.battery - 2 * dt)
     g.spent += 2 * dt
     g.back_h = max(0, min(24, g.back_h + g.lift * 10 * dt))
-    if (1.5 < g.fx < 1.95 and g.back_h < 13) or g.battery <= 0:
+    if g.back_ok and ((1.5 < g.fx < 1.95 and g.back_h < 13) or g.battery <= 0):
         g.hp = max(1, g.hp - 15)
         g.back_ok = False
     if g.fx >= 4.5:

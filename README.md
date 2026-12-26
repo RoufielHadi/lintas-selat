@@ -1,4 +1,4 @@
-# Lintas Selat 4.0
+# Lintas Selat 5.0
 
 [![Windows CI](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml/badge.svg)](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml)
 [Unduh rilis Windows](https://github.com/RoufielHadi/lintas-selat/releases/latest) · [Proposal](docs/proposal.md) · [Laporan](docs/laporan.md) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
@@ -7,9 +7,25 @@ Pilih alat, muat peti, hindari rintangan dan jaga agar paket tiba dalam keadaan 
 
 ![Pengiriman di Tanjung Priok](bukti/gambar/nusantara.gif)
 
+## Penerbangan pertama di versi 5.0
+
+Pilih Main → Easy → Tanjung Priok. Tekan **V** di dermaga untuk membuka Flight Computer. Pilih kontrak dengan ← →, atur tinggi dengan ↑ ↓ dan laju dengan A/D. Gunakan C untuk alat, N untuk 32 atau 64 sampel, H untuk tantangan langkah integrasi. Enter menerapkan pilihan dan Esc membatalkannya. Pengaturan diterapkan sebelum terbang. Kontrak terkunci sejak lepas landas pertama hingga level berakhir.
+
+![Perbandingan alat](bukti/gambar/komputer5.png)
+
+Coba parasut untuk obat pertama. Pilih peti lalu tekan Enter dua kali dengan jeda pemuatan. Spasi melepas peti. Saat terbang, T memindahkan jalur konvoi dalam 1,2 detik simulasi. J mengakhiri penerbangan darurat dengan biaya tiga unit daya dan satu kesempatan. Tekan B di dermaga untuk servis keempat rotor.
+
+Setelah kontak, tekan **V** untuk membandingkan Euler, RK4 dan kontak aktual. Spasi mengulang animasi, V kembali. Tekan X saat hasil gagal dan kesempatan masih ada untuk kembali ke dermaga dengan konfigurasi yang sama. Jejak lepas sebelumnya terlihat jika bantuan aktif. Baterai dan kerusakan tetap berlaku.
+
+![Putar ulang](bukti/gambar/replay5.png)
+
+[Data prakiraan](bukti/data/komputer5.csv) · [Uji jeda 0,45 detik](bukti/data/reaksi5.csv)
+
+
+
 ## Mulai bermain
 
-Untuk versi 4.0, gunakan sumber di branch main atau unduh artefak LintasSelat-Windows dari [build GitHub Actions](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml) yang berhasil. Periksa nomor versi sebelum mengunduh rilis Windows. Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
+Jalankan dist/LintasSelat.exe dari paket lokal 5.0. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -46,7 +62,7 @@ Pilih **Main → Easy, Medium atau Hard → level**. Gunakan panah dan Enter ata
 
 ## Praktikum dan Adventure Klasik
 
-Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 4.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Batas sasaran ±1,5 m berlaku di semua mode.
+Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 5.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
 
 | Mode | Paket | Kondisi |
 |---|---:|---|
@@ -97,13 +113,15 @@ Pada waktu lepas yang identik, prediksi dapat berubah sementara skor tetap konsi
 
 ## Pengujian dan distribusi
 
-Jalankan `python uji.py` untuk 38 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan 16 tabel CSV dalam bukti/. GIF merupakan rekaman terpisah. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
+Jalankan `python uji.py` untuk 56 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. GIF merupakan rekaman terpisah. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
 
 ```powershell
 python -m pip install pyinstaller==6.12.0
 python -m PyInstaller --noconfirm --onefile --windowed --name LintasSelat --exclude-module numpy game.py
 ```
 
-Berkas Windows ada di dist/. Grafis permainan dan audio dibuat melalui kode. Foto profil lokal bersifat opsional. Letakkan FotoPembuat.png di sebelah game.py agar About memuat foto. Tanpa foto, About menampilkan ilustrasi drone. Untuk menyertakan foto di EXE pribadi, tambahkan `--add-data "FotoPembuat.png:."` sebelum `game.py` pada perintah PyInstaller. Simpan EXE dan ZIP berisi foto untuk pengumpulan pribadi. Game dapat berjalan tanpa audio jika perangkat tidak tersedia. Proyek ini merupakan simulasi pendidikan dua dimensi. Parameter tidak dikalibrasi untuk penerbangan nyata.
+Berkas Windows ada di dist/. Grafis permainan dan audio dibuat melalui kode. Foto profil lokal bersifat opsional. Letakkan FotoPembuat.png di sebelah game.py agar About memuat foto. Tanpa foto, About menampilkan ilustrasi drone. Untuk menyertakan foto di EXE pribadi, tambahkan `--add-data "FotoPembuat.png:."` sebelum `game.py` pada perintah PyInstaller. Simpan EXE dan ZIP berisi foto untuk pengumpulan pribadi. Game dapat berjalan tanpa audio jika perangkat tidak tersedia. Tampilan samping memproyeksikan tiga koordinat paket. Parameter tidak dikalibrasi untuk penerbangan nyata.
 
 [Hasil](bukti/data/hasil.csv) · [Model fisika](bukti/data/fisika.csv) · [Konvergensi](bukti/data/konvergensi.csv) · [Interpolasi](bukti/data/interpolasi.csv) · [Risiko](bukti/data/risiko.csv) · [Optimasi](bukti/data/optimasi.csv) · [Log](bukti/data/pengujian.txt)
+
+[Audit gameplay dan pengujian waktu reaksi](docs/audit-gameplay.md)

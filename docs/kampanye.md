@@ -1,6 +1,6 @@
-# Lintas Selat 4.0 — Rute Nusantara
+# Lintas Selat 5.0 — Rute Nusantara
 
-Panduan eksperimen dan permainan versi 4.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
+Panduan eksperimen dan permainan versi 5.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
 
 ## Lokasi dan tantangan
 
@@ -27,23 +27,35 @@ Urutan dua rintangan dibalik pada kiriman genap. Medium menambah burung di latih
 
 ## Muatan dan metode
 
-Drone membawa satu peti per penerbangan. Obat, air, suku cadang, makanan, elektronik, dokumen dan kit SAR memiliki massa 0,8, 1,2, 1,0, 0,9, 0,75, 0,65 dan 1,15 kg. Kenali peti dari simbolnya. Tekan C sebelum terbang untuk mengganti alat. Pada level konvoi (4, 7 dan 12) T memilih nama kapal tujuan. Periksa label di atas kapal dan nama di telemetri. Kapal pendamping merupakan penanda visual. Perhitungan tumbukan memakai kapal pesanan.
+Drone membawa satu peti per penerbangan. Obat, air, suku cadang, makanan, elektronik, dokumen dan kit SAR memiliki massa 0,8, 1,2, 1,0, 0,9, 0,75, 0,65 dan 1,15 kg. Kenali peti dari simbolnya. Tekan C sebelum terbang untuk mengganti alat. Pada level konvoi (4, 7 dan 12) T memilih nama kapal tujuan. Periksa label di atas kapal dan nama di telemetri. Kedua kapal memiliki permukaan kontak. Mendarat di kapal yang tidak sesuai pesanan membuat pengiriman gagal.
 
 | Alat | Model | Konsekuensi |
 |---|---|---|
 | Jatuh bebas | Hambatan linear dengan k = 0,2/m | Durasi pendek, risiko benturan |
 | Parasut | Kanopi mengembang dari 0,32 hingga 0,80 s | Energi turun, pengaruh angin meningkat |
-| Winch | Turun 4,5 m/s sambil menyelaraskan laju | Menggunakan dua unit daya per detik penurunan |
+| Winch | Kabel terulur 4,5 m/s, peti berayun pada dua sumbu | Menggunakan dua unit daya per detik penurunan |
 
-Percepatan angin mengikuti model hambatan per sumbu. Pilot memperoleh prediksi RK4 dengan langkah 0,08 s atau 0,04 s setelah peningkatan navigasi. Tab menampilkan Euler dan RK4 pada 0,05 s. Kontak menggunakan RK4 0,005 s dan 22 iterasi biseksi di dalam langkah kontak. Permukaan dua dimensi terdiri dari laut, dek miring, kabin dan kontainer. Kemiringan dan tinggi sasaran diproyeksikan ke tampilan samping. Perhitungan energi mendekati kecepatan relatif memakai gerak pusat dek. Satuan daya merupakan anggaran permainan. Angka kerusakan tidak cocok untuk menetapkan prosedur operasi drone nyata.
+Percepatan angin mengikuti model hambatan per sumbu. Pilot memperoleh prediksi RK4 dengan langkah 0,08 s atau 0,04 s setelah peningkatan navigasi. Tab menampilkan Euler dan RK4 pada 0,05 s. Kontak menggunakan RK4 0,005 s dan 22 iterasi biseksi di dalam langkah kontak. Kapal Aruna dan Bima memiliki laju, fase gelombang dan posisi melintang berbeda. T memindahkan jalur target secara otomatis. Lebar dek 4,4 m dan jarak antarjalur 6 m. Posisi paket menentukan kontak dengan laut, dek, kabin atau kontainer. Energi memakai tiga komponen kecepatan relatif. Winch memakai dua sudut bandul dengan panjang berubah. Kerusakan akibat benturan bergantung pada massa dan laju. Pada rangka 50%, percepatan horizontal berkurang 22,5%, percepatan vertikal berkurang 20% dan daya untuk gerak yang sama naik 15%. Tekan B di dermaga untuk servis.
+
+![Winch di jalur Bima](../bukti/gambar/konvoi41.png)
+
+Satuan daya merupakan anggaran permainan. Angka kerusakan tidak cocok untuk menetapkan prosedur operasi drone nyata.
+
+## Kontrak dan karier
+
+Di dermaga, V membuka Flight Computer. Pemain memilih kontrak sebelum lepas landas pertama. Economy memberi 100 koin. Express memperpendek tenggat 0,5 s untuk 175 koin. Medical membatasi energi hingga 70 J/kg untuk 250 koin. Storm menggunakan cuaca badai untuk 300 koin. Precision memperkecil radius menjadi 0,90 m untuk 350 koin. Imbalan diberikan setelah level selesai.
+
+Pangkat Cadet berubah menjadi Junior Pilot, Cargo Pilot, Senior Pilot dan Maritime Specialist setelah 10, 30, 60 dan 100 pengiriman sukses. Master of Nusantara diperoleh sesudah menuntaskan seluruh 36 level. Profil 4.x tetap terbaca. Penghitung kiriman baru dimulai dari nol bila data lama tidak memuat jumlah tersebut.
+
+Tombol H memilih langkah RK4 0,20, 0,10, 0,05 atau 0,025 s. Untuk mendapat medali, pilih langkah terbesar yang memberi galat jarak kurang dari 0,10 m terhadap acuan pusat dek pada langkah 0,005 s dan selesaikan kiriman. Ini terpisah dari langkah grafik perbandingan 0,05 s.
 
 ## Aturan dan progres
 
 Paket rapuh (obat, elektronik, level 3 dan 12) rusak mulai 89 kali massa dalam joule. Untuk lainnya batasnya 235 kali massa. Status tergores dimulai pada 66% batas. Zona target ±1,5 m atau ±1,2 m di level 10. Batas pelepasan 10 detik, 8,6 detik di level 2 dan 9 detik untuk makanan di level lain. Waktu melambat mendekati target. Pilot otomatis hanya mengatur pelepasan. Pemain tetap harus memilih muatan dan menghindari rintangan.
 
-Skor dasar 100 − round(50|d|/1,5) ditambah 10(n−1) untuk keberhasilan beruntun ke-n. Bonus presisi 10 poin untuk paket utuh pada |d| < 0,25 m. Goresan mengurangi 15 poin. Bantuan lintasan atau minimal memberi 10 atau 20 poin tambahan bila pelepasan otomatis mati. Satu bintang diperoleh saat selesai, dua jika gagal paling banyak sekali, tiga jika tanpa gagal dan rata-rata skor pada penyelesaian minimal 85. Koin per level adalah 10 kali bintang ditambah 5 kali indeks kesulitan (1–3).
+Untuk jarak dua sumbu d dan radius R, skor dasar 100 − round(50d/R) ditambah 10(n−1) untuk keberhasilan beruntun ke-n. Bonus presisi 10 poin untuk paket utuh pada |d| < 0,25 m. Goresan mengurangi 15 poin. Bantuan lintasan atau minimal memberi 10 atau 20 poin tambahan bila pelepasan otomatis mati. Satu bintang diperoleh saat selesai, dua jika gagal paling banyak sekali, tiga jika tanpa gagal dan rata-rata skor pada penyelesaian minimal 85. Imbalan mengikuti kontrak. Bonus dihitung sebelum pemberian bintang.
 
-Buka bengkel di peta dengan B. Setiap peningkatan permanen berharga 30 koin. Y menampilkan tujuh pencapaian. E memulai Endless dengan rangkaian level, skor kumulatif dan rekor putaran. N mengubah posisi rintangan secara deterministik. Profil versi 4 ada di pilot4.json dan bintang di campaign.json. Hanya hasil kiriman yang selesai disimpan. R mengulang level dan menghapus checkpoint setelah konfirmasi.
+Buka bengkel di peta dengan B. Setiap peningkatan permanen berharga 30 koin. Y menampilkan tujuh pencapaian. E memulai Endless dengan rangkaian level, skor kumulatif dan rekor putaran. N mengubah posisi rintangan secara deterministik. Profil pilot ada di pilot4.json dan bintang di campaign.json. Hanya hasil kiriman yang selesai disimpan. R mengulang level dan menghapus checkpoint setelah konfirmasi.
 
 Daya berkurang selama penerbangan. Di dermaga B menjalankan servis selama 1,6 detik. Jika baterai di bawah 48 unit, isi ulang sebelum memuat. Kembali otomatis menggunakan enam unit. Pulang manual dapat menambah 25 poin jika berhasil melintasi tiang dan mendarat. Lihat [laporan bagian 12–14](laporan.md) untuk pengujian kontrol, integrasi daya dan regresi.
 

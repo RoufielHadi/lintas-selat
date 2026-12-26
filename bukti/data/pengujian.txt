@@ -8,6 +8,24 @@ test_regresi (test_delivery.DeliveryTests.test_regresi) ... ok
 test_seed (test_delivery.DeliveryTests.test_seed) ... ok
 test_target (test_delivery.DeliveryTests.test_target) ... ok
 test_trajectory (test_delivery.DeliveryTests.test_trajectory) ... ok
+test_cancel_and_checkpoint (test_dispatch.DispatchTests.test_cancel_and_checkpoint) ... ok
+test_computer (test_dispatch.DispatchTests.test_computer) ... ok
+test_contracts (test_dispatch.DispatchTests.test_contracts) ... ok
+test_emergency (test_dispatch.DispatchTests.test_emergency) ... ok
+test_forecasts (test_dispatch.DispatchTests.test_forecasts) ... ok
+test_hard_windows (test_dispatch.DispatchTests.test_hard_windows) ... ok
+test_ranks (test_dispatch.DispatchTests.test_ranks) ... ok
+test_replay (test_dispatch.DispatchTests.test_replay) ... ok
+test_retry (test_dispatch.DispatchTests.test_retry) ... ok
+test_aim_lock (test_fleet.FleetTests.test_aim_lock) ... ok
+test_damage (test_fleet.FleetTests.test_damage) ... ok
+test_detail_triggers (test_fleet.FleetTests.test_detail_triggers) ... ok
+test_detail_wav (test_fleet.FleetTests.test_detail_wav) ... ok
+test_lane (test_fleet.FleetTests.test_lane) ... ok
+test_sound_events (test_fleet.FleetTests.test_sound_events) ... ok
+test_sound_pack (test_fleet.FleetTests.test_sound_pack) ... ok
+test_wav (test_fleet.FleetTests.test_wav) ... ok
+test_winch (test_fleet.FleetTests.test_winch) ... ok
 test_adventure (test_game.Tests.test_adventure) ... ok
 test_angin_jeda (test_game.Tests.test_angin_jeda) ... ok
 test_audio (test_game.Tests.test_audio) ... ok
@@ -38,6 +56,6 @@ test_rintangan (test_voyage.VoyageTests.test_rintangan) ... ok
 test_simpan (test_voyage.VoyageTests.test_simpan) ... ok
 
 ----------------------------------------------------------------------
-Ran 38 tests in 47.260s
+Ran 56 tests in 95.791s
 
 OK

@@ -16,3 +16,4 @@ build/
 # Foto pribadi dan pratinjau dengan identitas hanya untuk paket lokal.
 /FotoPembuat.png
 /bukti/gambar/profil-lokal.png
+/assets/sound/*.wav

@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import pygame as pg
 
+from lintas.delivery import aim_ready
 from lintas.gameplay import Game
 from lintas.menus import MODE_RECTS, MODES
 from lintas.voyage import BINS, CELLS, GO, PORTS
@@ -66,7 +67,7 @@ def fly(g, hz=30, capture=None, delay=None):
             capture(g)
         if g.mode == "run" and g.x >= g.gate:
             d = g.prediction.offset(g.route, g.elapsed)
-            if abs(d) <= 1.5:
+            if abs(d) <= g.radius and (delay is None or aim_ready(g)):
                 window += dt
             elif delay is not None:
                 window = 0

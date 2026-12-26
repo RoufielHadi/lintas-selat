@@ -2,14 +2,14 @@
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import sin
 from pathlib import Path
 from random import Random
 
 import pygame as pg
 
-from . import career, delivery
+from . import career, delivery, dispatch
 from .model import Config, Route, Weather
 
 
@@ -142,9 +142,16 @@ class Voyage:
     def unlocked(self, i):
         return i == 0 or f"{self.choice}-{i - 1}" in self.stars
 
+    @property
+    def sky(self):
+        return 2 if self.contract == 3 else self.mission.sky
+
     def begin(self, i):
         self.mission = Mission(self.choice, i)
         self.saved = True
+        self.rotors = [100] * 4
+        self.locked = False
+        self.contract = 0
         self.hp = 100
         self.level_score = 0
         self.capacity = 125 if "Baterai" in self.gear else 100
@@ -168,6 +175,15 @@ class Voyage:
         ):
             for f in career.FIELDS:
                 setattr(self, f, cp[f])
+            self.contract = cp.get("contract", 0) if cp.get("contract") in range(5) else 0
+            self.locked = bool(cp.get("locked", self.leg or self.errors))
+            rotors = cp.get("rotors")
+            if (
+                isinstance(rotors, list)
+                and len(rotors) == 4
+                and all(type(v) is int and 0 <= v <= 100 for v in rotors)
+            ):
+                self.rotors = rotors.copy()
         self.dock()
 
     def dock(self):
@@ -208,6 +224,16 @@ class Voyage:
         self.order_ship = (m.index + self.leg) % 2 if self.convoy else 0
         self.target = 0
         self.ship_name = ("Aruna", "Bima")[self.order_ship]
+        self.base_deadline = self.deadline
+        self.base_weather = self.weather
+        dispatch.configure(self)
+        self.lane_z = 0.0
+        self.inertia = 0.0
+        self.plan_h, self.plan_v = 16, 9
+        self.medal = False
+        self.ghost = None
+        self.zone_entry = None
+        self.zone_exit = None
         self.manual = False
         self.warning_text = ""
         self.load_time = 0.68 if "Pengait" in self.gear else 1.15
@@ -246,6 +272,25 @@ class Voyage:
             elif (enter or k == pg.K_SPACE) and self.unlocked(self.cursor):
                 self.begin(self.cursor)
             return
+        if self.console or k == pg.K_v:
+            return dispatch.key(self, k)
+        if k == pg.K_x and self.mode == "result" and not self.hit:
+            ghost = (self.flight, self.release, self.lane_z) if self.release is not None else None
+            rig, v, h, target = self.rig, self.plan_v, self.plan_h, self.target
+            self.dock()
+            self.ghost = ghost
+            self.plan_v, self.plan_h, self.target, self.rig = v, h, target, rig
+            self.lane_z = 6.0 * target
+            self.cfg = self.live = replace(self.live, speed=v, altitude=h)
+            return
+        if k == pg.K_j and self.mode == "run":
+            self.reason = "Darat darurat"
+            self.crash = "emergency"
+            self.left -= 1
+            self.battery = max(0, self.battery - 3)
+            self.spent += 3
+            self.finish(False)
+            return
         if k == pg.K_ESCAPE:
             if self.mode in ("run", "drop", "load", "manual", "charge") or self.endless:
                 career.overlay(self, "exit")
@@ -263,6 +308,8 @@ class Voyage:
             self.rig = (self.rig + 1) % 3
         elif k == pg.K_t and self.convoy and self.mode in ("ready", "dock", "run"):
             self.target = 1 - self.target
+            if self.mode != "run":
+                self.lane_z = 6.0 * self.target
         elif self.mode == "dock":
             if k == pg.K_b:
                 self.mode = "charge"
@@ -281,9 +328,14 @@ class Voyage:
                     self.mode = "load"
                     self.fx = 0
         elif self.mode == "ready" and (enter or k == pg.K_SPACE):
+            self.locked = True
             self.launch()
         elif self.mode == "run" and k == pg.K_SPACE:
-            if self.x < self.gate or self.restricted():
+            if (
+                self.x < self.gate
+                or self.restricted()
+                or abs(self.lane_z - 6 * self.target) > 0.001
+            ):
                 self.warning = 0.8
             else:
                 delivery.launch_load(self)
@@ -325,6 +377,18 @@ class Voyage:
         return (0, 21, 44)[len(self.hazards)]
 
     def voyage_mouse(self, x, y, click):
+        if self.console:
+            if click:
+                if y > 280:
+                    self.voyage_key(pg.K_RETURN)
+                elif self.console == "plan" and 49 <= y <= 95:
+                    self.voyage_key(pg.K_RIGHT)
+                elif self.console == "plan" and 144 <= y < 222:
+                    self.rig = (y - 144) // 26
+                    dispatch.refresh(self)
+            return
+        if self.mode == "dock" and click and y >= 318:
+            return self.voyage_key(pg.K_v)
         if self.mode == "board":
             for i, r in enumerate(CELLS):
                 if r.collidepoint(x, y):
@@ -373,6 +437,7 @@ class Voyage:
                 self.mode = "dock"
                 self.battery = self.capacity
                 self.hp = 100
+                self.rotors = [100] * 4
                 self.fx = 0
                 self.flight_seconds += 1.6
                 career.checkpoint(self)
@@ -393,19 +458,33 @@ class Voyage:
             dt -= d
             delta = self.prediction.offset(self.route, self.elapsed)
             if self.x >= self.gate and abs(delta) < 7:
-                d *= (0, 0.28, 0.42, 0.54)[self.choice]
+                d *= (0, 0.28, 0.36, 0.42)[self.choice]
             elif self.x < self.gate:
                 d *= (0, 0.78, 0.89, 1.0)[self.choice]
             self.elapsed += d
             self.flight_seconds += d
+            self.lane_z += max(-5 * d, min(5 * d, 6 * self.target - self.lane_z))
             self.pilot(d)
+            if delivery.aim_ready(self):
+                if self.zone_entry is None:
+                    self.zone_entry = self.elapsed
+            elif self.zone_entry is not None and self.zone_exit is None:
+                self.zone_exit = self.elapsed
             for i, kind in enumerate(self.hazards):
                 x, y = self.hazard(i)
                 if abs(self.x - x) < 1.5 and collision(kind, y, self.live.altitude):
                     if i in self.passed:
                         continue
                     self.passed.add(i)
-                    self.hp = max(0, self.hp - (20 if "Rangka" in self.gear else 34))
+                    impact = (self.live.speed**2 + self.live.climb**2) / 81
+                    loss = round(
+                        (20 if "Rangka" in self.gear else 34)
+                        * min(2, max(0.6, impact))
+                        * (0.8 + 0.25 * self.live.mass)
+                    )
+                    rotor = (i * 2 + int(y > self.live.altitude)) % 4
+                    self.rotors[rotor] = max(0, self.rotors[rotor] - loss)
+                    self.hp = max(0, self.hp - loss)
                     self.bump = 0.7
                     if self.hp and (
                         abs(y - self.live.altitude) < 0.42
@@ -429,7 +508,7 @@ class Voyage:
                 self.crash = "power"
                 self.reason = "Baterai habis"
             elif self.elapsed >= self.deadline:
-                self.reason = "Waktu habis. Tambah laju"
+                self.reason = "Waktu habis. Cek zona di V"
             if self.reason:
                 self.left -= 1
                 self.finish(False)
@@ -438,6 +517,8 @@ class Voyage:
                 self.pilot_auto
                 and self.x >= self.gate
                 and not self.restricted()
+                and abs(self.lane_z - 6 * self.target) < 0.001
+                and delivery.aim_ready(self)
                 and abs(self.prediction.offset(self.route, self.elapsed)) < 0.22
             ):
                 delivery.launch_load(self)
@@ -451,6 +532,7 @@ class Voyage:
         self.leg += int(hit)
         self.score += max(0, self.streak - 1) * 10
         self.mode = "result"
+        career.score_leg(self, hit)
         if self.leg == self.mission.total:
             self.mode = "win"
             self.rating = (

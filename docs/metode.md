@@ -1,6 +1,12 @@
 # Model pengiriman dan arsitektur
 
-## Versi 4.0
+## Versi 5.0
+
+Pada penerbangan datar, Newton mencari waktu lepas r dengan d(r) = 0. Turunan d diperkirakan dengan beda pusat ±0,005 s. Biseksi mempersempit batas zona ketika √(d² + Δz²) − R berganti tanda. Simulasi Monte Carlo memakai sampel gangguan angin yang sama untuk setiap alat pada waktu lepas yang disarankan bagi alat itu.
+
+Gunakan lintas/dispatch.py untuk memeriksa kontrak dan replay. Batas zona adalah batas geometris perkiraan, bukan jaminan kelayakan energi. Durasi simulasi bisa berbeda dari waktu nyata ketika bantuan memperlambat permainan.
+
+## Arsip versi 4.0
 
 Kampanye [Rute Nusantara](kampanye.md) memakai lintas/delivery.py untuk integrasi dan kontak, lintas/voyage.py untuk alur, lintas/career.py untuk progres serta lintas/visual.py dan lintas/harbor.py untuk animasi. Bagian selanjutnya menjelaskan laboratorium Simulation dan Adventure Klasik.
 

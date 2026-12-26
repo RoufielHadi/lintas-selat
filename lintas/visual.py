@@ -95,6 +95,9 @@ def map_screen(g, c, star):
     for j in range(24):
         line(c, "#193552", j * 32, 0, j * 32, 360)
         line(c, "#193552", 0, j * 24, 640, j * 24)
+    from .dispatch import rank
+
+    txt(c, f"{rank(g)}   /   {g.delivered} paket   /   {g.medals} medali", 21, 40, 12, PALE)
     txt(c, "Nusantara", 20, 10, 22, GOLD)
     txt(c, MODES[g.choice].upper(), 165, 16, 14, MINT)
     star(c, 338, 23, GOLD)
@@ -186,7 +189,7 @@ def map_screen(g, c, star):
     )
 
 
-def vessel(g, c, x, y, t, pitch):
+def vessel(g, c, x, y, t, pitch, ship=0):
     s = pg.Surface((154, 84), pg.SRCALPHA)
     idx = g.mission.index
     hull = ("#ce5642", "#308dbb", "#287a80", "#c28038", "#ec6b42", "#703451")[idx % 6]
@@ -229,7 +232,7 @@ def vessel(g, c, x, y, t, pitch):
                 s, "#938ca2", (round(23 + k * 3 * sign), 18 - k * 4 + int(2 * sin(t + k))), k + 1
             )
     w = round(6 * g.radius)
-    box(s, MINT if g.target == g.order_ship else RED, 77 - w, 54, 2 * w, 3)
+    box(s, MINT if ship == g.order_ship else RED, 77 - w, 54, 2 * w, 3)
     for side in (-1, 1):
         box(s, WHITE if int(g.clock * 4) % 2 else GOLD, 76 + (w + 3) * side, 51, 3, 5)
     if g.direction < 0:
@@ -241,15 +244,17 @@ def vessel(g, c, x, y, t, pitch):
         a = (g.clock + j * 0.17) % 1
         box(c, WHITE, x - g.direction * (65 + 35 * a), y + 16 + sin(j + t) * 3, 7 * (1 - a), 2)
     if g.convoy:
-        panel(c, x - 35, y - 51, 70, 17)
-        txt(c, g.ship_name, x, y - 49, 11, MINT, True)
-        u = x - 153
-        box(c, INK, u - 46, y + 4, 92, 13)
-        box(c, RED, u - 43, y + 6, 86, 4)
-        box(c, WHITE, u - 37, y - 10, 24, 14)
-        box(c, RED if g.target == g.order_ship else GOLD, u - 8, y, 16, 4)
-        panel(c, u - 33, y - 34, 66, 17)
-        txt(c, ("Bima", "Aruna")[g.order_ship], u, y - 32, 11, WHITE, True)
+        panel(c, x - 39, y - 51, 78, 17)
+        name = ("Aruna", "Bima")[ship]
+        txt(
+            c,
+            ("> " if ship == g.target else "") + name,
+            x,
+            y - 49,
+            11,
+            MINT if ship == g.order_ship else GOLD,
+            True,
+        )
 
 
 def splash(c, x, y, t):
@@ -333,7 +338,15 @@ def outcome(g, c, x, y):
 def flight_scene(g, c, landscape, obstacles):
     t = g.elapsed
     r = g.route
+    from .delivery import elevation, station
+
     sx = r.ship(t)
+    # Proyeksi serong untuk membedakan jalur konvoi.
+    lane = g.lane_z
+
+    def project(x, z):
+        return screen(x) - round(26 * z)
+
     elapsed = 0 if g.release is None else t - g.release
     dx = g.x + g.live.speed * elapsed
     camera = min(dx * 0.76 - 22, sx - 17)
@@ -341,12 +354,12 @@ def flight_scene(g, c, landscape, obstacles):
         px, py = g.flight.point(elapsed)
         px += g.x
         if g.rig == 2:
-            dx = px
+            dx = g.x + g.flight.sample(min(elapsed, g.flight.t))[6]
             camera = dx - 45
         camera = max(px - 85, min(camera, px - 18))
 
     def screen(x):
-        return round(6 * (x - camera))
+        return round(6 * (x - camera)) + round(26 * lane)
 
     sea(c, g.level, g.clock, camera * 6)
     landscape(g, c, camera)
@@ -371,7 +384,7 @@ def flight_scene(g, c, landscape, obstacles):
                 c.blit(q, (0, 124 + j * 32 + 4 * sin(g.clock + j)))
         for j in range(32):
             u = (j * 53 + g.clock * 17 * g.wind) % 640
-            if g.mission.sky:
+            if g.sky:
                 line(c, PALE, u, 259 + j % 16, u + 3 + 2 * sin(j + g.clock * 8), 259 + j % 16)
             if g.level == 1:
                 box(c, GOLD, u, 253 + 10 * sin(j * 4), 2, 1)
@@ -380,15 +393,22 @@ def flight_scene(g, c, landscape, obstacles):
             box(c, INK, u, 98, 32, 10)
             box(c, RED, u + 27, 101, 31, 3)
             line(c, WHITE, u - 10, 94, u + 45, 94, 2)
-    deck = DECK - 6 * g.weather.deck(t)
-    pitch = g.weather.attitude(t)[0]
-    vessel(g, c, screen(sx), deck, t, pitch)
+    for ship in [1, 0] if g.convoy else [0]:
+        cx, cz, _ = station(g, ship, t)
+        pitch = g.weather.attitude(t + 0.73 * ship)[0]
+        vessel(g, c, project(cx, cz), DECK - 6 * elevation(g, ship, t) - 3 * cz, t, pitch, ship)
+    if g.ghost and g.mode == "run" and g.assist:
+        old, when, z = g.ghost
+        for i in range(24):
+            a, b = old.point(old.t * i / 23)
+            box(c, PALE, project(old.origin + a, z), DECK - 5 - 6 * b - 3 * z, 2, 2)
+        txt(c, f"Lepas lalu {when:.2f} s", 410, 82, 12, PALE)
     if g.release is None:
-        obstacles(g, c, screen)
-    x = screen(dx)
-    y = DECK - 5 - round(6 * g.live.altitude)
+        obstacles(g, c, lambda u: project(u, lane))
+    x = project(dx, lane)
+    y = DECK - 5 - round(6 * g.live.altitude) - 3 * lane
     angle = -g.tilt + sin(10 * g.clock) * min(4, abs(g.wind) * 0.42)
-    if g.crash:
+    if g.crash and g.crash != "emergency":
         a = min(1.1, g.fx)
         x -= round(22 * sin(a * 2))
         y = min(254, y + round(175 * a * a))
@@ -406,9 +426,15 @@ def flight_scene(g, c, landscape, obstacles):
                 box(c, GOLD, x + sin(j) * 48 * a, y - 24 + cos(j) * 50 * a, 3, 2)
         if y >= 254:
             splash(c, x, 255, g.fx - ((254 - (DECK - 5 - 6 * g.live.altitude)) / 175) ** 0.5)
+    if g.crash == "emergency":
+        y += (230 - y) * min(1, g.fx) ** 0.8
+        box(c, MINT, x - 28, 244, 56, 4)
     if not g.crash or y < 254:
         body = pg.Surface((84, 72), pg.SRCALPHA)
         drone(body, 42, 36, g.clock, False)
+        for i, health in enumerate(g.rotors):
+            if health < 100:
+                box(body, RED, 20 + 40 * (i % 2), 20 + 9 * (i // 2), 5, 4)
         if g.release is None:
             swing = round(3 * sin(4 * g.clock) * min(1, abs(g.wind) * 0.2) + g.tilt * 0.16)
             for side in (-1, 1):
@@ -420,11 +446,12 @@ def flight_scene(g, c, landscape, obstacles):
             pg.draw.circle(c, RED, (x, int(y - 32)), 4)
     if g.release is None and g.mode == "run" and g.assist and g.x >= g.gate:
         for j in range(1, 18 if g.assist == 2 else 10):
-            a, b = g.prediction.point(g.prediction.t * j / 18)
-            box(c, WHITE, screen(g.x + a), DECK - 5 - 6 * b, 2, 2)
+            a, b, _, _, z, *_ = g.prediction.sample(g.prediction.t * j / 18)
+            box(c, WHITE, project(g.x + a, z), DECK - 5 - 6 * b - 3 * z, 2, 2)
     if g.release is not None:
-        u = screen(px)
-        v = round(DECK - 5 - 6 * py)
+        z = g.flight.sample(min(elapsed, g.flight.t))[4]
+        u = project(px, z)
+        v = round(DECK - 5 - 6 * py - 3 * z)
         if g.mode == "drop":
             if g.rig == 2:
                 line(c, WHITE, x, y - 5, u, v, 2)

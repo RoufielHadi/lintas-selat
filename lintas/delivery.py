@@ -1,7 +1,7 @@
 """Integrasi penerbangan kampanye dalam satuan SI."""
 
 from dataclasses import dataclass
-from math import sin
+from math import cos, hypot, sin
 
 METHODS = ("Jatuh bebas", "Parasut", "Winch")
 TITLES = (
@@ -68,6 +68,9 @@ class Path:
     t: float
     surface: str = "Dek"
     energy: float = 0
+    ship_id: int | None = None
+    correction: float = 0
+    lateral: float = 0
 
     @property
     def distance(self):
@@ -82,37 +85,95 @@ class Path:
         return self.sample(min(self.t, t))[:2]
 
     def offset(self, route, release):
-        return self.origin + self.distance - route.ship(self.release + self.t)
+        return self.origin + self.distance - route.ship(self.release + self.t) - self.correction
 
 
-def surface(g, x, when):
-    d = x - g.route.ship(when)
-    tilt = g.weather.attitude(when)[0]
-    y = g.weather.deck(when) + sin(tilt) * d
-    u = d * g.direction
-    if abs(d) > 11.6:
-        return -13 / 6, "Laut"
-    if -10.9 <= u <= -6:
-        return y + 3.0, "Kabin"
-    if 6.3 <= u <= 10.5 and g.mission.index != 4:
-        return y + 1.6, "Kontainer"
-    return y, "Dek"
+def station(g, ship, t):
+    """Pusat dek x, z dan kecepatan memanjang. Kapal kedua bergerak relatif."""
+    x = g.route.ship(t)
+    v = g.ship_v
+    # Kapal bermanuver di jalur sempit.
+    if g.mission.index in (6, 9, 11):
+        x += 0.95 * (1 - cos(1.3 * t))
+        v += 1.235 * sin(1.3 * t)
+    if ship == 0:
+        return x, 0.0, v
+    return x - 2.4 + 0.17 * t + 0.35 * sin(t), 6.0, v + 0.17 + 0.35 * cos(t)
+
+
+def elevation(g, ship, t, d=0, z=0):
+    phase = t + ship * 0.73
+    pitch, roll = g.weather.attitude(phase)
+    return g.weather.deck(phase) + sin(pitch) * d + sin(roll) * z
+
+
+def contact_at(g, x, z, t):
+    for ship in range(1 + int(g.convoy)):
+        cx, cz, _ = station(g, ship, t)
+        d = x - cx
+        if abs(d) > 11.6 or abs(z - cz) > 2.2:
+            continue
+        y = elevation(g, ship, t, d, z - cz)
+        u = d * g.direction
+        if -10.9 <= u <= -6:
+            return y + 3, "Kabin", ship
+        if 6.3 <= u <= 10.5 and g.mission.index != 4:
+            return y + 1.6, "Kontainer", ship
+        return y, "Dek", ship
+    return -13 / 6, "Laut", None
 
 
 def trace(g, method="RK4", h=0.06, physical=False):
     cfg = g.live
     r = g.elapsed
-    states = [(0.0, cfg.altitude, cfg.speed, cfg.climb)]
+    lane = g.target
+    z0 = 6.0 * lane
+    payout = 4.5
 
-    # Winch mengikuti kecepatan kapal setelah pengereman horizontal.
+    # Dua sudut bandul kecil dengan panjang kabel berubah dan redaman.
     def slope(t, s):
-        x, y, v, b = s
+        wind = g.wind + g.weather.breeze(r + t)
+        cross = 0.32 * g.weather.breeze(r + t + 0.6)
         if g.rig == 2:
-            return v, -4.5, 4 * (g.ship_v - v), 0.0
+            x, v, a, w, b, q = s
+            length = 1 + payout * t
+            accel = 1.65 * (station(g, lane, r + t)[2] - v)
+            damp = 2 * payout / length + 0.65
+            return (
+                v,
+                accel,
+                w,
+                (cfg.drag * (wind - v) - accel - 9.81 * sin(a)) / length - damp * w,
+                q,
+                (cfg.drag * cross - 9.81 * sin(b)) / length - damp * q,
+            )
+        x, y, v, b, z, vz = s
         k = cfg.drag
         if g.rig == 1:
             k += (1.02 + 0.28 * ("Parasut" in g.gear)) * canopy(t) / cfg.mass
-        return v, b, k * (g.wind + g.weather.breeze(r + t) - v), -9.81 - k * b
+        return v, b, k * (wind - v), -9.81 - k * b, vz, k * (cross - vz)
+
+    def world(t, s):
+        if g.rig != 2:
+            return s
+        x, v, a, w, b, q = s
+        length = 1 + payout * t
+        return (
+            x + length * sin(a) * cos(b),
+            cfg.altitude + 1 - length * cos(a) * cos(b),
+            v + payout * sin(a) * cos(b) + length * (cos(a) * cos(b) * w - sin(a) * sin(b) * q),
+            -payout * cos(a) * cos(b) + length * (sin(a) * cos(b) * w + cos(a) * sin(b) * q),
+            z0 + length * sin(b),
+            payout * sin(b) + length * cos(b) * q,
+            x,
+        )
+
+    state = (
+        (0.0, cfg.speed, 0.0, 0.0, 0.0, 0.0)
+        if g.rig == 2
+        else (0.0, cfg.altitude, cfg.speed, cfg.climb, z0, 0.0)
+    )
+    states = [world(0, state)]
 
     def shift(s, d, k):
         return tuple(a + k * b for a, b in zip(s, d))
@@ -132,13 +193,14 @@ def trace(g, method="RK4", h=0.06, physical=False):
 
     def gap(t, s):
         if physical:
-            floor, name = surface(g, g.x + s[0], r + t)
+            floor, name, ship = contact_at(g, g.x + s[0], s[4], r + t)
         else:
-            floor, name = g.weather.deck(r + t), "Dek"
-        return s[1] - floor, name
+            floor, name, ship = elevation(g, lane, r + t), "Dek", lane
+        return s[1] - floor, name, ship
 
     for j in range(int(10 / h)):
-        s = next_state(states[-1], j * h)
+        state = next_state(state, j * h)
+        s = world((j + 1) * h, state)
         states.append(s)
         if gap((j + 1) * h, s)[0] <= 0:
             break
@@ -153,12 +215,19 @@ def trace(g, method="RK4", h=0.06, physical=False):
             hi = mid
     p.t = hi
     s = p.sample(hi)
-    p.surface = gap(hi, s)[1]
+    _, p.surface, p.ship_id = gap(hi, s)
     u = hi + r
-    vy = (g.weather.deck(u + 0.001) - g.weather.deck(u - 0.001)) / 0.002
-    p.energy = (
-        0.5 * cfg.mass * ((s[2] - g.ship_v) ** 2 + ((-4.5 if g.rig == 2 else s[3]) - vy) ** 2)
-    )
+    ship = lane if p.ship_id is None else p.ship_id
+    cx, cz, v = station(g, ship, u)
+    p.correction = cx - g.route.ship(u)
+    p.lateral = s[4] - cz
+    d = g.x + s[0] - cx if physical else 0.0
+    vy = (
+        elevation(g, ship, u + 0.001, d, p.lateral) - elevation(g, ship, u - 0.001, d, p.lateral)
+    ) / 0.002
+    if p.ship_id is None:
+        vy = v = 0
+    p.energy = 0.5 * cfg.mass * ((s[2] - v) ** 2 + (s[3] - vy) ** 2 + s[5] ** 2)
     return p
 
 
@@ -170,6 +239,11 @@ def launch_load(g):
     g.prediction = g.chart[1]
     reference = trace(g, h=0.005)
     g.chart_errors = [abs(q.distance - reference.distance) for q in g.chart]
+    from .dispatch import STEPS
+
+    errors = [abs(trace(g, "RK4", step).distance - reference.distance) for step in STEPS]
+    g.step_errors = errors
+    g.medal = next((i for i, v in enumerate(errors) if v < 0.1), -1) == g.step_index
     g.mode = "drop"
     g.fx = 0
     if g.rig == 2:
@@ -177,26 +251,52 @@ def launch_load(g):
         g.spent += 2 * g.flight.t
 
 
+def limit(g):
+    return (
+        70 if g.contract == 2 else 89 if g.cargo in (0, 4) or g.mission.index in (2, 11) else 235
+    ) * g.cfg.mass
+
+
+def aim_ready(g):
+    """Saran pelepasan, bukan jaminan kontak dengan dek bergelombang."""
+    p = g.prediction
+    if (
+        abs(g.lane_z - 6 * g.target) > 0.001
+        or g.x < g.gate
+        or g.restricted()
+        or g.target != g.order_ship
+        or not hasattr(p, "lateral")
+    ):
+        return False
+    threshold = limit(g)
+    return (
+        hypot(p.offset(g.route, g.elapsed), p.lateral) <= g.radius
+        and p.energy < threshold
+        and (g.rig != 2 or g.battery > 2 * p.t)
+    )
+
+
 def arrival(g):
     g.offset = g.flight.offset(g.route, g.release)
     energy = g.flight.energy
-    fragile = g.cargo in (0, 4) or g.mission.index in (2, 11)
-    limit = (89 if fragile else 235) * g.cfg.mass
-    g.quality = "Utuh" if energy < limit * 0.66 else "Tergores" if energy < limit else "Rusak"
+    threshold = limit(g)
+    g.quality = (
+        "Utuh" if energy < threshold * 0.66 else "Tergores" if energy < threshold else "Rusak"
+    )
     if g.flight.surface == "Laut":
         g.reason = "Jatuh ke laut"
         g.quality = "Hilang"
     elif g.flight.surface != "Dek":
         g.reason = "Mengenai " + g.flight.surface.lower()
-    elif g.target != g.order_ship:
+    elif g.flight.ship_id != g.order_ship:
         g.reason = "Salah kapal"
-    elif abs(g.offset) > g.radius:
+    elif hypot(g.offset, g.flight.lateral) > g.radius:
         g.reason = "Di luar zona"
     elif g.quality == "Rusak":
         g.reason = "Benturan keras"
     elif g.battery <= 0:
         g.reason = "Daya habis"
-    elif abs(g.offset) < 0.25 and g.quality == "Utuh":
+    elif hypot(g.offset, g.flight.lateral) < 0.25 and g.quality == "Utuh":
         g.quality = "Sempurna"
     g.finish(not g.reason)
 

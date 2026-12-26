@@ -1,4 +1,4 @@
-# Lintas Selat 4.0 • Laporan
+# Lintas Selat 5.0 • Laporan
 
 Versi publik tanpa lembar identitas. [Petunjuk dan demo](../README.md)
 
@@ -25,11 +25,11 @@ Tabel menunjukkan lintasan nominal. Simulation mengulang kondisi awal dan menyed
 
 ### 2.1 Tujuan dan alur permainan
 
-Pilih Main, lalu Easy, Medium atau Hard. Tiap tingkat berisi 12 pelabuhan dengan 2–4 peti per level. Cocokkan manifest, muat dengan Enter dan pilih alat dengan C. Atur ketinggian, laju dan kapal tujuan (T). Tekan Spasi untuk mengirim. Setelah tiba, Enter membawa drone kembali secara otomatis dan M mengaktifkan pendaratan manual pada perjalanan yang memenuhi syarat.
+Pilih Main, tingkat dan pelabuhan. V membuka Flight Computer di dermaga. Muat dengan Enter, pilih alat dengan C dan kapal dengan T. Tekan Spasi untuk melepas, V setelah kontak untuk replay, lalu X bila gagal dan kesempatan masih tersisa.
 
 ### 2.2 Peran komputasi numerik
 
-Di Simulation, L memilih wilayah, D mengulang kasus Teluk Pagi, A memakai saran Newton dan V mengaktifkan profil UAV [5]. Untuk Adventure Klasik tekan K saat menyorot kesulitan. Dua mode ini memakai tiga kiriman, tenggat 8 s dan radius 1,5 m. Kampanye memakai batas lepas 8,6–10 s, radius 1,2–1,5 m serta batas energi benturan.
+Di Simulation, L memilih wilayah, D mengulang kasus Teluk Pagi, A memakai saran Newton dan V mengaktifkan profil UAV [5]. Untuk Adventure Klasik tekan K saat menyorot kesulitan. Dua mode ini memakai tiga kiriman, tenggat 8 s dan radius 1,5 m. Kampanye memakai batas lepas 8,1–10 s, radius 0,9–1,5 m serta batas energi benturan.
 
 ### 2.3 Lingkungan pengembangan
 
@@ -164,7 +164,7 @@ Pada kasus ini, membagi h menjadi dua menurunkan galat Euler sekitar dua kali da
 
 ### 8.3 Cara mengulang
 
-Jalankan python uji.py. Semua 38 tes lulus. Folder bukti/data memuat log dan 16 CSV, termasuk konvergensi, rute, energi dan regresi.
+Jalankan python uji.py. Seluruh 56 tes lulus. Data dan log tersedia di bukti/data.
 
 ## 9. Navigasi, risiko dan waktu pelepasan
 
@@ -263,15 +263,15 @@ Selesaikan 36 level untuk membuka seluruh rute. Tiap tingkat dimulai dari Tanjun
 
 Uji memakai peti obat 0,8 kg di Tanjung Priok, ketinggian 16 m, kecepatan 9 m/s dan tiga detik kendali netral. RK4 memakai h = 0,005 s. Hanya alat yang berubah. Sasaran perbandingan adalah saat lintasan melewati tinggi pusat dek. Percobaan ini tidak mensyaratkan peti tepat di atas kapal.
 
-Untuk parasut, k = (0,2 + 1,02s)/m dengan s = 3u² − 2u³ dan u = (t − 0,32)/0,48 dibatasi ke [0, 1]. Pada t = 0,56 s, u = 0,5 sehingga k = 0,8875 s⁻¹. Winch memakai y′ = −4,5 dan v′ = 4(v kapal − v).
+Untuk parasut, k = (0,2 + 1,02s)/m dengan s = 3u² − 2u³ dan u = (t − 0,32)/0,48 dibatasi ke [0, 1]. Pada t = 0,56 s, u = 0,5 sehingga k = 0,8875 s⁻¹. Winch mengulur kabel L = 1 + 4,5t m. Dua sudut mengikuti persamaan θ″ = (F − 9,81 sin θ)/L − (2L′/L + 0,65)θ′ dengan F berupa percepatan akibat angin relatif dan gerak gantungan.
 
 | Alat | Durasi / jarak | Energi relatif |
 | --- | --- | --- |
 | Jatuh bebas | 1,953 s / 13,917 m | 102,39 J |
 | Parasut | 2,947 s / 9,621 m | 16,40 J |
-| Winch | 3,556 s / 3,572 m | 8,10 J |
+| Winch | 3,583 s / 8,665 m | 9,55 J |
 
-Untuk winch dengan selisih horizontal mendekati nol, E = ½ × 0,8 × 4,5² = 8,10 J. Batas peti rapuh adalah 89m = 71,2 J. Jatuh bebas melampaui batas tersebut. Parasut dan winch memperpanjang waktu turun dan mengurangi energi. Data ada di metode4.csv.
+Energi memakai laju relatif tiga sumbu. Ayunan winch menghasilkan E ≈ 9,55 J, di atas perkiraan 8,10 J jika hanya menghitung laju ulur kabel. Batas peti rapuh adalah 89m = 71,2 J. Jatuh bebas melampaui batas tersebut. Parasut dan winch memperpanjang waktu turun dan mengurangi energi. Data ada di metode4.csv.
 
 ![alat1](../bukti/gambar/alat1.png)
 
@@ -295,11 +295,29 @@ Dua pilot menguji 36 kiriman Easy, 36 Medium dan 45 Hard. Pilot pertama mengikut
 
 Uji terpisah memeriksa salah kapal, kegagalan, animasi, bantuan pelepasan, bengkel, jeda dan pemulihan progres. Pengujian tidak membuktikan semua kombinasi seed dan peningkatan bisa diselesaikan atau bahwa tingkat kesulitan nyaman bagi semua pemain.
 
+### 14.4 Flight Computer dan kontrak
+
+Di dermaga, V membuka Flight Computer. Pemain memilih kontrak sebelum lepas landas pertama. Economy memberi 100 koin. Express memperpendek tenggat 0,5 s untuk 175 koin. Medical membatasi energi hingga 70 J/kg untuk 250 koin. Storm menggunakan cuaca badai untuk 300 koin. Precision memperkecil radius menjadi 0,90 m untuk 350 koin. Imbalan diberikan setelah level selesai.
+
+![Komputer](../bukti/gambar/komputer5.png)
+
+Pada penerbangan datar, Newton mencari waktu lepas r dengan d(r) = 0. Turunan d diperkirakan dengan beda pusat ±0,005 s. Biseksi mempersempit batas zona ketika √(d² + Δz²) − R berganti tanda. Simulasi Monte Carlo memakai sampel gangguan angin yang sama untuk setiap alat pada waktu lepas yang disarankan bagi alat itu.
+
+Di Sorong, Easy, kiriman pertama, benih 41, tinggi 16 m dan laju 9 m/s, parasut berhasil pada 5 dari 32 sampel (15,63%). Winch berhasil pada 25 dari 32 (78,13%), tetapi kebutuhan daya naik dari 13,72 ke 23,44 unit. Ketika hanya N dinaikkan ke 64, hasilnya 13/64 dan 53/64. Persentase ini mengukur skenario angin sintetis, tanpa mengukur keterampilan pemain menghindari rintangan.
+
+### 14.5 Replay dan tantangan akurasi
+
+Tekan V setelah kontak untuk memutar ulang tiga lintasan. Galat Euler dan RK4 pada h = 0,05 s dibandingkan dengan RK4 pada 0,005 s untuk tinggi pusat dek. Kontak aktual memperhitungkan kemiringan dan permukaan yang tersentuh. Koreksi waktu memakai laju lokal tetap dan perlu disesuaikan jika pemain bermanuver.
+
+![Replay](../bukti/gambar/replay5.png)
+
+Di Belawan dan Jayapura pada Hard, pilot menunggu 0,45 s setelah indikator menyala. Seluruh tujuh kiriman berhasil pada benih awal setelah penyesuaian laju waktu saat membidik. Data terdapat di reaksi5.csv. Pengujian ini belum mengukur kenyamanan pemain manusia.
+
 ## 15. Kesimpulan dan referensi
 
 Membedakan prediksi dan kontak memisahkan galat numerik dari keputusan skor. Dua prediksi meleset pada waktu lepas yang tetap, tetapi kontak selalu menghasilkan 63 poin. Mengganti parasut mengubah gerak yang disimulasikan sehingga hasil pengiriman juga berubah.
 
-Kampanye mengaitkan pemilihan alat dengan waktu tiba, kondisi peti dan daya. Newton dan Monte Carlo memakai asumsi Simulation. Gerak kapal, daerah kontak, angin, daya, winch dan ambang kerusakan adalah pendekatan dua dimensi. Uji UAV [5] serta data filter [7] tidak memvalidasi operasi drone di laut.
+Kampanye menggunakan tiga koordinat paket. Angin, rotor dan kontak merupakan model pendidikan. Data UAV [5] dan filter [7] tidak memvalidasi operasi laut.
 
 ### Bukti dan berkas pendukung
 

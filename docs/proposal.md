@@ -1,4 +1,4 @@
-# Lintas Selat 4.0 • Proposal
+# Lintas Selat 5.0 • Proposal
 
 Versi publik tanpa lembar identitas. [Petunjuk dan demo](../README.md)
 
@@ -10,11 +10,11 @@ Proyek individu menguji bagaimana pilihan metode memengaruhi prediksi, keputusan
 
 ### 2.1 Tujuan dan alur permainan
 
-Pilih Main, lalu Easy, Medium atau Hard. Tiap tingkat berisi 12 pelabuhan dengan 2–4 peti per level. Cocokkan manifest, muat dengan Enter dan pilih alat dengan C. Atur ketinggian, laju dan kapal tujuan (T). Tekan Spasi untuk mengirim. Setelah tiba, Enter membawa drone kembali secara otomatis dan M mengaktifkan pendaratan manual pada perjalanan yang memenuhi syarat.
+Pilih Main, tingkat dan pelabuhan. V membuka Flight Computer di dermaga. Muat dengan Enter, pilih alat dengan C dan kapal dengan T. Tekan Spasi untuk melepas, V setelah kontak untuk replay, lalu X bila gagal dan kesempatan masih tersisa.
 
 ### 2.2 Peran komputasi numerik
 
-Di Simulation, L memilih wilayah, D mengulang kasus Teluk Pagi, A memakai saran Newton dan V mengaktifkan profil UAV [5]. Untuk Adventure Klasik tekan K saat menyorot kesulitan. Dua mode ini memakai tiga kiriman, tenggat 8 s dan radius 1,5 m. Kampanye memakai batas lepas 8,6–10 s, radius 1,2–1,5 m serta batas energi benturan.
+Di Simulation, L memilih wilayah, D mengulang kasus Teluk Pagi, A memakai saran Newton dan V mengaktifkan profil UAV [5]. Untuk Adventure Klasik tekan K saat menyorot kesulitan. Dua mode ini memakai tiga kiriman, tenggat 8 s dan radius 1,5 m. Kampanye memakai batas lepas 8,1–10 s, radius 0,9–1,5 m serta batas energi benturan.
 
 ### 2.3 Lingkungan pengembangan
 
@@ -104,15 +104,21 @@ Tujuh jenis peti memakai massa 0,65–1,20 kg. Pemain mendapat bonus untuk ketel
 
 ### 6.2 Keputusan pemain dan model
 
-Biseksi menentukan waktu kontak pada lintasan yang diintegrasikan. RK4 dan Euler dibandingkan melalui Tab. Interpolasi menentukan posisi kapal. Newton dan Monte Carlo tetap diuji di Simulation. Uji tambahan memakai trapesium untuk daya dan regresi untuk menilai model hambatan [7].
+Pada penerbangan datar, Newton mencari waktu lepas r dengan d(r) = 0. Turunan d diperkirakan dengan beda pusat ±0,005 s. Biseksi mempersempit batas zona ketika √(d² + Δz²) − R berganti tanda. Simulasi Monte Carlo memakai sampel gangguan angin yang sama untuk setiap alat pada waktu lepas yang disarankan bagi alat itu.
 
-Bandingkan jatuh bebas, parasut dan winch. Untuk parasut, naikkan hambatan dari detik 0,32 hingga 0,80. Winch menurunkan peti 4,5 m/s sambil menyelaraskan gerak horizontal terhadap kapal. Ukur E = m‖v paket − v dek‖²/2. Ambang kerusakan merupakan parameter permainan.
+Analisis jatuh bebas, parasut dan winch. Model winch menggunakan kabel dengan laju ulur 4,5 m/s serta dua sudut ayunan. Gunakan energi relatif tiga sumbu sebagai dasar evaluasi kondisi muatan.
 
 ### 6.3 Rancangan pengujian
 
 Pertahankan kondisi awal saat mengganti alat. Ubah massa saja pada uji daya. Bandingkan galat gaya pada tiga observasi yang dipisahkan dari tujuh data pelatihan. Uji ketuntasan level dengan pilot berkecepatan tetap dan dengan jeda 0,25 s setelah zona hijau muncul. Keberhasilan pilot otomatis perlu dilengkapi uji manusia untuk menilai kenyamanan.
 
-### 6.4 Daftar pustaka
+### 6.4 Kontrak dan ketepatan waktu
+
+Di dermaga, V membuka Flight Computer. Pemain memilih kontrak sebelum lepas landas pertama. Economy memberi 100 koin. Express memperpendek tenggat 0,5 s untuk 175 koin. Medical membatasi energi hingga 70 J/kg untuk 250 koin. Storm menggunakan cuaca badai untuk 300 koin. Precision memperkecil radius menjadi 0,90 m untuk 350 koin. Imbalan diberikan setelah level selesai.
+
+Bandingkan N = 32 dan 64 dengan benih tetap. Uji lima kontrak di Tanjung Priok dan jeda 0,45 s di Belawan serta Jayapura. Catat energi, kebutuhan daya, status dan selisih posisi. Gunakan rekaman lintasan untuk membedakan galat numerik dari kesalahan waktu lepas.
+
+### 6.5 Daftar pustaka
 
 [1] Morales, D. A. (2011). A generalization on projectile motion with linear resistance. Canadian Journal of Physics, 89(12), 1233–1250.  [Sumber](https://doi.org/10.1139/p11-121)
 

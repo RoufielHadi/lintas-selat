@@ -1,7 +1,7 @@
 """Alur permainan dan kendali terbang."""
 
 from dataclasses import replace
-from math import pi
+from math import hypot, pi
 from random import Random
 
 import pygame as pg
@@ -268,21 +268,37 @@ class Game(Voyage):
         # Sub-langkah kecil agar akselerasi dan konsumsi energi stabil pada FPS rendah.
         while dt > 0:
             d = min(dt, 1 / 120)
+            wear = (100 - self.hp) / 100 if self.mission else 0
             v = self.live.speed
+            control = self.throttle
+            if self.mission:
+                self.inertia += (self.throttle - self.inertia) * min(1, 9 * d)
+                control = self.inertia * (0.7 + 0.003 * min(self.rotors))
             u = max(
                 6,
                 min(
-                    18, v + (5 if self.mission and "Motor" in self.gear else 4) * self.throttle * d
+                    18,
+                    v
+                    + (5 if self.mission and "Motor" in self.gear else 4)
+                    * (1 - 0.45 * wear)
+                    * control
+                    * d,
                 ),
             )
             self.x += (v + u) * d / 2
             climb = self.live.climb
             acc, rate = (14, 4.5) if self.mission else (8, 3)
+            acc *= 1 - 0.4 * wear
             climb += max(-acc * d, min(acc * d, rate * self.lift - climb))
             h = max(10, min(24, self.live.altitude + d * climb))
             if h in (10, 24):
                 climb = 0.0
-            self.tilt += (self.throttle * 11 - self.tilt) * d * 6
+            bias = (
+                (self.rotors[0] + self.rotors[2] - self.rotors[1] - self.rotors[3]) * 0.04
+                if self.mission
+                else 0
+            )
+            self.tilt += (control * 11 + bias - self.wind * 0.55 - self.tilt) * d * 6
             self.live = replace(self.live, speed=u, altitude=h, climb=climb)
             old = self.battery
             self.battery = max(
@@ -302,7 +318,7 @@ class Game(Voyage):
                         + 0.08 * max(0, -self.wind - self.weather.breeze(self.elapsed))
                     )
 
-                draw = d * (power(u) + power(v)) / 2
+                draw = d * (power(u) + power(v)) / 2 * (1 + 0.3 * wear)
                 if self.mission.index == 8:
                     draw *= 1.27
                 self.spent += draw
@@ -315,6 +331,10 @@ class Game(Voyage):
 
     def update(self, dt):
         if self.paused:
+            return
+        if self.console:
+            if self.console == "replay":
+                self.replay_at += dt
             return
         self.clock += dt
         if self.mission and self.voyage_tick(dt):
@@ -347,7 +367,16 @@ class Game(Voyage):
     def finish(self, hit):
         self.hit = hit
         self.fx = 0
-        points = 100 - round(50 * abs(self.offset) / RADIUS) if hit else 0
+        self.radial = (
+            hypot(self.offset, self.flight.lateral)
+            if self.mission and self.release is not None
+            else abs(self.offset)
+            if self.release is not None
+            else 0.0
+        )
+        points = (
+            100 - round(50 * self.radial / (self.radius if self.mission else RADIUS)) if hit else 0
+        )
         self.score += points
         self.history.append(
             (
@@ -380,6 +409,10 @@ class Game(Voyage):
         return probability(self.flight.offset(self.route, self.elapsed), self.samples)
 
     def draw(self, c):
+        if self.console:
+            from . import dispatch
+
+            return dispatch.draw(self, c)
         draw(self, c)
         if self.overlay:
             from .visual import overlay
