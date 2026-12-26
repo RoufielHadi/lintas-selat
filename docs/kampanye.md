@@ -1,6 +1,6 @@
-# Lintas Selat 5.0 — Rute Nusantara
+# Lintas Selat 5.1 — Rute Nusantara
 
-Panduan eksperimen dan permainan versi 5.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
+Panduan eksperimen dan permainan versi 5.1. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
 
 ## Lokasi dan tantangan
 
@@ -55,9 +55,11 @@ Paket rapuh (obat, elektronik, level 3 dan 12) rusak mulai 89 kali massa dalam j
 
 Untuk jarak dua sumbu d dan radius R, skor dasar 100 − round(50d/R) ditambah 10(n−1) untuk keberhasilan beruntun ke-n. Bonus presisi 10 poin untuk paket utuh pada |d| < 0,25 m. Goresan mengurangi 15 poin. Bantuan lintasan atau minimal memberi 10 atau 20 poin tambahan bila pelepasan otomatis mati. Satu bintang diperoleh saat selesai, dua jika gagal paling banyak sekali, tiga jika tanpa gagal dan rata-rata skor pada penyelesaian minimal 85. Imbalan mengikuti kontrak. Bonus dihitung sebelum pemberian bintang.
 
-Buka bengkel di peta dengan B. Setiap peningkatan permanen berharga 30 koin. Y menampilkan tujuh pencapaian. E memulai Endless dengan rangkaian level, skor kumulatif dan rekor putaran. N mengubah posisi rintangan secara deterministik. Profil pilot ada di pilot4.json dan bintang di campaign.json. Hanya hasil kiriman yang selesai disimpan. R mengulang level dan menghapus checkpoint setelah konfirmasi.
+Buka bengkel di peta dengan B. Harga baterai 150, motor 200, stabilizer 250, navigasi 300, pengait 175, parasut 225 dan rangka 275 koin. Y menampilkan tujuh pencapaian. E memulai Endless dengan rangkaian level, skor kumulatif dan rekor putaran. N mengubah posisi rintangan secara deterministik. Profil pilot ada di pilot4.json dan bintang di campaign.json. Hanya hasil kiriman yang selesai disimpan. R mengulang level dan menghapus checkpoint setelah konfirmasi.
 
-Daya berkurang selama penerbangan. Di dermaga B menjalankan servis selama 1,6 detik. Jika baterai di bawah 48 unit, isi ulang sebelum memuat. Kembali otomatis menggunakan enam unit. Pulang manual dapat menambah 25 poin jika berhasil melintasi tiang dan mendarat. Lihat [laporan bagian 12–14](laporan.md) untuk pengujian kontrol, integrasi daya dan regresi.
+Daya berkurang selama penerbangan. Di dermaga B menjalankan servis selama 1,6 detik. Jika baterai di bawah 48 unit (60 di Ambon), isi ulang sebelum memuat. Kembali otomatis menggunakan enam unit. Pulang manual dapat menambah 25 poin jika berhasil melintasi tiang dan mendarat. Lihat [laporan bagian 12–14](laporan.md) untuk pengujian kontrol, integrasi daya dan regresi.
+
+Sesudah misi, V menampilkan lintasan atau alasan gagal sebelum pelepasan. P menjeda, panah menggeser waktu dan mengubah laju. L mengulang bagian akhir penerbangan tanpa mengubah progres. Kesalahan kapal memicu petunjuk T. Grafik Tab memeriksa sasaran, radius dua sumbu, permukaan, energi dan daya.
 
 ## Cakupan uji
 

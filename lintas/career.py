@@ -157,6 +157,9 @@ def overlay(g, name):
     g.paused = name is not None
 
 
+PRICES = (150, 200, 250, 300, 175, 225, 275)
+
+
 def options(g):
     if g.overlay == "pause":
         return ["Lanjut", "Ulang level", "Pengaturan", "Ke peta", "Menu utama"]
@@ -165,9 +168,10 @@ def options(g):
     if g.overlay == "restart":
         return ["Batal", "Ulang dari awal"]
     if g.overlay == "shop":
-        return [n + ("   Terpasang" if n in g.gear else "   30 koin") for n in UPGRADES] + [
-            "Kembali"
-        ]
+        return [
+            n + ("   Terpasang" if n in g.gear else f"   {price} koin")
+            for n, price in zip(UPGRADES, PRICES)
+        ] + ["Kembali"]
     if g.overlay == "badges":
         return [("✓  " if n in g.badges else "-  ") + n for n in BADGES] + ["Kembali"]
     return [
@@ -216,9 +220,9 @@ def menu_key(g, k):
             restart(g)
     elif n == "shop" and i < 7:
         name = UPGRADES[i]
-        if name not in g.gear and g.credits >= 30:
+        if name not in g.gear and g.credits >= PRICES[i]:
             g.gear.add(name)
-            g.credits -= 30
+            g.credits -= PRICES[i]
             persist(g)
     elif n == "settings" and i < 6:
         delta = -1 if k == pg.K_LEFT else 1
@@ -240,9 +244,11 @@ def menu_key(g, k):
 
 
 def return_tick(g, dt):
+    dt = min(dt, 4.5 - g.fx)
     g.fx += dt
-    g.battery = max(0, g.battery - 2 * dt)
-    g.spent += 2 * dt
+    cost = min(g.battery, 2 * dt)
+    g.battery -= cost
+    g.spent += cost
     g.back_h = max(0, min(24, g.back_h + g.lift * 10 * dt))
     if g.back_ok and ((1.5 < g.fx < 1.95 and g.back_h < 13) or g.battery <= 0):
         g.hp = max(1, g.hp - 15)

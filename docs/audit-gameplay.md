@@ -1,4 +1,28 @@
-# Audit gameplay Lintas Selat 5.0
+# Audit Lintas Selat 5.1
+
+Pilot 20 Hz pada benih 41 menuntaskan 180 pasangan level dan kontrak (585 kiriman) tanpa peningkatan. Medical memakai winch. Di Ambon Easy, sisa 48,15 unit sempat menyebabkan kegagalan kiriman kedua. Batas muat 60 unit memicu servis sebelum kiriman kedua.
+
+Jalankan `python uji_kontrak.py` untuk [matriks lengkap](../bukti/data/kontrak51.csv). Pilot bergerak 9 m/s, menyesuaikan tinggi untuk rintangan dan mengganti baterai di bawah ambang. Empat kontrak selain Medical memakai alat bawaan. Uji ini menunjukkan satu cara menyelesaikan setiap kombinasi pada benih awal.
+
+## Pemeriksaan prakiraan
+
+Pada 36 kasus Easy (12 pelabuhan × 3 alat), prakiraan 32 sampel dikelompokkan per 20 poin persentase. Untuk lima kasus di rentang 60–<80%, rata-rata 69,38% menjadi 72,97% pada 128 sampel dengan benih terpisah. Ini menguji konsistensi simulasi angin sintetis.
+
+| Prakiraan | Kasus | Rata-rata N = 32 | Uji N = 128 |
+| --- | ---: | ---: | ---: |
+| 0 hingga <20% | 7 | 4,46% | 6,70% |
+| 20 hingga <40% | 1 | 25,00% | 20,31% |
+| 40 hingga <60% | 2 | 50,00% | 54,69% |
+| 60 hingga <80% | 5 | 69,38% | 72,97% |
+| 80 hingga 100% | 21 | 99,55% | 99,22% |
+
+Kiriman pertama Economy, benih pembanding ditambah 10.000, waktu lepas tetap untuk masing-masing alat. Beberapa kelompok hanya berisi satu atau dua kasus. Hasil [kalibrasi](../bukti/data/kalibrasi51.csv) belum mengukur tingkat sukses pemain manusia atau operasi lapangan.
+
+## Regresi
+
+`tests/test_update51.py` memeriksa biaya pulang, pembatalan Medical, analisis tanpa lepas, salah kapal, medali, grafik, latihan terisolasi, transaksi bengkel, arah kapal dan prakiraan. [Analisis](../bukti/gambar/analisis51.png) · [Salah kapal](../bukti/gambar/kapal51.png) · [Latihan](../bukti/gambar/latihan51.png)
+
+## Arsip audit 5.0
 
 Di Belawan dan Jayapura pada Hard, pilot menunggu 0,45 s setelah indikator menyala. Seluruh tujuh kiriman berhasil pada benih awal setelah penyesuaian laju waktu saat membidik. Data terdapat di reaksi5.csv. Pengujian ini belum mengukur kenyamanan pemain manusia.
 

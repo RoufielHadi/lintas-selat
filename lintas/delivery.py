@@ -101,6 +101,10 @@ def station(g, ship, t):
     return x - 2.4 + 0.17 * t + 0.35 * sin(t), 6.0, v + 0.17 + 0.35 * cos(t)
 
 
+def heading(g, ship, t):
+    return 1 if station(g, ship, t)[2] >= 0 else -1
+
+
 def elevation(g, ship, t, d=0, z=0):
     phase = t + ship * 0.73
     pitch, roll = g.weather.attitude(phase)
@@ -114,7 +118,7 @@ def contact_at(g, x, z, t):
         if abs(d) > 11.6 or abs(z - cz) > 2.2:
             continue
         y = elevation(g, ship, t, d, z - cz)
-        u = d * g.direction
+        u = d * heading(g, ship, t)
         if -10.9 <= u <= -6:
             return y + 3, "Kabin", ship
         if 6.3 <= u <= 10.5 and g.mission.index != 4:
@@ -232,6 +236,7 @@ def trace(g, method="RK4", h=0.06, physical=False):
 
 
 def launch_load(g):
+    g.release_power = g.battery
     g.release = g.elapsed
     g.left -= 1
     g.flight = trace(g, h=0.005, physical=True)

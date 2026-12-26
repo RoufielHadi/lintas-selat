@@ -1,4 +1,4 @@
-# Lintas Selat 5.0 • Laporan
+# Lintas Selat 5.1 • Laporan
 
 Versi publik tanpa lembar identitas. [Petunjuk dan demo](../README.md)
 
@@ -164,7 +164,7 @@ Pada kasus ini, membagi h menjadi dua menurunkan galat Euler sekitar dua kali da
 
 ### 8.3 Cara mengulang
 
-Jalankan python uji.py. Seluruh 56 tes lulus. Data dan log tersedia di bukti/data.
+Jalankan python uji.py. Seluruh 66 tes lulus. Data dan log tersedia di bukti/data.
 
 ## 9. Navigasi, risiko dan waktu pelepasan
 
@@ -312,6 +312,14 @@ Tekan V setelah kontak untuk memutar ulang tiga lintasan. Galat Euler dan RK4 pa
 ![Replay](../bukti/gambar/replay5.png)
 
 Di Belawan dan Jayapura pada Hard, pilot menunggu 0,45 s setelah indikator menyala. Seluruh tujuh kiriman berhasil pada benih awal setelah penyesuaian laju waktu saat membidik. Data terdapat di reaksi5.csv. Pengujian ini belum mengukur kenyamanan pemain manusia.
+
+Sesudah misi, V menampilkan lintasan atau alasan gagal sebelum pelepasan. P menjeda, panah menggeser waktu dan mengubah laju. L mengulang bagian akhir penerbangan tanpa mengubah progres. Kesalahan kapal memicu petunjuk T. Grafik Tab memeriksa sasaran, radius dua sumbu, permukaan, energi dan daya.
+
+### 14.6 Pengujian kontrak dan prakiraan
+
+Pilot 20 Hz pada benih 41 menuntaskan 180 pasangan level dan kontrak (585 kiriman) tanpa peningkatan. Medical memakai winch. Di Ambon Easy, sisa 48,15 unit sempat menyebabkan kegagalan kiriman kedua. Batas muat 60 unit memicu servis sebelum kiriman kedua. Pilot memakai laju 9 m/s dan alat bawaan untuk kontrak lain. Pulang otomatis memotong enam unit sekali, termasuk saat memilih X atau kembali lewat peta. Pulang manual mengganti biaya ini dengan dua unit per detik selama 4,5 detik.
+
+Pada 36 kasus Easy (12 pelabuhan × 3 alat), prakiraan 32 sampel dikelompokkan per 20 poin persentase. Untuk lima kasus di rentang 60–<80%, rata-rata 69,38% menjadi 72,97% pada 128 sampel dengan benih terpisah. Ini menguji konsistensi simulasi angin sintetis. Lihat [hasil per kelompok](../bukti/data/kalibrasi51.csv) dan [uji kontrak](../bukti/data/kontrak51.csv). Jalankan `python uji_kontrak.py` terpisah.
 
 ## 15. Kesimpulan dan referensi
 

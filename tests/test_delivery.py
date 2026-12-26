@@ -129,7 +129,7 @@ class DeliveryTests(unittest.TestCase):
 
     def test_bengkel(self):
         g = start(2)
-        g.credits = 32
+        g.credits = 152
         g.key(pg.K_b)
         shot(g, "bengkel")
         g.key(pg.K_RETURN)

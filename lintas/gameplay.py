@@ -6,7 +6,7 @@ from random import Random
 
 import pygame as pg
 
-from . import career, delivery
+from . import career, delivery, dispatch
 from .menus import BACK, MAIN_RECTS, MODE_RECTS, MODES, PAGES, SOUND
 from .model import (
     RADIUS,
@@ -131,6 +131,7 @@ class Game(Voyage):
         # Input dan gambar pertama diproses sebelum pembaruan fisika berikutnya.
         if self.mission:
             self.predict_campaign()
+            dispatch.remember(self)
 
     def predict_campaign(self):
         self.prediction = delivery.trace(self, h=0.04 if "Navigasi" in self.gear else 0.08)
@@ -340,8 +341,13 @@ class Game(Voyage):
         if self.paused:
             return
         if self.console:
-            if self.console == "replay":
-                self.replay_at += dt
+            if self.console == "practice":
+                if self.sandbox.mode in ("run", "drop"):
+                    self.sandbox.update(dt)
+                else:
+                    self.sandbox.fx += dt
+            elif self.console == "replay" and not self.replay_paused:
+                self.replay_at = min(self.replay_end, self.replay_at + dt * self.replay_speed)
             return
         self.clock += dt
         if self.mission and self.voyage_tick(dt):
@@ -417,8 +423,6 @@ class Game(Voyage):
 
     def draw(self, c):
         if self.console:
-            from . import dispatch
-
             return dispatch.draw(self, c)
         draw(self, c)
         if self.overlay:

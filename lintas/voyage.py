@@ -213,7 +213,6 @@ class Voyage:
         self.crash = ""
         self.bump = 0
         self.passed = set()
-        self.direction = 1 if v > 0 else -1
         self.ship_v = v
         self.deadline = 8.6 if m.index == 1 else 9 if self.cargo == 3 else 10
         self.radius = 1.2 if m.index == 9 else 1.5
@@ -231,6 +230,7 @@ class Voyage:
         self.inertia = 0.0
         self.plan_h, self.plan_v = 16, 9
         self.medal = False
+        self.tape = []
         self.ghost = None
         self.zone_entry = None
         self.zone_exit = None
@@ -318,7 +318,7 @@ class Voyage:
             elif k in (pg.K_LEFT, pg.K_RIGHT):
                 self.bin = (self.bin + (1 if k == pg.K_RIGHT else -1)) % len(CARGO)
             elif enter or k == pg.K_SPACE:
-                if self.battery < 48:
+                if self.battery < self.minimum_power:
                     self.warning_text = "Daya rendah. Tekan B untuk ganti baterai."
                     self.warning = 2
                 elif self.bin != self.cargo:
@@ -345,6 +345,9 @@ class Voyage:
             self.diag = not self.diag
             self.compare = False
         elif k == pg.K_m and self.mode == "result" and not self.crash:
+            # Manual menggantikan biaya otomatis. Checkpoint tetap aman jika dibatalkan.
+            self.battery += self.return_cost
+            self.spent -= self.return_cost
             self.mode = "manual"
             self.fx = 0
             self.back_h = self.live.altitude
@@ -366,11 +369,12 @@ class Voyage:
                     self.begin(self.mission.index)
             else:
                 self.mode = "return"
-                self.battery = max(0, self.battery - 6)
-                self.spent += 6
-                career.checkpoint(self)
                 self.fx = 0
                 self.compare = False
+
+    @property
+    def minimum_power(self):
+        return 60 if self.mission.index == 8 else 48
 
     @property
     def gate(self):
@@ -379,7 +383,12 @@ class Voyage:
     def voyage_mouse(self, x, y, click):
         if self.console:
             if click:
-                if y > 280:
+                if self.console == "practice":
+                    return
+                if self.console == "replay" and 200 <= y <= 220 and self.release is not None:
+                    self.replay_at = self.replay_end * min(1, max(0, (x - 32) / 574))
+                    self.replay_paused = True
+                elif y > 280:
                     self.voyage_key(pg.K_RETURN)
                 elif self.console == "plan" and 49 <= y <= 95:
                     self.voyage_key(pg.K_RIGHT)
@@ -456,6 +465,7 @@ class Voyage:
         while dt > 1e-9:
             d = min(dt, 1 / 30)
             dt -= d
+            dispatch.remember(self)
             delta = self.prediction.offset(self.route, self.elapsed)
             if self.x >= self.gate and abs(delta) < 7:
                 d *= (0, 0.28, 0.36, 0.42)[self.choice]
@@ -555,4 +565,10 @@ class Voyage:
                     self.saved = False
         elif self.left < self.mission.total - self.leg:
             self.mode = "lose"
+        self.medal = hit and self.medal
+        if self.mode == "result":
+            # Simpan biaya pulang sebelum pemain bisa keluar lewat peta atau X.
+            self.return_cost = min(6, self.battery)
+            self.battery -= self.return_cost
+            self.spent += self.return_cost
         career.finish_leg(self, hit)

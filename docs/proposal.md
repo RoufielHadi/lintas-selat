@@ -1,16 +1,18 @@
-# Lintas Selat 5.0 • Proposal
+# Lintas Selat 5.1 • Proposal
 
 Versi publik tanpa lembar identitas. [Petunjuk dan demo](../README.md)
 
 ## 1. Tujuan proyek
 
-Proyek individu menguji bagaimana pilihan metode memengaruhi prediksi, keputusan pelepasan dan kualitas kiriman. Lima topik inti berasal dari modul 3, 7, 8, 9 dan 10.
+Proyek individu menguji bagaimana pilihan metode memengaruhi prediksi, keputusan pelepasan dan kualitas kiriman. Modul 3 dan 7 menjadi topik utama. Modul 8, 9 dan 10 menjadi pengayaan.
 
 ## 2. Rancangan Game
 
 ### 2.1 Tujuan dan alur permainan
 
 Pilih Main, tingkat dan pelabuhan. V membuka Flight Computer di dermaga. Muat dengan Enter, pilih alat dengan C dan kapal dengan T. Tekan Spasi untuk melepas, V setelah kontak untuk replay, lalu X bila gagal dan kesempatan masih tersisa.
+
+Pilih kontrak di V, muat peti, hindari rintangan dan lepas dengan Spasi. Menang jika semua peti tiba di dek tujuan dalam radius, energi di bawah batas dan daya tersisa. Kalah jika kesempatan kurang dari sisa peti.
 
 ### 2.2 Peran komputasi numerik
 
@@ -28,6 +30,11 @@ Lima topik dari lima modul. Euler dan RK4 merupakan satu topik persamaan diferen
 | --- | --- | --- | --- |
 | 3 | Biseksi | Durasi jatuh menentukan saat paket tiba. | Roufiel Hadi |
 | 7 | Euler dan RK4 | Integrasi kecepatan menentukan jarak paket. | Roufiel Hadi |
+
+**Pengayaan**
+
+| Modul | Metode | Perhitungan dan dampak | Penanggung jawab |
+| --- | --- | --- | --- |
 | 8 | Interpolasi linear | Posisi dek saat tiba menentukan status kiriman. | Roufiel Hadi |
 | 9 | Monte Carlo | Proporsi paket masuk memperkirakan risiko angin. | Roufiel Hadi |
 | 10 | Optimasi Newton | Waktu lepas yang meminimalkan selisih menjadi panduan. | Roufiel Hadi |
@@ -116,7 +123,7 @@ Pertahankan kondisi awal saat mengganti alat. Ubah massa saja pada uji daya. Ban
 
 Di dermaga, V membuka Flight Computer. Pemain memilih kontrak sebelum lepas landas pertama. Economy memberi 100 koin. Express memperpendek tenggat 0,5 s untuk 175 koin. Medical membatasi energi hingga 70 J/kg untuk 250 koin. Storm menggunakan cuaca badai untuk 300 koin. Precision memperkecil radius menjadi 0,90 m untuk 350 koin. Imbalan diberikan setelah level selesai.
 
-Bandingkan N = 32 dan 64 dengan benih tetap. Uji lima kontrak di Tanjung Priok dan jeda 0,45 s di Belawan serta Jayapura. Catat energi, kebutuhan daya, status dan selisih posisi. Gunakan rekaman lintasan untuk membedakan galat numerik dari kesalahan waktu lepas.
+Uji 36 level × 5 kontrak (585 kiriman), jeda 0,45 s dan prakiraan N = 32 serta 64. Bandingkan dengan 128 sampel independen. Periksa biaya pulang, replay dan latihan tanpa perubahan progres.
 
 ### 6.5 Daftar pustaka
 

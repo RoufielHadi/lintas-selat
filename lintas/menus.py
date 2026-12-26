@@ -81,7 +81,7 @@ def menu(g, c):
         headings = {"select": "Pilih Misi", "help": "How to Play", "about": "About"}
         box(c, MINT, 64, 36, 4, 18)
         txt(c, headings[g.mode], 78, 30, 23)
-        txt(c, "LINTAS SELAT   /   5.0", 422, 37, 12, MINT)
+        txt(c, "LINTAS SELAT   /   5.1", 422, 37, 12, MINT)
         line(c, EDGE, 64, 63, 575, 63)
         {"select": select, "help": help_page, "about": about}[g.mode](g, c)
         panel(c, *BACK, STEEL, "#61839d")
@@ -163,7 +163,7 @@ def help_page(g, c):
         ),
         (
             "04   Hasil",
-            ("V / Tab", "Replay / grafik"),
+            ("V / L", "Analisis / latihan"),
             ("Enter", "Kembali / level baru"),
             ("R / Esc", "Ulang / kembali ke menu"),
         ),

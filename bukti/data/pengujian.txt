@@ -49,6 +49,16 @@ test_profil_uav (test_game.Tests.test_profil_uav) ... ok
 test_rekor (test_game.Tests.test_rekor) ... ok
 test_skenario_terulang (test_game.Tests.test_skenario_terulang) ... ok
 test_sudut_dek (test_game.Tests.test_sudut_dek) ... ok
+test_course (test_update51.UpdateTests.test_course) ... ok
+test_graph (test_update51.UpdateTests.test_graph) ... ok
+test_holdout (test_update51.UpdateTests.test_holdout) ... ok
+test_medical_cancel (test_update51.UpdateTests.test_medical_cancel) ... ok
+test_no_false_medal (test_update51.UpdateTests.test_no_false_medal) ... ok
+test_practice (test_update51.UpdateTests.test_practice) ... ok
+test_return_paths (test_update51.UpdateTests.test_return_paths) ... ok
+test_shop (test_update51.UpdateTests.test_shop) ... ok
+test_timeout (test_update51.UpdateTests.test_timeout) ... ok
+test_wrong_ship (test_update51.UpdateTests.test_wrong_ship) ... ok
 test_gudang (test_voyage.VoyageTests.test_gudang) ... ok
 test_jalur (test_voyage.VoyageTests.test_jalur) ... ok
 test_reaksi (test_voyage.VoyageTests.test_reaksi) ... ok
@@ -56,6 +66,6 @@ test_rintangan (test_voyage.VoyageTests.test_rintangan) ... ok
 test_simpan (test_voyage.VoyageTests.test_simpan) ... ok
 
 ----------------------------------------------------------------------
-Ran 56 tests in 95.791s
+Ran 66 tests in 99.584s
 
 OK

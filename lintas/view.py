@@ -1,6 +1,6 @@
 """Tampilan piksel, telemetri, serta grafik perbandingan per penerbangan."""
 
-from math import degrees, sin
+from math import degrees, hypot, sin
 
 import pygame as pg
 
@@ -19,6 +19,7 @@ from .art import (
     ship,
     txt,
 )
+from .delivery import limit
 from .harbor import campaign_view, landscape, obstacles
 from .menus import MODES, PAGES, menu
 from .model import RADIUS
@@ -59,6 +60,18 @@ def stats(g, c):
     txt(c, "F  Tutup", 452, 246, 13, MINT)
 
 
+def accepted(g, q, d):
+    if not g.mission:
+        return abs(d) <= RADIUS
+    return (
+        q.surface == "Dek"
+        and q.ship_id == g.order_ship
+        and hypot(d, q.lateral) <= g.radius
+        and q.energy < limit(g)
+        and g.release_power > (2 * q.t if g.rig == 2 else 0)
+    )
+
+
 def comparison(g, c):
     panel(c, 53, 51, 534, 222)
     txt(c, "PREDIKSI DAN KONTAK", 70, 61, 16, GOLD)
@@ -72,12 +85,14 @@ def comparison(g, c):
     line(c, WHITE, 381, 89, 381, 171)
     for i, (label, d) in enumerate(zip(("Euler", "RK4", "Kontak"), offsets)):
         y = 95 + 26 * i
-        color = MINT if abs(d) <= radius else RED
+        color = MINT if accepted(g, rows[i], d) else RED
         txt(c, f"{label:7} {d:+7.3f}", 70, y, 14, color)
         box(c, color, 381 + min(0, d) * scale, y + 3, max(2, abs(d) * scale), 9)
     txt(
         c,
-        f"Jarak sasaran ±{radius:g} m" if g.mission else "-1,5      Zona hijau = masuk      +1,5",
+        f"Zona x ±{radius:g} m   /   Hijau = lolos semua syarat"
+        if g.mission
+        else "-1,5      Zona hijau = masuk      +1,5",
         381,
         173,
         11,

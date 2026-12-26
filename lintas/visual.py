@@ -6,7 +6,7 @@ import pygame as pg
 
 from .art import DECK, GOLD, INK, MINT, RED, WHITE, box, drone, line, panel, sea, txt
 from .career import options
-from .delivery import BONUS, GOALS, TITLES, canopy
+from .delivery import BONUS, GOALS, TITLES, canopy, heading
 from .menus import EDGE, MODES, PALE, STEEL
 from .voyage import CELLS, GO, SKY, Mission
 
@@ -235,14 +235,15 @@ def vessel(g, c, x, y, t, pitch, ship=0):
     box(s, MINT if ship == g.order_ship else RED, 77 - w, 54, 2 * w, 3)
     for side in (-1, 1):
         box(s, WHITE if int(g.clock * 4) % 2 else GOLD, 76 + (w + 3) * side, 51, 3, 5)
-    if g.direction < 0:
+    direction = heading(g, ship, t)
+    if direction < 0:
         s = pg.transform.flip(s, True, False)
     body = pg.transform.rotate(s, degrees(pitch))
     center = pg.Vector2(x, y) + pg.Vector2(0, -12).rotate_rad(-pitch)
     c.blit(body, body.get_rect(center=center))
     for j in range(25):
         a = (g.clock + j * 0.17) % 1
-        box(c, WHITE, x - g.direction * (65 + 35 * a), y + 16 + sin(j + t) * 3, 7 * (1 - a), 2)
+        box(c, WHITE, x - direction * (65 + 35 * a), y + 16 + sin(j + t) * 3, 7 * (1 - a), 2)
     if g.convoy:
         panel(c, x - 39, y - 51, 78, 17)
         name = ("Aruna", "Bima")[ship]

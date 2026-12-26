@@ -1,4 +1,4 @@
-# Lintas Selat 5.0
+# Lintas Selat 5.1
 
 [![Windows CI](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml/badge.svg)](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml)
 [Unduh rilis Windows](https://github.com/RoufielHadi/lintas-selat/releases/latest) · [Proposal](docs/proposal.md) · [Laporan](docs/laporan.md) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
@@ -7,7 +7,7 @@ Pilih alat, muat peti, hindari rintangan dan jaga agar paket tiba dalam keadaan 
 
 ![Pengiriman di Tanjung Priok](bukti/gambar/nusantara.gif)
 
-## Penerbangan pertama di versi 5.0
+## Penerbangan pertama di versi 5.1
 
 Pilih Main → Easy → Tanjung Priok. Tekan **V** di dermaga untuk membuka Flight Computer. Pilih kontrak dengan ← →, atur tinggi dengan ↑ ↓ dan laju dengan A/D. Gunakan C untuk alat, N untuk 32 atau 64 sampel, H untuk tantangan langkah integrasi. Enter menerapkan pilihan dan Esc membatalkannya. Pengaturan diterapkan sebelum terbang. Kontrak terkunci sejak lepas landas pertama hingga level berakhir.
 
@@ -15,7 +15,9 @@ Pilih Main → Easy → Tanjung Priok. Tekan **V** di dermaga untuk membuka Flig
 
 Coba parasut untuk obat pertama. Pilih peti lalu tekan Enter dua kali dengan jeda pemuatan. Spasi melepas peti. Saat terbang, T memindahkan jalur konvoi dalam 1,2 detik simulasi. J mengakhiri penerbangan darurat dengan biaya tiga unit daya dan satu kesempatan. Tekan B di dermaga untuk servis keempat rotor.
 
-Setelah kontak, tekan **V** untuk membandingkan Euler, RK4 dan kontak aktual. Spasi mengulang animasi, V kembali. Tekan X saat hasil gagal dan kesempatan masih ada untuk kembali ke dermaga dengan konfigurasi yang sama. Jejak lepas sebelumnya terlihat jika bantuan aktif. Baterai dan kerusakan tetap berlaku.
+Setelah kontak, tekan **V** untuk membandingkan Euler, RK4 dan kontak aktual. Spasi mengulang animasi, P menjeda, ↑ ↓ mengatur laju 0,25–2× dan ← → menggeser 0,1 s. Klik garis waktu untuk memilih posisi. L membuka latihan dari sekitar satu detik sebelum lepas. L mengulang latihan dan V kembali. Jika waktu habis, V menampilkan analisis zona. Tekan X saat hasil gagal dan kesempatan masih ada untuk kembali ke dermaga dengan konfigurasi yang sama. Jejak lepas sebelumnya terlihat jika bantuan aktif. Baterai dan kerusakan tetap berlaku.
+
+Peluang di komputer berasal dari skenario angin sintetis dengan penerbangan datar. [Cakupan uji](docs/audit-gameplay.md) memuat hasil per kelompok prakiraan dan batas interpretasinya.
 
 ![Putar ulang](bukti/gambar/replay5.png)
 
@@ -25,7 +27,7 @@ Setelah kontak, tekan **V** untuk membandingkan Euler, RK4 dan kontak aktual. Sp
 
 ## Mulai bermain
 
-Jalankan dist/LintasSelat.exe dari paket lokal 5.0. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
+Jalankan dist/LintasSelat.exe dari paket lokal 5.1. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -44,7 +46,7 @@ Pilih **Main → Easy, Medium atau Hard → level**. Gunakan panah dan Enter ata
 
 ![Pilihan pelabuhan](bukti/gambar/peta1.png)
 
-1. Pilih peti sesuai manifest dengan ← →. B mengganti baterai dan memperbaiki rangka. Di bawah 48 unit daya, lakukan servis dahulu. C beralih antara jatuh bebas, parasut dan winch. Tekan T untuk mencocokkan nama kapal pada misi konvoi.
+1. Pilih peti sesuai manifest dengan ← →. B mengganti baterai dan memperbaiki rangka. Di bawah 48 unit daya (60 di Ambon), lakukan servis dahulu. C beralih antara jatuh bebas, parasut dan winch. Tekan T untuk mencocokkan nama kapal pada misi konvoi.
 2. Tekan Enter untuk memuat lalu Enter untuk terbang. Tahan ↑ untuk melewati rintangan pada 20 m. Turun dengan ↓ menuju 12 m untuk kabel. Gunakan ← → untuk mengubah laju. Alternatifnya gunakan WASD.
 3. Lepas dengan Spasi atau klik setelah melewati rintangan. Perhatikan indikator hijau, arah angin dan risiko benturan. Tekan Tab untuk grafik dan F untuk rekap setelah kontak.
 4. Enter membawa drone pulang otomatis. M saat hasil antara memulai perjalanan pulang manual jika drone tidak jatuh. Lewati tiang di atas 13 m dan turun sampai 3 m atau lebih rendah sebelum 4,5 detik untuk 25 poin tambahan.
@@ -62,7 +64,7 @@ Pilih **Main → Easy, Medium atau Hard → level**. Gunakan panah dan Enter ata
 
 ## Praktikum dan Adventure Klasik
 
-Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 5.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
+Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 5.1 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
 
 | Mode | Paket | Kondisi |
 |---|---:|---|
@@ -113,7 +115,7 @@ Pada waktu lepas yang identik, prediksi dapat berubah sementara skor tetap konsi
 
 ## Pengujian dan distribusi
 
-Jalankan `python uji.py` untuk 56 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. GIF merupakan rekaman terpisah. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
+Jalankan `python uji.py` untuk 66 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. Jalankan `python uji_kontrak.py` secara terpisah untuk 180 kombinasi. GIF merupakan rekaman terpisah. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
 
 ```powershell
 python -m pip install pyinstaller==6.12.0

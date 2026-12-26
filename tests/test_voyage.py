@@ -30,7 +30,7 @@ def start(d):
 
 
 def load(g):
-    if g.battery < 48:
+    if g.battery < g.minimum_power:
         g.key(pg.K_b)
         g.update(1.7)
     if g.target != g.order_ship:

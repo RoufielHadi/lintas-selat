@@ -1,6 +1,6 @@
 """Kontrak, analisis sebelum terbang dan putar ulang lintasan."""
 
-from copy import copy
+from copy import copy, deepcopy
 from dataclasses import replace
 from math import hypot
 from random import Random
@@ -39,8 +39,8 @@ def rank(g):
     ]
 
 
-def configure(g):
-    if g.contract == 2 and not g.rig:
+def configure(g, *, suggest=True):
+    if suggest and g.contract == 2 and not g.rig:
         g.rig = 2 if abs(g.wind) >= 3.6 else 1
     g.deadline = g.base_deadline - (0.5 if g.contract == 1 else 0)
     g.radius = 0.9 if g.contract == 4 else 1.2 if g.mission.index == 9 else 1.5
@@ -51,7 +51,7 @@ def configure(g):
     )
 
 
-def estimate(g, rig, method="RK4", step=0.08, n=32):
+def estimate(g, rig, method="RK4", step=0.08, n=32, *, sample_seed=None):
     """Penerbangan nominal datar. Sampel angin identik untuk setiap alat."""
     a = copy(g)
     a.rig = rig
@@ -104,7 +104,7 @@ def estimate(g, rig, method="RK4", step=0.08, n=32):
         )
 
     draw = cost(p)
-    rng = Random(g.seed_leg)
+    rng = Random(g.seed_leg if sample_seed is None else sample_seed)
     spread = (0.8, 1.8, 3.5)[a.sky]
     hits = 0
     for _ in range(n):
@@ -135,10 +135,68 @@ def refresh(g):
     g.euler = estimate(g, g.rig, "Euler", 0.08, n=1)
 
 
+def remember(g):
+    if getattr(g, "training", False):
+        return
+    if g.tape and g.elapsed - g.tape[-1].elapsed < 0.09:
+        return
+    frame = copy(g)
+    frame.tape = []
+    frame.rotors = g.rotors.copy()
+    frame.passed = g.passed.copy()
+    g.tape.append(frame)
+    if len(g.tape) > 12:
+        g.tape.pop(0)
+
+
+def practice(g):
+    if not g.tape:
+        return
+    a = deepcopy(g.tape[0])
+    a.training = True
+    a.save = False
+    a.pilot_auto = False
+    a.steer(0, 0)
+    g.sandbox = a
+    g.console = "practice"
+
+
+def advice(g):
+    if g.target != g.order_ship:
+        return f"T  Pilih {g.ship_name} sesuai pesanan sebelum lepas."
+    if g.crash == "power" or g.reason == "Daya habis":
+        return "B  Ganti baterai di dermaga."
+    if g.release is None:
+        if g.crash:
+            return g.reason
+        return (
+            "Lepas saat hijau."
+            if g.zone_entry is not None
+            else "Coba alat, tinggi atau laju lain di V."
+        )
+    if g.flight.surface in ("Kabin", "Kontainer"):
+        return g.reason + "  /  Bidik bagian tengah dek."
+    if g.flight.energy >= sim.limit(g) and g.flight.surface == "Dek":
+        return "Benturan keras. Turunkan tinggi atau gunakan winch."
+    if abs(g.flight.lateral) > g.radius:
+        return "Simpangan samping besar. Coba winch."
+    if g.adjust is None:
+        return "Pusat di luar jangkauan. Ubah laju atau alat."
+    return (
+        "Laut  /  " if g.flight.surface == "Laut" else ""
+    ) + f"Koreksi {g.adjust:+.2f} s  (+ lebih lambat, laju tetap)"
+
+
 def review(g):
     # Simulasi ulang keadaan pelepasan dengan posisi lokal berkecepatan konstan.
     a = copy(g)
     base = g.release
+    g.replay_at = 0
+    g.replay_speed = 1.0
+    g.replay_paused = False
+    g.adjust = None
+    if base is None or g.target != g.order_ship:
+        return
 
     def error(dt):
         a.x = g.x + g.live.speed * dt
@@ -155,23 +213,48 @@ def review(g):
             max(-base, (g.gate - g.x) / g.live.speed),
             min(g.deadline - base, dt - error(dt) / slope),
         )
-    g.adjust = dt if abs(error(dt)) < 0.1 else None
+    g.adjust = (
+        dt if abs(error(dt)) < 0.1 and not a.restricted() and a.elapsed < g.deadline else None
+    )
     g.replay_at = 0.0
 
 
 def key(g, k):
+    if g.console == "practice":
+        if k in (pg.K_ESCAPE, pg.K_v):
+            g.console = "replay"
+            g.sandbox = None
+        elif k == pg.K_l:
+            practice(g)
+        elif g.sandbox.mode == "run" and k in (pg.K_SPACE, pg.K_t):
+            g.sandbox.key(k)
+        return
     if g.console:
         if k in (pg.K_ESCAPE, pg.K_v, pg.K_RETURN):
             if k == pg.K_ESCAPE and g.console == "plan":
                 g.plan_h, g.plan_v, g.contract, g.rig, g.samples_n, g.step_index = g.prior_plan
-                configure(g)
+                configure(g, suggest=False)
             g.console = ""
             if g.mode in ("ready", "dock"):
                 g.cfg = g.live = replace(g.live, speed=g.plan_v, altitude=g.plan_h)
             return
         if g.console == "replay":
+            if k == pg.K_l:
+                practice(g)
+            if g.release is None:
+                return
             if k == pg.K_SPACE:
                 g.replay_at = 0
+                g.replay_paused = False
+            elif k == pg.K_p:
+                g.replay_paused = not g.replay_paused
+            elif k in (pg.K_LEFT, pg.K_RIGHT):
+                g.replay_paused = True
+                g.replay_at = max(
+                    0, min(g.replay_end, g.replay_at + (0.1 if k == pg.K_RIGHT else -0.1))
+                )
+            elif k in (pg.K_UP, pg.K_DOWN):
+                g.replay_speed = max(0.25, min(2, g.replay_speed * (2 if k == pg.K_UP else 0.5)))
             return
         if k == pg.K_c:
             g.rig = (g.rig + 1) % 3
@@ -195,7 +278,8 @@ def key(g, k):
         g.prior_plan = (g.plan_h, g.plan_v, g.contract, g.rig, g.samples_n, g.step_index)
         g.console = "plan"
         refresh(g)
-    elif k == pg.K_v and g.mode in ("result", "win", "lose") and g.release is not None:
+    elif k == pg.K_v and g.mode in ("result", "win", "lose"):
+        g.replay_end = max(q.t for q in [*g.chart, g.flight]) if g.release is not None else 0
         g.console = "replay"
         review(g)
 
@@ -212,6 +296,12 @@ def heading(c, label, g):
 
 
 def draw(g, c):
+    if g.console == "practice":
+        a = g.sandbox
+        a.draw(c)
+        box(c, "#112335", 0, 313, 640, 47)
+        txt(c, "LATIHAN    SPASI Lepas    L Ulang    V Kembali    Progres tetap", 26, 324, 14, GOLD)
+        return
     if g.console == "replay":
         replay(g, c)
         return
@@ -257,7 +347,7 @@ def draw(g, c):
     txt(c, f"Newton    Euler {g.euler['t']:.2f} s    RK4 {r['t']:.2f} s", 307, 233, 13, GOLD)
     txt(
         c,
-        "Asumsi terbang datar ke kapal pesanan. Hindari rintangan secara manual.",
+        "Angin sintetis, terbang datar. Peluang tidak mencakup rintangan.",
         26,
         257,
         12,
@@ -282,6 +372,27 @@ def draw(g, c):
 
 
 def replay(g, c):
+    if g.release is None:
+        heading(c, "ANALISIS   /   TANPA LEPAS", g)
+        panel(c, 20, 71, 600, 194)
+        txt(c, g.reason, 39, 89, 18, GOLD)
+        txt(
+            c,
+            f"Terbang {g.elapsed:.2f} s    Batas {g.deadline:.2f} s    Sasaran {g.ship_name}",
+            39,
+            129,
+            15,
+            WHITE,
+        )
+        zone = (
+            f"Zona pertama {g.zone_entry:.2f} - {g.zone_exit or g.elapsed:.2f} s"
+            if g.zone_entry is not None
+            else "Belum memasuki zona aman"
+        )
+        txt(c, zone, 39, 165, 15, MINT)
+        txt(c, advice(g), 39, 210, 15, GOLD)
+        txt(c, "L Latihan    V Kembali", 24, 314, 14, WHITE)
+        return
     heading(c, "REPLAY   /   KONTAK", g)
     colors = (GOLD, "#68bcff", MINT)
     paths = [*g.chart, g.flight]
@@ -289,6 +400,12 @@ def replay(g, c):
     elapsed = min(end, g.replay_at)
     left = min(q[0] for p in paths for q in p.states)
     right = max(q[0] for p in paths for q in p.states)
+
+    def deck(t):
+        return sim.station(g, g.order_ship, g.release + t)[0] - g.flight.origin
+
+    left = min(left, deck(0), deck(end)) - 2
+    right = max(right, deck(0), deck(end)) + 2
     scale = 490 / max(1, right - left)
     for i, (p, color) in enumerate(zip(paths, colors)):
         txt(c, f"{('Euler', 'RK4', 'Kontak')[i]}   {p.distance:.2f} m", 26 + i * 205, 53, 14, color)
@@ -306,7 +423,19 @@ def replay(g, c):
             if i == 2 or j % 3 == i:
                 pg.draw.line(c, color, pts[j], pts[j + 1], 1)
         pg.draw.circle(c, color, pos(elapsed), 7 - 2 * i, 1 if i < 2 else 0)
-    txt(c, f"{elapsed:.2f} s", 32, 92, 12, WHITE)
+    x = 93 + scale * (deck(elapsed) - left)
+    box(c, MINT, x - 10, 202, 20, 4)
+    line(c, WHITE, x, 193, x, 205)
+    box(c, STEEL, 32, 212, 574, 2)
+    box(c, GOLD, 32, 212, 574 * elapsed / end, 2)
+    txt(
+        c,
+        f"{elapsed:.2f} s    {g.replay_speed:g}x" + ("   Jeda" if g.replay_paused else ""),
+        32,
+        88,
+        12,
+        WHITE,
+    )
     txt(
         c,
         f"Galat jarak    Euler {g.chart_errors[0]:.4f} m     RK4 {g.chart_errors[1]:.4f} m",
@@ -315,13 +444,10 @@ def replay(g, c):
         14,
         WHITE,
     )
-    advice = (
-        "Pusat di luar jangkauan"
-        if g.adjust is None
-        else f"Koreksi lepas {g.adjust:+.2f} s  (+ lebih lambat)"
-    )
-    txt(c, advice, 24, 250, 13, GOLD)
-    txt(c, f"Lepas {g.release:.2f} s", 464, 250, 12, WHITE)
+    txt(c, advice(g), 24, 250, 13, GOLD)
+    txt(c, f"Lepas {g.release:.2f} s", 483, 250, 12, WHITE)
+    if g.adjust is not None:
+        txt(c, f"Bidik {g.release + g.adjust:.2f} s", 483, 273, 12, GOLD)
     if g.zone_entry is not None:
         end_zone = f"{g.zone_exit:.2f}" if g.zone_exit is not None else "..."
         txt(c, f"Zona {g.zone_entry:.2f} - {end_zone}", 434, 92, 12, PALE)
@@ -331,7 +457,7 @@ def replay(g, c):
         24,
         274,
         13,
-        MINT,
+        MINT if g.hit else RED,
     )
     best = next((v for v, e in zip(STEPS, g.step_errors) if e < 0.1), None)
     hint = f"h terbesar {best:g} s" if best else "Perkecil langkah"
@@ -346,6 +472,4 @@ def replay(g, c):
         13,
         GOLD,
     )
-    txt(
-        c, "SPASI Putar ulang     V Kembali     Koreksi mengasumsikan laju tetap", 24, 328, 12, PALE
-    )
+    txt(c, "SPASI Awal   P Jeda   ← → Geser   ↑ ↓ Laju   L Latihan   V Kembali", 24, 328, 12, PALE)

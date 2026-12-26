@@ -57,7 +57,7 @@ def main():
     )
     window = pg.display.set_mode((width, width * 9 // 16))
     canvas = pg.Surface((640, 360))
-    pg.display.set_caption("Lintas Selat | Drone Delivery")
+    pg.display.set_caption("Lintas Selat 5.1 | Drone Delivery")
     clock = pg.time.Clock()
     game = Game(save=True)
     audio = Audio()
@@ -75,10 +75,11 @@ def main():
                 if fullscreen
                 else pg.display.set_mode((width, width * 9 // 16))
             )
-        if game.mode in ("run", "manual") and game.adventure:
+        pilot = game.sandbox if game.console == "practice" else game
+        if pilot.mode in ("run", "manual") and pilot.adventure:
             held = pg.key.get_pressed()
             alt = game.mission and game.wasd
-            game.steer(
+            pilot.steer(
                 int(held[pg.K_RIGHT] or (alt and held[pg.K_d]) or 0)
                 - int(held[pg.K_LEFT] or (alt and held[pg.K_a]) or 0),
                 int(held[pg.K_UP] or (alt and held[pg.K_w]) or 0)
@@ -93,7 +94,7 @@ def main():
                     game.mission
                     and game.wasd
                     and event.key == pg.K_s
-                    and game.mode in ("manual", "run")
+                    and pilot.mode in ("manual", "run")
                 ):
                     game.key(pg.K_s if event.key == pg.K_F2 else event.key)
             elif event.type == pg.MOUSEMOTION or (

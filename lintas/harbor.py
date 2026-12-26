@@ -193,7 +193,7 @@ def dock(g, c):
     txt(c, f"{CARGO[g.cargo]}   {MASS[g.cargo]} kg", 376, 124, 17, WHITE)
     txt(
         c,
-        f"Cadangan {g.left - g.mission.total + g.leg}    Daya {g.battery:.0f}%",
+        f"Cadangan {g.left - g.mission.total + g.leg}    Daya {g.battery:.0f}/{g.capacity}",
         376,
         151,
         13,
@@ -202,11 +202,13 @@ def dock(g, c):
     txt(c, GOALS[g.mission.index], 376, 177, 11, PALE)
     txt(
         c,
-        "Wajib ganti daya" if g.battery < 48 else "Pilih peti sesuai pesanan",
+        f"B Ganti daya (min. {g.minimum_power})"
+        if g.battery < g.minimum_power
+        else "Pilih peti sesuai pesanan",
         376,
         196,
         12,
-        RED if g.battery < 48 else MINT,
+        RED if g.battery < g.minimum_power else MINT,
     )
     panel(c, 10, 238, 619, 114)
     txt(c, "C  " + METHODS[g.rig], 25, 249, 14, GOLD)
@@ -388,7 +390,7 @@ def campaign_view(g, c, scene, comparison):
                 if not g.crash
                 else "Ke dermaga"
             )
-            more = ("    V Replay" if g.release is not None else "") + (
+            more = ("    V Replay" if g.release is not None else "    V Analisis") + (
                 "    X Ulang kiriman" if g.mode == "result" and not g.hit else ""
             )
             txt(c, "ENTER " + nxt + more + "    ESC Peta", 25, 330, 13, GOLD)
