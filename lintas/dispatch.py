@@ -143,7 +143,7 @@ def estimate(g, rig, method="RK4", step=0.08, n=32, *, sample_seed=None):
 
 def refresh(g):
     g.pending = 0
-    key = (g.contract, g.plan_v, g.plan_h, g.samples_n, g.battery)
+    key = (g.payout, g.contract, g.plan_v, g.plan_h, g.samples_n, g.battery)
     if key not in g.forecasts:
         if len(g.forecasts) >= 16:
             g.forecasts.pop(next(iter(g.forecasts)))
@@ -353,7 +353,7 @@ def draw(g, c):
         )
         txt(
             c,
-            "h (s)          Galat (m)           Relatif terhadap batas             Evaluasi",
+            "h (s)          Galat (m)           Galat 0 sampai 1 m             Evaluasi",
             26,
             95,
             12,
@@ -363,14 +363,21 @@ def draw(g, c):
             y = 122 + 34 * i
             if g.step_index == i:
                 box(c, "#1b4256", 17, y - 4, 605, 28)
-            color = MINT if err[i] < eps and cost[i] <= cap else RED
+            color = GOLD if g.step_index == i else WHITE
             txt(c, f"{h:.3f}       {err[i]:.6f}", 26, y, 15, color)
             box(c, STEEL, 231, y + 5, 225, 7)
-            box(c, color, 231, y + 5, min(225, 110 * err[i] / eps), 7)
-            line(c, WHITE, 341, y, 341, y + 17)
+            box(c, color, 231, y + 5, min(225, 225 * err[i]), 7)
+            line(c, MINT, 231 + 225 * eps, y, 231 + 225 * eps, y + 17)
             txt(c, f"{cost[i]} / {cap}", 480, y, 14, color)
         txt(c, "Medali +15   Pilih h terbesar yang lolos dan kirim dengan aman.", 22, 263, 13, MINT)
-        txt(c, "Prakiraan datar. Manuver dapat mengubah galat saat lepas.", 22, 286, 13, PALE)
+        txt(
+            c,
+            "Garis hijau = toleransi. Batang dibatasi 1 m. Gunakan angka untuk galat kecil.",
+            22,
+            286,
+            13,
+            PALE,
+        )
         txt(c, "M Metode     H Langkah     G Kembali ke komputer", 22, 322, 14, WHITE)
         return
     if g.console == "practice":
@@ -397,7 +404,7 @@ def draw(g, c):
     txt(c, "Terkunci" if g.locked else "← → Kontrak", 511, 63, 12, PALE)
     txt(
         c,
-        f"Nominal   {g.plan_h} m   /   {g.plan_v} m/s     Angin {g.wind:+.1f} m/s     Batas {sim.limit(g):.0f} J     N = {g.samples_n}",
+        f"{g.plan_h} m   /   {g.plan_v} m/s    Angin {g.wind:+.1f}    Batas {sim.limit(g):.0f} J    N={g.samples_n}    Winch {g.payout:g} m/s",
         21,
         102,
         13,

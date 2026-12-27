@@ -1,4 +1,9 @@
-# Uji rilis 6.0
+# Uji rilis 7.0
+
+[Sepuluh regresi baru](../tests/test_seven.py) mencakup latihan, pemulihan setelah gagal, jeda dan replay dengan mouse, batas daya Survival, haluan, laju kabel, urutan konvoi, tampilan drone 24 m, bonus kapal tunda dan mixer. Tes haluan lama kini memeriksa bahwa kecepatan dapat berbalik tanpa memindahkan kabin. Uji visual membandingkan dua render identik dengan dan tanpa sprite drone. [Bukti](../bukti/gambar/tinggi7.png).
+
+Laju winch 3,5 / 4,5 / 5,5 m/s memberi durasi 4,572 / 3,583 / 2,984 s dan energi 5,162 / 9,556 / 13,809 J. [Data](../bukti/data/winch70.csv). Pengujian audio otomatis memeriksa pemicu dan volume. Uji dengar dan uji pemula belum dilakukan.
+
 
 Pada [585 pengiriman](../bukti/data/kontrak60.csv) pilot 20 Hz, 36 level × 5 kontrak selesai pada benih 41. Waktu lepas berubah pada seluruh 117 pasangan Economy–Express dan Economy–Precision. Langkah RK4 terbesar yang lolos adalah 0,20 s pada 34 kasus, 0,10 s pada 396 kasus, 0,05 s pada 141 kasus dan 0,025 s pada 14 kasus. [Perbandingan biaya](../bukti/data/solver60.csv) mencatat satu kasus dengan dua metode dan empat ukuran langkah.
 

@@ -1,4 +1,4 @@
-# Proposal • Lintas Selat 6.0
+# Proposal • Lintas Selat 7.0
 
 Proyek individu. [Panduan dan demo](../README.md)
 
@@ -28,7 +28,7 @@ Buat satu game yang menggunakan metode numerik dalam simulasi atau mekaniknya. B
 
 ### 2.1 Tujuan dan alur permainan
 
-Pemain mengirim 2–4 peti per level ke kapal bergerak. Semua peti harus tiba di dek tujuan, di dalam radius, dengan energi di bawah batas dan daya tersisa. Pemain kalah jika kesempatan tersisa lebih sedikit daripada jumlah peti yang belum diterima. Paket obat 0,8 kg di Tanjung Priok memiliki batas energi 71,2 J. Dalam uji alat, jatuh bebas menghasilkan 102,39 J, parasut 16,40 J dan winch 9,55 J. Memilih alat yang tepat sama pentingnya dengan membidik pusat dek.
+Pemain mengirim 2–4 peti per level ke kapal bergerak. Semua peti harus tiba di dek tujuan, di dalam radius, dengan energi di bawah batas dan daya tersisa. Pemain kalah jika kesempatan tersisa lebih sedikit daripada jumlah peti yang belum diterima. Batas energi obat 0,8 kg di Tanjung Priok adalah 71,2 J. Dalam uji alat, jatuh bebas menghasilkan 102,39 J, parasut 16,40 J dan winch 9,55 J. Memilih alat yang tepat sama pentingnya dengan membidik pusat dek.
 
 ### 2.2 Peran komputasi numerik
 
@@ -84,11 +84,11 @@ Minimalkan J(r) = d(r)² dengan d = Vr + x(T) − S(r + T). Pada ruas berkecepat
 
 Untuk terbang datar tanpa angin atau percepatan, laju konsumsi P = 1,48 + 0,013v² + 0,5m unit/s. v adalah laju dalam m/s dan m massa peti dalam kg. Hitung E ≈ Σ Δt(Pᵢ + Pᵢ₊₁)/2.
 
-### Penerapan pada kampanye 6.0
+### Penerapan pada kampanye 7.0
 
 Di komputer penerbangan, pemain membandingkan biaya Euler dan RK4 terhadap acuan RK4 dengan h = 0,005 s. Satu langkah Euler memerlukan satu evaluasi turunan dan RK4 memerlukan empat. Pilih langkah terbesar yang memenuhi ambang galat dan anggaran kontrak.
 
-Tantangan harian menggunakan tanggal lokal. Survival membatasi servis. Uji juga pencarian sekoci, batas waktu Express, sasaran Precision yang bergeser dan perubahan formasi konvoi pada operasi akhir.
+Level 00 mengenalkan muat dan lepas pada angin 0 dan +2 m/s. Uji perubahan laju kabel 3,5 ke 5,5 m/s pada tinggi tetap 16 m. Catat durasi, energi benturan dan jarak. Pemain dapat memilih urutan dua pengiriman konvoi.
 
 ## 4. Rencana pengujian dan percobaan
 

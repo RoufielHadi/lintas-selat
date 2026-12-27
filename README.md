@@ -1,13 +1,28 @@
-# Lintas Selat 6.0
+# Lintas Selat 7.0
 
 [![Windows CI](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml/badge.svg)](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml)
-[Unduh rilis Windows](https://github.com/RoufielHadi/lintas-selat/releases/latest) · [Proposal](docs/proposal.md) · [Laporan](docs/laporan.md) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
+[Build Windows di Artifacts](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml) · [Proposal](docs/proposal.md) · [Laporan](docs/laporan.md) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
 
 Pilih alat, muat peti, hindari rintangan dan jaga agar paket tiba dalam keadaan utuh. Kampanye Rute Nusantara berisi 36 level dengan total 117 pengiriman. Simulation dan Adventure Klasik tetap tersedia untuk praktikum.
 
-![Pengiriman di Tanjung Priok](bukti/gambar/nusantara.gif)
+![Latihan di Tanjung Priok](bukti/gambar/nusantara.gif)
 
-## Operasi baru
+## Level 00 dan kendali 7.0
+
+Tekan **T** di menu utama atau Pilih Misi. Pilih peti obat dengan panah, tekan Enter untuk memuat, tunggu pengait terkunci, lalu tekan Enter untuk terbang. Spasi melepas paket. Pada putaran pertama waktu berhenti di dekat pusat sasaran. Putaran kedua memakai angin searah 2 m/s. Enter mengulang setelah gagal, Esc keluar tanpa mengubah karier. Setelah dua keberhasilan, Enter membuka peta Easy.
+
+![Latihan](bukti/gambar/latih71.png)
+
+- Kiriman kedua Priok memberi bonus 10 jika saat melintasi posisi 20 m ketinggian minimal 19 m atau waktu simulasi sudah mencapai 2,85 s. Rem dengan ← atau naik dengan ↑.
+- Di dermaga konvoi, **U** menukar dua pesanan pertama sebelum terbang. **T** mengganti jalur, termasuk saat terbang.
+- Pilih winch dengan **C** lalu **W** saat siap untuk mengganti laju kabel antara 3,5, 4,5 dan 5,5 m/s. Saat terbang, W kembali berfungsi sebagai kendali naik jika WASD aktif.
+- **Tab** saat terbang menampilkan skor, kondisi rangka dan sisa upaya. Pada bantuan lengkap, titik putih adalah panduan dan penanda emas memakai metode yang dipilih di lab.
+- **O** membuka pengaturan. Atur volume utama, musik, efek dan lingkungan secara terpisah dengan ← dan →. **F2** membisukan seluruh suara.
+- Survival tidak menghabiskan servis saat baterai dan rotor sudah penuh. Jika pulang manual menghabiskan cadangan daya terakhir, gunakan Enter untuk pulang otomatis.
+
+[Lihat uji laju kabel](bukti/data/winch70.csv) · [Kapal pesiar Benoa](bukti/gambar/benoa7.png) · [Konvoi di 24 m](bukti/gambar/tinggi7.png)
+
+## Operasi khusus
 
 - **D di peta** membuka tantangan berdasarkan tanggal lokal dan tingkat. Rekor disimpan terpisah dari bintang kampanye.
 - **E di peta** membuka Survival dengan tiga servis. Dua kiriman sempurna beruntun memberi satu servis tambahan, begitu juga saat pindah pelabuhan. Maksimum empat servis. Jika daya tidak cukup untuk memuat kiriman berikutnya dan servis habis, putaran berakhir.
@@ -20,7 +35,7 @@ Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memi
 
 ![Lab](bukti/gambar/lab6.png)
 
-## Penerbangan pertama di versi 6.0
+## Penerbangan pertama di versi 7.0
 
 Pilih Main → Easy → Tanjung Priok. Tekan **V** di dermaga untuk membuka Flight Computer. Pilih kontrak dengan ← →, atur tinggi dengan ↑ ↓ dan laju dengan A/D. Gunakan C untuk alat, N untuk 32 atau 64 sampel, M dan H untuk tantangan metode serta langkah. Enter menerapkan pilihan dan Esc membatalkannya. Pengaturan diterapkan sebelum terbang. Kontrak terkunci sejak lepas landas pertama hingga level berakhir.
 
@@ -40,7 +55,7 @@ Peluang di komputer berasal dari skenario angin sintetis dengan penerbangan data
 
 ## Mulai bermain
 
-Jalankan dist/LintasSelat.exe dari paket lokal 6.0. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
+Jalankan dist/LintasSelat.exe dari paket lokal 7.0. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -77,7 +92,7 @@ Pilih **Main → Easy, Medium atau Hard → level**. Gunakan panah dan Enter ata
 
 ## Praktikum dan Adventure Klasik
 
-Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 6.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
+Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 7.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
 
 | Mode | Paket | Kondisi |
 |---|---:|---|
@@ -128,7 +143,7 @@ Pada waktu lepas yang identik, prediksi dapat berubah sementara skor tetap konsi
 
 ## Pengujian dan distribusi
 
-Jalankan `python uji.py` untuk 76 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. Jalankan `python uji_kontrak.py` secara terpisah untuk 180 kombinasi. GIF merupakan rekaman terpisah. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
+Jalankan `python uji.py` untuk 86 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. Jalankan `python uji_kontrak.py` secara terpisah untuk 180 kombinasi. Nama CSV kontrak60 dan solver60 dipertahankan agar tautan lama tetap berlaku. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
 
 ```powershell
 python -m pip install pyinstaller==6.12.0

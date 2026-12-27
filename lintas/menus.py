@@ -81,15 +81,17 @@ def menu(g, c):
         headings = {"select": "Pilih Misi", "help": "How to Play", "about": "About"}
         box(c, MINT, 64, 36, 4, 18)
         txt(c, headings[g.mode], 78, 30, 23)
-        txt(c, "LINTAS SELAT   /   6.0", 422, 37, 12, MINT)
+        txt(c, "LINTAS SELAT   /   7.0", 422, 37, 12, MINT)
         line(c, EDGE, 64, 63, 575, 63)
         {"select": select, "help": help_page, "about": about}[g.mode](g, c)
         panel(c, *BACK, STEEL, "#61839d")
         txt(c, "ESC  Kembali", BACK.centerx, BACK.y + 5, 13, WHITE, True)
         return
     panel(c, 33, 12, 223, 19, INK, EDGE)
-    txt(c, "6.0   /   DRONE DELIVERY", 145, 15, 12, MINT, True)
+    txt(c, "7.0   /   DRONE DELIVERY", 145, 15, 12, MINT, True)
     title(c, 34, 35)
+    panel(c, 307, 273, 298, 40, INK, MINT)
+    txt(c, "T    Level 00    /    Latihan dek", 456, 284, 15, MINT, True)
     for i, (label, rect) in enumerate(zip(MENU, MAIN_RECTS)):
         focus = g.cursor == i
         panel(c, *rect.move(0, 2), "#081427", "#081427")
@@ -137,8 +139,10 @@ def select(g, c):
             icon(c, 1, rect.x + 14, rect.y + 16, INK if active else MINT)
         txt(c, ("Adventure  /  " if i else "") + MODES[i], 106, rect.y + 4, 16, ink)
         txt(c, hints[i], 106, rect.y + 25, 12, INK if active else PALE, False, False)
-        txt(c, "12 level" if i else "8 paket", 509, rect.y + 6, 13, INK if active else MINT)
-    txt(c, "ENTER Mulai     K Klasik (Adventure)", 64, 303, 13, MINT)
+        txt(c, "12 level" if i else "8 upaya", 509, rect.y + 6, 13, INK if active else MINT)
+    panel(c, 64, 296, 220, 28, STEEL, MINT)
+    txt(c, "T   Level 00   /   Latihan", 73, 302, 13, MINT)
+    txt(c, "K   Klasik", 322, 303, 13, PALE)
 
 
 def help_page(g, c):

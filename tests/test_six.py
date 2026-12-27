@@ -64,7 +64,10 @@ class Six(unittest.TestCase):
     def test_survival(self):
         g = start(1)
         g.key(pg.K_e)
+        g.key(pg.K_b)
+        self.assertEqual(g.kits, 3)
         for _ in range(3):
+            g.battery = 30
             g.key(pg.K_b)
             g.update(1.7)
         self.assertEqual(g.kits, 0)

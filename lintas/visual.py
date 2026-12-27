@@ -66,10 +66,11 @@ def overlay(g, c):
     }[n]
     panel(c, 119, 17, 402, 327)
     txt(c, title, 141, 29, 20, GOLD)
+    gap = 24 if n == "settings" else 31
     for i, row in enumerate(options(g)):
         active = i == g.tab
-        panel(c, 138, 66 + 31 * i, 364, 27, GOLD if active else STEEL)
-        txt(c, row, 151, 71 + 31 * i, 14, INK if active else WHITE)
+        panel(c, 138, 66 + gap * i, 364, gap - 3, GOLD if active else STEEL)
+        txt(c, row, 151, 69 + gap * i, 14, INK if active else WHITE)
     hint = "ESC Kembali     Panah pilih   Enter ubah"
     if n == "shop" and g.tab < 7:
         hint = BONUS[g.tab] + "    /    Enter beli"
@@ -253,15 +254,41 @@ def vessel(g, c, x, y, t, pitch, ship=0):
     box(s, MINT if ship == g.order_ship else RED, 77 - w, 54, 2 * w, 3)
     for side in (-1, 1):
         box(s, WHITE if int(g.clock * 4) % 2 else GOLD, 76 + (w + 3) * side, 51, 3, 5)
+    if g.visual:
+        for j in range(6):
+            box(s, WHITE, 12 + j * 6, 51, 3, 1)
+            box(s, GOLD, 12 + j * 22, 69, 4, 1)
+        for u in (8, 137):
+            box(s, INK, u, 51, 4, 5)
+            box(s, WHITE, u - 1, 50, 6, 2)
+        line(s, PALE, 25, 26, 41, 36)
+        pg.draw.circle(s, RED, (35, 52), 3, 1)
+        if idx in (0, 2, 11):
+            for j in range(4):
+                box(s, PALE, 115 + j * 6, 43, 4, 1)
+        elif idx in (1, 7, 10):
+            for j in range(6):
+                box(s, WHITE, 110 + j * 6, 50, 1, 5)
+            line(s, WHITE, 110, 50, 141, 50)
     direction = heading(g, ship, t)
     if direction < 0:
         s = pg.transform.flip(s, True, False)
     body = pg.transform.rotate(s, degrees(pitch))
     center = pg.Vector2(x, y) + pg.Vector2(0, -12).rotate_rad(-pitch)
     c.blit(body, body.get_rect(center=center))
+    from .delivery import station
+
+    speed = station(g, ship, t)[2]
     for j in range(25):
         a = (g.clock + j * 0.17) % 1
-        box(c, WHITE, x - direction * (65 + 35 * a), y + 16 + sin(j + t) * 3, 7 * (1 - a), 2)
+        box(
+            c,
+            WHITE,
+            x - (1 if speed >= 0 else -1) * (65 + min(45, 30 * abs(speed)) * a),
+            y + 16 + sin(j + t) * 3,
+            7 * (1 - a),
+            2,
+        )
     if g.convoy:
         panel(c, x - 39, y - 51, 78, 17)
         name = ("Aruna", "Bima")[ship]
@@ -309,6 +336,21 @@ def outcome(g, c, x, y):
         if t < 1.45:
             crate(c, x, y + sin(t * 12) * 2 + max(0, t - 0.7) * 28, g.cargo)
         splash(c, x, y + 5, t, g.flight.energy)
+        for delay in (0, 0.2, 0.46):
+            a = t - delay
+            if 0 < a < 1.35:
+                radius = round(4 + 24 * a)
+                pg.draw.ellipse(
+                    c,
+                    WHITE if a < 0.5 else "#659bab",
+                    (
+                        round(x + g.wind * a - radius),
+                        round(y + 4 - a * 3),
+                        radius * 2,
+                        round(2 + 6 * a),
+                    ),
+                    1,
+                )
         return
     bounce = abs(sin(t * 12)) * max(0, 1 - t * 1.5) * min(13, g.flight.energy * 0.08 + 2)
     drift = 0 if g.hit else min(t, 0.55) * 12 * (1 if g.offset > 0 else -1)
@@ -317,7 +359,7 @@ def outcome(g, c, x, y):
             box(
                 c,
                 RED if j % 6 < 3 else WHITE,
-                x + j + 12 * t,
+                x + j + max(-20, min(20, 5 * g.wind)) * t,
                 y - 7 - (1 - t) * (20 - j * j / 10),
                 1,
                 3,
@@ -428,7 +470,7 @@ def flight_scene(g, c, landscape, obstacles):
         old, when, z = g.ghost
         for i in range(24):
             a, b = old.point(old.t * i / 23)
-            box(c, PALE, project(old.origin + a, z), DECK - 5 - 6 * b - 3 * z, 2, 2)
+            box(c, "#3494e0", project(old.origin + a, z), DECK - 5 - 6 * b - 3 * z, 2, 2)
         txt(c, f"Lepas lalu {when:.2f} s", 410, 82, 12, PALE)
     if g.release is None:
         obstacles(g, c, lambda u: project(u, lane))
@@ -468,7 +510,7 @@ def flight_scene(g, c, landscape, obstacles):
         box(c, MINT, x - 28, 244, 56, 4)
     if not g.crash or y < 254:
         body = pg.Surface((84, 72), pg.SRCALPHA)
-        drone(body, 42, 36, g.clock, False, health=g.rotors)
+        drone(body, 42, 36, g.rotor_phase, False, health=g.rotors)
         if min(g.rotors) < 85 and g.visual:
             for j in range(7):
                 age = (g.clock + j / 7) % 1
@@ -534,31 +576,22 @@ def flight_scene(g, c, landscape, obstacles):
                 line(c, WHITE, x, y - 6, hx, hy)
                 box(c, GOLD, hx - 2, hy, 4, 3)
             outcome(g, c, u, v)
-    panel(c, 8, 6, 624, 40)
-    for x, label, value in [
-        (18, MODES[g.choice], r.name),
-        (152, "PAKET", f"{g.leg}/{g.mission.total}"),
-        (214, "ANGIN", f"{g.wind + g.weather.breeze(t):+.1f} m/s"),
-        (301, "SORTI", g.left),
-        (361, "SKOR", g.score),
-        (425, "DAYA", f"{100 * g.battery / g.capacity:.0f}%"),
-        (484, "RANGKA", f"{g.hp}%"),
-        (554, "WAKTU", f"{(g.elapsed if g.release is None else g.release):.1f}/{g.deadline:g}"),
-    ]:
-        txt(c, label, x, 10, 11, MINT)
-        txt(c, value, x, 23, 13)
-    box(c, RED if g.battery < 24 else MINT, 10, 45, 620 * g.battery / g.capacity, 2)
-    if (
-        g.mission.index == 0
-        and g.choice == 1
-        and not g.leg
-        and g.mode == "run"
-        and g.elapsed < 3
-        and g.contract == 0
-    ):
-        panel(c, 206, 84, 243, 29)
-        txt(c, "Arahkan ke dek berlampu hijau", 327, 91, 12, GOLD, True)
-    if g.mode == "run" and g.assist and g.x >= g.gate:
+    panel(c, 8, 4, 624, 26)
+    txt(c, f"{r.name}   {g.leg}/{g.mission.total}", 18, 10, 13, MINT)
+    txt(c, f"Angin {g.wind + g.weather.breeze(t):+.1f} m/s", 218, 10, 13)
+    txt(c, f"{g.live.altitude:.1f} m", 363, 10, 13, GOLD)
+    txt(
+        c,
+        f"{max(0, g.deadline - (g.elapsed if g.release is None else g.release)):.1f} s",
+        448,
+        10,
+        13,
+    )
+    txt(
+        c, f"Daya {100 * g.battery / g.capacity:.0f}%", 530, 10, 13, RED if g.battery < 24 else MINT
+    )
+    box(c, RED if g.battery < 24 else MINT, 10, 29, 620 * g.battery / g.capacity, 2)
+    if g.mode == "run" and g.assist == 2 and not g.lesson and g.x >= g.gate:
         from .delivery import trace
         from .dispatch import STEPS
 

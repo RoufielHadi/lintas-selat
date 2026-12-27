@@ -1,6 +1,13 @@
 # Model pengiriman dan arsitektur
 
-## Versi 6.0
+## Versi 7.0
+
+Dalam model winch, panjang tali L = 1 + vt. Pilihan v memengaruhi redaman 2v/L, proyeksi posisi, kecepatan dan energi benturan. [Eksperimen](../bukti/data/winch70.csv) membandingkan tiga laju pada keadaan lepas yang sama. Jarak dihitung terhadap posisi awal peti. Permukaan nominal mengikuti pusat dek. Untuk benturan fisik, alas peti harus berada seluruhnya di atas dek. Setengah lebarnya 0,14–0,26 m sesuai jenis muatan. Kabin dan kontainer menggunakan margin yang sama. Ukuran ini asumsi desain.
+
+Haluan mengikuti arah rute dasar, sedangkan kecepatan sesaat dapat berbalik. Gelombang buritan mengikuti kecepatan. Pilot yang menekan M di Survival memerlukan 9 unit untuk pulang manual dibanding 6 otomatis. Tanpa servis tersisa, pilihan manual hanya tersedia jika daya setelah pulang cukup untuk memuat lagi.
+
+Grafik galat memakai skala tetap 0–1 m dan nilai cetak untuk galat di luar skala. Garis hijau menunjukkan toleransi metode. Pilihan medali diuji lagi saat lepas.
+
 
 Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memilih Euler atau RK4 dan **H** untuk mengubah langkah. G kembali ke komputer dan Enter menerapkan pilihan. Penanda emas saat terbang menunjukkan prediksi yang dipilih. Lintasan bantuan dan perhitungan kontak tetap terpisah. Medali memberi 15 poin untuk kiriman berhasil dengan langkah terbesar yang memenuhi toleransi dan anggaran evaluasi. Uji ulang bila manuver mengubah kondisi pelepasan.
 

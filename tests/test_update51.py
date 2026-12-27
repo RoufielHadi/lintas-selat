@@ -142,7 +142,9 @@ class UpdateTests(unittest.TestCase):
         g = self.game(9)
         for t in (1, 3):
             x, z, v = delivery.station(g, 0, t)
-            self.assertEqual(delivery.heading(g, 0, t), 1 if v > 0 else -1)
+            # Arus mengubah tanda kecepatan, tetapi haluan Jayapura tetap ke kiri.
+            self.assertEqual(v > 0, t == 1)
+            self.assertEqual(delivery.heading(g, 0, t), -1)
             self.assertEqual(
                 delivery.contact_at(g, x - 8 * delivery.heading(g, 0, t), z, t)[1], "Kabin"
             )

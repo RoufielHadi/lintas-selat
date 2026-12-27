@@ -79,6 +79,8 @@ def bonus(g, hit):
         return
     g.perfect = g.perfect + 1 if g.quality == "Sempurna" and not g.passed else 0
     g.bonus = 15 * max(0, g.perfect - 1) + 15 * int(g.medal)
+    if g.tug_clear:
+        g.bonus += 10
     if g.contract == 4:
         g.bonus += 30 if g.radial <= 0.15 else 10 if g.radial <= 0.45 else 0
     if g.contract == 1 and g.flight_seconds <= 6.6 * g.leg:

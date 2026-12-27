@@ -116,7 +116,8 @@ def station(g, ship, t):
 
 
 def heading(g, ship, t):
-    return 1 if station(g, ship, t)[2] >= 0 else -1
+    # Mundur saat bermanuver tidak memutar badan kapal atau zona kontak.
+    return 1 if g.ship_v >= 0 else -1
 
 
 def elevation(g, ship, t, d=0, z=0):
@@ -129,13 +130,15 @@ def contact_at(g, x, z, t):
     for ship in range(1 + int(g.convoy)):
         cx, cz, _ = station(g, ship, t)
         d = x - cx
-        if abs(d) > 11.6 or abs(z - cz) > 2.2:
+        # Setengah lebar peti (m). Pusat alas harus memiliki dukungan penuh.
+        half = (0.18, 0.25, 0.22, 0.24, 0.19, 0.14, 0.26)[g.cargo]
+        if abs(d) + half > 11.6 or abs(z - cz) + half > 2.2:
             continue
         y = elevation(g, ship, t, d, z - cz)
         u = d * heading(g, ship, t)
-        if -10.9 <= u <= -6:
+        if -10.9 - half <= u <= -6 + half:
             return y + 3, "Kabin", ship
-        if 6.3 <= u <= 10.5 and g.mission.index != 4:
+        if 6.3 - half <= u <= 10.5 + half and g.mission.index != 4:
             return y + 1.6, "Kontainer", ship
         return y, "Dek", ship
     return -13 / 6, "Laut", None
@@ -146,7 +149,7 @@ def trace(g, method="RK4", h=0.06, physical=False):
     r = g.elapsed
     lane = g.target
     z0 = 6.0 * lane
-    payout = 4.5
+    payout = getattr(g, "payout", 4.5)
 
     # Dua sudut bandul kecil dengan panjang kabel berubah dan redaman.
     def slope(t, s):

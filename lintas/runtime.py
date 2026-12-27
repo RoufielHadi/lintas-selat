@@ -195,14 +195,80 @@ class Audio:
             ),
             "click": sound(0.07, lambda t: 0.5 * sin(tau * 560 * t) * (1 - t / 0.07)),
         }
+        # Benturan disusun dari resonansi pendek dan transien derau.
+        from math import exp
+
+        def noise():
+            return rng.uniform(-1, 1)
+
+        def impact(t):
+            return (sin(tau * 121 * t) + 0.6 * sin(tau * 337 * t)) * exp(-11 * t) + noise() * exp(
+                -43 * t
+            )
+
+        def splash(t):
+            return noise() * (0.55 + 0.24 * sin(47 * t)) * exp(-3 * t) + 0.65 * sin(
+                tau * (210 - 135 * t) * t
+            ) * exp(-9 * t)
+
+        self.sfx.update(
+            deck=sound(0.65, impact),
+            water=sound(1.5, splash),
+            low=sound(0.45, lambda t: sin(tau * 918 * t) * max(0, 1 - (t % 0.23) * 8)),
+            crash=sound(
+                0.9,
+                lambda t: (
+                    impact(t)
+                    + noise() * exp(-4 * t)
+                    + 0.4 * sin(tau * (740 - 420 * t) * t) * exp(-6 * t)
+                ),
+            ),
+            canopy=sound(0.46, lambda t: noise() * sin(6.82 * t) ** 3 * 0.7),
+            ready=sound(0.20, lambda t: impact(t % 0.11) * exp(-10 * (t % 0.11))),
+            target=sound(0.38, lambda t: sin(tau * (940 - 150 * t) * t) * exp(-9 * t)),
+            thunder=sound(
+                2.3,
+                lambda t: (
+                    (sin(tau * 49 * t + 2 * sin(41 * t)) + 0.2 * noise())
+                    * exp(-2 * t)
+                    * (1 + 0.5 * sin(29 * t))
+                ),
+            ),
+            horn=sound(
+                1.4, lambda t: (sin(tau * 111 * t) + 0.4 * sin(tau * 166 * t)) * sin(2.24 * t) ** 2
+            ),
+        )
+        self.thrust = sound(
+            1,
+            lambda t: (
+                0.42 * sin(tau * 135 * t) * (1 + 0.4 * sin(tau * 24 * t)) + 0.2 * sin(tau * 271 * t)
+            ),
+        )
+        self.weather_mark = None
+        self.duck = 0
         extra = external_fx()
+        extra.setdefault(
+            "winch",
+            sound(
+                1, lambda t: 0.5 * sin(tau * 367 * t + sin(tau * 13 * t)) + 0.3 * sin(tau * 110 * t)
+            ),
+        )
+        extra.setdefault(
+            "rain", sound(2, lambda t: noise() * (0.48 + 0.22 * sin(tau * 3 * t) ** 12))
+        )
+        extra.setdefault(
+            "storm",
+            sound(
+                3, lambda t: noise() * (0.64 + 0.23 * sin(tau * t / 3)) + 0.3 * sin(tau * 53 * t)
+            ),
+        )
         self.motor = extra.pop("motor", self.motor)
         self.loops = {
             key: extra.pop(key) for key in ("ocean", "rain", "storm", "winch") if key in extra
         }
         self.sfx.update(extra)
         pg.mixer.set_num_channels(max(16, pg.mixer.get_num_channels()))
-        for sound in (self.bg, self.motor, *self.loops.values()):
+        for sound in (self.bg, self.motor, self.thrust, *self.loops.values()):
             sound.set_volume(0)
             sound.play(-1)
         self.deployed = False
@@ -262,9 +328,31 @@ class Audio:
             return
         active = not g.muted and not g.paused
         flying = g.mode in ("run", "drop", "return", "manual")
-        self.bg.set_volume(g.volume / 10 * (0.23 if flying else 0.52) if active else 0)
+        fx = g.volume * getattr(g, "effects", 10) / 100
+        ambient = g.volume * getattr(g, "ambient", 10) / 100
+        music = g.volume * getattr(g, "music", 10) / 100
+        self.bg.set_volume(
+            music * (0.08 if pg.time.get_ticks() < self.duck else 0.23 if flying else 0.52)
+            if active
+            else 0
+        )
+        load = (
+            min(
+                1,
+                max(
+                    0,
+                    0.15
+                    + 0.11 * getattr(g.live, "climb", 0)
+                    + 0.2 * getattr(g.live, "mass", 1)
+                    + 0.16 * abs(getattr(g, "throttle", 0)),
+                ),
+            )
+            if flying
+            else 0
+        )
+        self.thrust.set_volume(fx * load * 0.52 if active else 0)
         self.motor.set_volume(
-            g.volume / 10 * (0.19 + g.live.speed * 0.009) if flying and active else 0
+            fx * (0.19 + g.live.speed * 0.009) * (1 - 0.45 * load) if flying and active else 0
         )
         at_sea = bool(g.mission) and (
             flying or g.mode in ("ready", "dock", "load", "charge", "result")
@@ -276,14 +364,27 @@ class Audio:
             "rain": 0.20 if sky == 1 else 0,
             "storm": 0.25 if sky == 2 else 0,
         }
+        if sky == 2:
+            levels["rain"] = 0.12
+        clock = getattr(g, "clock", 0)
+        event = "thunder" if sky == 2 else "horn"
+        cycle = 6 if sky == 2 else 19
+        mark = (event, int((clock - 1.3) // cycle))
+        if active and at_sea and mark != self.weather_mark and 1.3 <= clock % cycle < 1.55:
+            self.weather_mark = mark
+            clip = self.sfx[event]
+            clip.set_volume(ambient * (0.48 if sky == 2 else 0.13))
+            ch = clip.play()
+            if ch:
+                ch.set_volume(0.45, 1.0)
         for key, sound in self.loops.items():
-            sound.set_volume(levels[key] * g.volume / 10 if active else 0)
+            sound.set_volume(levels[key] * (fx if key == "winch" else ambient) if active else 0)
         if g.mode != "drop":
             self.deployed = False
         elif g.mission and g.rig == 1 and g.elapsed - g.release >= 0.32 and not self.deployed:
             self.deployed = True
             if active and "canopy" in self.sfx:
-                self.sfx["canopy"].set_volume(g.volume / 10)
+                self.sfx["canopy"].set_volume(fx)
                 self.sfx["canopy"].play()
         if not active:
             for effect in self.sfx.values():
@@ -295,8 +396,10 @@ class Audio:
                 self.next_click = tick + 90
                 clip = self.sfx.get(cue, self.sfx[BACKUP[cue]])
                 clip.set_volume(
-                    g.volume * (0.085 if cue in ("aim", "low", "denied", "bump") else 0.05)
+                    fx * 10 * (0.085 if cue in ("aim", "low", "denied", "bump") else 0.05)
                 )
+                if cue in ("low", "denied", "aim", "bump"):
+                    self.duck = tick + 550
                 clip.play()
         if active and self.last and self.last != g.mode:
             k = "hit" if g.hit else "miss"
@@ -322,11 +425,16 @@ class Audio:
                 elif self.last == "drop":
                     key = "water" if g.flight.surface == "Laut" else "deck"
                     if key in self.sfx:
-                        self.sfx[key].set_volume(g.volume / 10)
-                        self.sfx[key].play()
+                        self.sfx[key].set_volume(
+                            fx * min(1, 0.43 + getattr(g.flight, "energy", 30) / 95)
+                        )
+                        ch = self.sfx[key].play()
+                        pan = max(-0.8, min(0.8, getattr(g, "offset", 0) / 22))
+                        if ch:
+                            ch.set_volume(1 - max(0, pan), 1 + min(0, pan))
                         if k != "win":
                             self.last = g.mode
                             return
-            self.sfx[k].set_volume(g.volume / 10)
+            self.sfx[k].set_volume(fx)
             self.sfx[k].play()
         self.last = g.mode

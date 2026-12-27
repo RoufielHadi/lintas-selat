@@ -24,6 +24,7 @@ def init(g):
     g.endless = False
     g.round = 0
     g.volume = 6
+    g.effects, g.ambient, g.music = 10, 8, 6
     g.visual = True
     g.wasd = True
     g.fullscreen = False
@@ -41,13 +42,25 @@ def init(g):
         data = json.loads(voyage.path().with_name("pilot4.json").read_text("utf8"))
         if not isinstance(data, dict):
             return
-        for k in ("delivered", "medals", "credits", "record_run", "volume", "assist", "seed"):
+        for k in (
+            "delivered",
+            "medals",
+            "credits",
+            "record_run",
+            "effects",
+            "ambient",
+            "music",
+            "volume",
+            "assist",
+            "seed",
+        ):
             if type(data.get(k)) is int:
                 setattr(g, k, max(0, data[k]))
         for k in ("wasd", "visual", "pilot_auto"):
             if type(data.get(k)) is bool:
                 setattr(g, k, data[k])
-        g.volume = min(g.volume, 10)
+        for name in ("volume", "effects", "ambient", "music"):
+            setattr(g, name, min(10, getattr(g, name)))
         g.assist = min(g.assist, 2)
         if isinstance(data.get("daily_best"), dict):
             g.daily_best = {k: v for k, v in data["daily_best"].items() if type(v) is int}
@@ -71,6 +84,9 @@ def persist(g):
             k: getattr(g, k)
             for k in (
                 "volume",
+                "effects",
+                "ambient",
+                "music",
                 "visual",
                 "wasd",
                 "assist",
@@ -117,6 +133,7 @@ def checkpoint(g):
     else:
         g.checkpoints[g.mission.code] = dict(
             {f: getattr(g, f) for f in FIELDS},
+            reverse_route=g.reverse_route,
             perfect=g.perfect,
             contract=g.contract,
             locked=g.locked,
@@ -208,6 +225,9 @@ def options(g):
         "Kendali      " + ("Panah + WASD" if g.wasd else "Panah"),
         "Bantuan      " + ("Minimal", "Lintasan", "Lengkap")[g.assist],
         "Auto lepas   " + ("Ya" if g.pilot_auto else "Tidak"),
+        f"Efek         {g.effects}/10",
+        f"Lingkungan   {g.ambient}/10",
+        f"Musik        {g.music}/10",
         "Kembali",
     ]
 
@@ -252,7 +272,7 @@ def menu_key(g, k):
             g.gear.add(name)
             g.credits -= PRICES[i]
             persist(g)
-    elif n == "settings" and i < 6:
+    elif n == "settings" and i < 9:
         delta = -1 if k == pg.K_LEFT else 1
         if i == 0:
             g.volume = (g.volume + delta) % 11
@@ -266,6 +286,9 @@ def menu_key(g, k):
             g.assist = (g.assist + delta) % 3
         elif i == 5:
             g.pilot_auto = not g.pilot_auto
+        else:
+            field = ("effects", "ambient", "music")[i - 6]
+            setattr(g, field, (getattr(g, field) + delta) % 11)
         persist(g)
     else:
         overlay(g, "pause" if n == "settings" and g.mission else None)
@@ -285,5 +308,10 @@ def return_tick(g, dt):
     if g.fx >= 4.5:
         if g.back_ok and g.back_h <= 3:
             g.score += 25
+        if g.endless and not g.kits and g.battery < g.minimum_power - 1e-7:
+            g.mode = "lose"
+            g.reason = "Daya dan servis habis"
+            return
+        g.battery = round(g.battery, 9)
         g.dock()
         checkpoint(g)

@@ -1,6 +1,10 @@
-# Lintas Selat 6.0 — Rute Nusantara
+# Lintas Selat 7.0 — Rute Nusantara
 
-Panduan eksperimen dan permainan versi 6.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
+Panduan eksperimen dan permainan versi 7.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
+
+## Latihan dan pilihan rute
+
+Tekan T di menu utama untuk latihan. Peti, baterai, skor dan kemajuan disimpan terpisah selama latihan. Kampanye memiliki 36 level di luar latihan. U menukar urutan dua pesanan pertama konvoi ketika kontrak belum terkunci. Di Priok, pengiriman kedua memberi bonus untuk melewati kapal tunda setelah 2,85 s atau pada ketinggian minimal 19 m.
 
 ## Lokasi dan tantangan
 
@@ -66,7 +70,7 @@ Sesudah misi, V menampilkan lintasan atau alasan gagal sebelum pelepasan. P menj
 - **Q di Labuan Bajo** memindai sekoci saat drone berada pada jarak 9–35 m dari dermaga. Antar kit SAR untuk bonus 30 poin.
 - **Konvoi** bermanuver di Bitung dan Tanjung Perak setelah tiga detik. Pilih lajur pesanan dengan T. Final memberi tambahan 20 poin untuk kiriman tanpa benturan.
 - **Express** menggeser dek 3 m mendekat dan mengurangi tenggat 0,5 s. Bonus 25 jika waktu terbang hingga lepas ditambah servis tidak melebihi 6,6 s per kiriman secara kumulatif. **Medical** dan Benoa memberi bonus 20 bila peti utuh atau sempurna tiba dalam 10 detik. **Precision** menggerakkan sasaran, dengan bonus 30 untuk radius 0,15 m dan 10 untuk radius 0,45 m di luar pusat.
-- Kombo sempurna menambah 15 poin per mata rantai sejak kiriman kedua. Total karier mencakup pengulangan. Penghitung unik mencatat nomor kiriman kampanye yang berhasil sejak versi 6.0.
+- Kombo sempurna menambah 15 poin per mata rantai sejak kiriman kedua. Total karier mencakup pengulangan. Penghitung unik mencatat nomor kiriman kampanye yang berhasil sejak versi 7.0.
 
 Saat pulang manual, keluar ke peta tetap memotong biaya perjalanan penuh (maksimal 9 unit) dan mempertahankan kerusakan yang sudah terjadi.
 

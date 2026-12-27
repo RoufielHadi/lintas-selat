@@ -28,6 +28,8 @@ from .voyage import Voyage, load_stars
 
 class Game(Voyage):
     def __init__(self, save=False):
+        self.rotor_phase = 0.0
+        self.lesson = 0
         self.save = save
         career.init(self)
         self.mission = None
@@ -119,7 +121,7 @@ class Game(Voyage):
         self.prepare()
 
     def steer(self, horizontal, vertical):
-        self.throttle, self.lift = horizontal, vertical
+        self.throttle, self.lift = (0, 0) if self.lesson else (horizontal, vertical)
 
     def launch(self):
         self.mode = "run"
@@ -147,6 +149,12 @@ class Game(Voyage):
         self.mode = "drop"
 
     def key(self, k):
+        from . import lesson
+
+        if self.lesson and k not in (pg.K_F11, pg.K_s):
+            return lesson.key(self, k)
+        if not self.overlay and self.mode in ("menu", "select") and k == pg.K_t:
+            return lesson.start(self)
         if self.overlay:
             return career.menu_key(self, k)
         if k == pg.K_F11:
@@ -241,8 +249,25 @@ class Game(Voyage):
                     self.mode = "menu"
 
     def mouse(self, x, y, click):
+        from . import lesson
+
+        if self.lesson:
+            return lesson.mouse(self, x, y, click)
+        if (
+            not self.overlay
+            and click
+            and (
+                self.mode == "menu"
+                and 307 <= x <= 605
+                and 273 <= y <= 313
+                or self.mode == "select"
+                and 64 <= x <= 284
+                and 296 <= y <= 324
+            )
+        ):
+            return lesson.start(self)
         if self.overlay:
-            idx = (y - 66) // 31
+            idx = (y - 66) // (24 if self.overlay == "settings" else 31)
             if 138 <= x <= 502 and 0 <= idx < len(career.options(self)):
                 self.tab = idx
                 if click:
@@ -352,7 +377,16 @@ class Game(Voyage):
             elif self.console == "replay" and not self.replay_paused:
                 self.replay_at = min(self.replay_end, self.replay_at + dt * self.replay_speed)
             return
+        if self.lesson and self.waiting:
+            return
         self.clock += dt
+        if self.mission:
+            rpm = (
+                max(0, 1 - 2 * self.fx)
+                if self.crash
+                else 1 + 0.045 * self.live.climb + 0.04 * self.live.mass
+            )
+            self.rotor_phase += dt * rpm
         if self.mission and self.voyage_tick(dt):
             return
         if self.mode == "run":
@@ -428,6 +462,10 @@ class Game(Voyage):
         if self.console:
             return dispatch.draw(self, c)
         draw(self, c)
+        if self.lesson:
+            from . import lesson
+
+            lesson.draw(self, c)
         if self.overlay:
             from .visual import overlay
 
