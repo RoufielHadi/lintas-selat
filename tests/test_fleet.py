@@ -226,6 +226,8 @@ class FleetTests(TestCase):
         g.x = 60
         g.prediction = MagicMock(lateral=0.0, energy=1.0, t=2)
         g.prediction.offset.return_value = g.radius - 0.01
+        self.assertFalse(aim_ready(g))
+        g.prediction.offset.return_value = g.radius - 0.11
         self.assertTrue(aim_ready(g))
         g.prediction.lateral = 0.5
         self.assertFalse(aim_ready(g))

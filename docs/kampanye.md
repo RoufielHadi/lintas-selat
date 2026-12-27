@@ -1,6 +1,6 @@
-# Lintas Selat 7.0 — Rute Nusantara
+# Lintas Selat 8.0 — Rute Nusantara
 
-Panduan eksperimen dan permainan versi 7.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
+Panduan eksperimen dan permainan versi 8.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
 
 ## Latihan dan pilihan rute
 
@@ -51,7 +51,7 @@ Di dermaga, V membuka Flight Computer. Pemain memilih kontrak sebelum lepas land
 
 Pangkat Cadet berubah menjadi Junior Pilot, Cargo Pilot, Senior Pilot dan Maritime Specialist setelah 10, 30, 60 dan 100 pengiriman sukses. Master of Nusantara diperoleh sesudah menuntaskan seluruh 36 level. Profil 4.x tetap terbaca. Penghitung kiriman baru dimulai dari nol bila data lama tidak memuat jumlah tersebut.
 
-Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memilih Euler atau RK4 dan **H** untuk mengubah langkah. G kembali ke komputer dan Enter menerapkan pilihan. Penanda emas saat terbang menunjukkan prediksi yang dipilih. Lintasan bantuan dan perhitungan kontak tetap terpisah. Medali memberi 15 poin untuk kiriman berhasil dengan langkah terbesar yang memenuhi toleransi dan anggaran evaluasi. Uji ulang bila manuver mengubah kondisi pelepasan.
+Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memilih Euler atau RK4 dan **H** untuk mengubah langkah. G kembali ke komputer dan Enter menerapkan pilihan. Dengan bantuan lengkap, tahan Tab saat terbang. Penanda emas menunjukkan prediksi yang dipilih. Lintasan bantuan dan perhitungan kontak tetap terpisah. Medali memberi 15 poin untuk kiriman berhasil dengan langkah terbesar yang memenuhi toleransi dan anggaran evaluasi. Uji ulang bila manuver mengubah kondisi pelepasan.
 
 ## Aturan dan progres
 
@@ -70,7 +70,7 @@ Sesudah misi, V menampilkan lintasan atau alasan gagal sebelum pelepasan. P menj
 - **Q di Labuan Bajo** memindai sekoci saat drone berada pada jarak 9–35 m dari dermaga. Antar kit SAR untuk bonus 30 poin.
 - **Konvoi** bermanuver di Bitung dan Tanjung Perak setelah tiga detik. Pilih lajur pesanan dengan T. Final memberi tambahan 20 poin untuk kiriman tanpa benturan.
 - **Express** menggeser dek 3 m mendekat dan mengurangi tenggat 0,5 s. Bonus 25 jika waktu terbang hingga lepas ditambah servis tidak melebihi 6,6 s per kiriman secara kumulatif. **Medical** dan Benoa memberi bonus 20 bila peti utuh atau sempurna tiba dalam 10 detik. **Precision** menggerakkan sasaran, dengan bonus 30 untuk radius 0,15 m dan 10 untuk radius 0,45 m di luar pusat.
-- Kombo sempurna menambah 15 poin per mata rantai sejak kiriman kedua. Total karier mencakup pengulangan. Penghitung unik mencatat nomor kiriman kampanye yang berhasil sejak versi 7.0.
+- Kombo sempurna menambah 15 poin per mata rantai sejak kiriman kedua. Total karier mencakup pengulangan. Penghitung unik mencatat nomor kiriman kampanye yang berhasil sejak versi 8.0.
 
 Saat pulang manual, keluar ke peta tetap memotong biaya perjalanan penuh (maksimal 9 unit) dan mempertahankan kerusakan yang sudah terjadi.
 
@@ -81,3 +81,17 @@ Untuk setiap 117 kiriman, uji posisi membandingkan lintasan pilot 30 Hz berkecep
 ## Bukti
 
 [Demo](../bukti/gambar/nusantara.gif) · [Tumbukan](../bukti/gambar/jatuh.png) · [Percikan](../bukti/gambar/percikan0.png) · [Pengambilan peti](../bukti/gambar/kontak4.png) · [Pulang](../bukti/gambar/pulang4.png) · [Bengkel](../bukti/gambar/bengkel.png)
+
+## Titipan dan bintang
+
+Tekan **F** saat siap di dermaga untuk mengambil atau membatalkan titipan yang tersedia. Kiriman yang memenuhi syarat memberi **35 poin tambahan**. Bintang pada hasil menunjukkan mutu kiriman itu. Untuk mencoba lagi, periksa posisi kontak di Replay sebelum mengubah laju atau alat.
+
+| Titipan | Sasaran |
+| --- | --- |
+| Presisi | Mendarat dalam radius 0,30 m |
+| Rapuh | Menjaga energi benturan di bawah 20 J |
+| Mesin | Memakai winch dan tiba dalam 12 detik |
+| Konvoi | Mendarat dalam radius 0,40 m di kapal pesanan |
+| Badai | Menghindari tabrakan dan mendarat dalam radius 0,60 m |
+| SAR | Memindai sekoci dengan Q dan memakai winch |
+| Obat | Tiba dalam 10 detik dengan mutu Utuh atau Sempurna |

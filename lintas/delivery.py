@@ -278,6 +278,14 @@ def limit(g):
     ) * g.cfg.mass
 
 
+AIM_MARGIN = 0.10
+
+
+def aim_radius(g):
+    """Cadangan untuk prediksi nominal. Kontak tetap memakai radius fisik."""
+    return g.radius - AIM_MARGIN
+
+
 def aim_ready(g):
     """Saran pelepasan, bukan jaminan kontak dengan dek bergelombang."""
     p = g.prediction
@@ -291,7 +299,7 @@ def aim_ready(g):
         return False
     threshold = limit(g)
     return (
-        hypot(p.offset(g.route, g.elapsed), p.lateral) <= g.radius
+        hypot(p.offset(g.route, g.elapsed), p.lateral) <= aim_radius(g)
         and p.energy < threshold
         and (g.rig != 2 or g.battery > 2 * p.t)
     )

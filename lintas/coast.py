@@ -43,20 +43,6 @@ def shoreline(g, c, camera):
                         (int(u + 6 + age * g.wind * 7), int(186 - j * 12 - age * 38)),
                         int(2 + age * 6),
                     )
-        u = int((t * 8 - camera * 2 + 100) % 725) - 54
-        if i == 0 and g.leg == 1 and g.mode == "run":
-            u = round(6 * (20 - camera) - 27 + max(0, g.elapsed - 2.1) * 55)
-        v = 248 + round(sin(2 * t))
-        pg.draw.polygon(c, dark, [(u, v), (u + 59, v), (u + 51, v + 9), (u + 8, v + 9)])
-        box(c, "#bc624a", u + 5, v + 2, 47, 3)
-        box(c, light, u + 21, v - 13, 21, 13)
-        for j in range(3):
-            box(c, glass, u + 23 + j * 6, v - 11, 4, 5)
-        for j in range(4):
-            pg.draw.circle(c, "#172b43", (u + 11 + 10 * j, v + 4), 3, 2)
-        line(c, dark, u + 30, v - 13, u + 30, v - 22, 2)
-        for k in range(10):
-            box(c, light, u - k * 3, v + 7 + sin(k + t * 5) * 2, 3, 1)
     elif i in (4, 6, 7, 9, 10):
         for j in range(28):
             u = (x + 19 * j) % 690 - 21
@@ -88,4 +74,72 @@ def shoreline(g, c, camera):
                 257 + k * 4,
                 8 - k,
                 1,
+            )
+
+
+ROAD = 236
+FREIGHT_PORTS = (0, 2, 11)
+
+
+def traffic(g, c, camera):
+    """Posisi roda selalu terikat jalan, semua lapisan memakai kamera dermaga."""
+    shift = round(camera * 1.2)
+    box(c, "#405968", 0, ROAD - 3, 640, 8)
+    box(c, "#ffdda0", 0, ROAD, 640, 1)
+    box(c, "#213956", 0, ROAD + 5, 640, 14)
+    box(c, "#55707a", 0, ROAD + 6, 640, 4)
+    for j in range(18):
+        u = (40 * j - shift) % 720 - 40
+        box(c, "#bbcebd", u, ROAD + 2, 11, 1)
+        box(c, "#152b46", u, ROAD + 8, 6, 11)
+        box(c, "#859b98", u + 1, ROAD + 8, 2, 8)
+        box(c, "#d39952", u + 15, ROAD + 6, 9, 2)
+    if not g.visual:
+        return
+    for j in range(3):
+        x = (j * 240 + round(g.clock * 22) - shift) % 720 - 40
+        y = ROAD
+        box(c, "#1a3346", x - 1, y - 1, 31, 2)
+        box(c, "#13283e", x, y - 5, 28, 3)
+        box(c, ("#a95441", "#3c687c", "#507d76")[j], x, y - 14, 18, 9)
+        for k in range(4):
+            box(c, "#92a59c", x + 2 + k * 4, y - 13, 1, 7)
+        box(c, "#f2b153", x + 19, y - 11, 8, 7)
+        box(c, "#223f59", x + 22, y - 10, 5, 3)
+        box(c, "#fff0bb", x + 27, y - 6, 2, 2)
+        for dx in (3, 12, 22):
+            box(c, "#102136", x + dx, y - 5, 5, 5)
+            box(c, "#b6c7c4", x + dx + 1, y - 4, 2, 2)
+
+
+def waterline(g, c, camera):
+    i, t = g.mission.index, g.clock
+    dark, light, glass = "#23374f", "#e1e1c8", "#527c91"
+    if i in FREIGHT_PORTS:
+        traffic(g, c, camera)
+    if i in FREIGHT_PORTS and (g.visual or i == 0 and g.leg == 1):
+        u = int((t * 8 - camera * 2 + 100) % 725) - 54
+        if i == 0 and g.leg == 1 and g.mode in ("run", "drop"):
+            u = round(6 * (20 - camera) - 27 + max(0, g.elapsed - 2.1) * 55)
+        v = 250 + round(sin(2 * t))
+        pg.draw.polygon(c, dark, [(u, v), (u + 59, v), (u + 51, v + 9), (u + 8, v + 9)])
+        box(c, "#bc624a", u + 5, v + 2, 47, 3)
+        box(c, light, u + 21, v - 13, 21, 13)
+        for j in range(3):
+            box(c, glass, u + 23 + j * 6, v - 11, 4, 5)
+        for j in range(4):
+            pg.draw.circle(c, "#172b43", (u + 11 + 10 * j, v + 4), 3, 2)
+        line(c, dark, u + 30, v - 13, u + 30, v - 22, 2)
+        for k in range(10):
+            box(c, light, u - k * 3, v + 7 + sin(k + t * 5) * 2, 3, 1)
+        if i == 0 and g.leg == 1 and g.mode == "run" and g.x < 20:
+            box(c, "#ffcc54", u + 25, v - 28, 9, 4)
+            for j in range(5):
+                box(c, "#ffcd69", u + 27, 130 + j * 19, 2, 6)
+    if g.visual:
+        for j in range(36):
+            x = (j * 87 - round(camera * 2)) % 640
+            y = 256 + j % 5 * 4
+            box(
+                c, "#ecbc79" if g.level == 1 else "#7ec0bd", x + 4 * sin(t * 2 + j), y, 2 + j % 6, 1
             )

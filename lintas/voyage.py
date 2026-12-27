@@ -229,6 +229,7 @@ class Voyage:
         self.pending = 0
         self.scanned = False
         self.bonus = 0
+        self.special = self.extra_done = False
         self.tug_clear = None
         self.instruments = False
         self.payout = 4.5
@@ -329,10 +330,10 @@ class Voyage:
             return dispatch.key(self, k)
         if k == pg.K_x and self.mode == "result" and not self.hit:
             ghost = (self.flight, self.release, self.lane_z) if self.release is not None else None
-            payout = self.payout
+            payout, special = self.payout, self.special
             rig, v, h, target = self.rig, self.plan_v, self.plan_h, self.target
             self.dock()
-            self.payout = payout
+            self.payout, self.special = payout, special
             self.ghost = ghost
             self.plan_v, self.plan_h, self.target, self.rig = v, h, target, rig
             self.lane_z = 6.0 * target
@@ -368,6 +369,8 @@ class Voyage:
             career.overlay(self, "pause")
         elif self.paused:
             return
+        elif k == pg.K_f and self.mode in ("dock", "ready"):
+            self.special = not self.special
         elif k == pg.K_u and self.mode == "dock" and self.convoy and not self.locked:
             self.reverse_route = not self.reverse_route
             self.dock()
@@ -480,29 +483,42 @@ class Voyage:
         return (0, 21, 44)[len(self.hazards)]
 
     def voyage_mouse(self, x, y, click):
+        from . import controls
+
+        if click and controls.click(self, x, y):
+            return
         if self.console:
             if click:
-                if self.console == "practice":
-                    return
-                if self.console == "replay" and 200 <= y <= 220 and self.release is not None:
-                    self.replay_at = self.replay_end * min(1, max(0, (x - 32) / 574))
+                if (
+                    self.console == "replay"
+                    and 32 <= x <= 606
+                    and 200 <= y <= 220
+                    and self.release is not None
+                ):
+                    self.replay_at = self.replay_end * (x - 32) / 574
                     self.replay_paused = True
-                elif y > 280:
-                    self.voyage_key(pg.K_RETURN)
-                elif self.console == "plan" and 49 <= y <= 95:
-                    self.voyage_key(pg.K_RIGHT)
-                elif self.console == "plan" and 144 <= y < 222:
+                elif self.console == "plan" and 49 <= y <= 95 and 490 <= x < 624:
+                    self.voyage_key(pg.K_LEFT if x < 550 else pg.K_RIGHT)
+                elif self.console == "plan" and 144 <= y < 222 and 16 <= x < 624:
                     self.rig = (y - 144) // 26
                     dispatch.refresh(self)
             return
-        if self.mode == "dock" and click and y >= 318:
-            if x >= 470:
+        if click and self.mode == "dock" and 362 <= x <= 615 and 169 <= y <= 196:
+            return self.voyage_key(pg.K_f)
+        if click and self.mode == "ready" and 22 <= x <= 577 and 298 <= y <= 316:
+            return self.voyage_key(pg.K_f)
+        if self.mode == "dock" and click and 321 <= y <= 347:
+            if self.warning:
+                return
+            if 483 <= x <= 568:
                 return self.voyage_key(pg.K_ESCAPE)
-            if x >= 320:
+            if 316 <= x <= 464 and self.convoy and not self.locked:
                 return self.voyage_key(pg.K_u)
-            if x >= 140:
+            if 144 <= x <= 264:
                 return self.voyage_key(pg.K_v)
-            return self.voyage_key(pg.K_RIGHT)
+            if 18 <= x <= 60:
+                return self.voyage_key(pg.K_LEFT if x < 34 else pg.K_RIGHT)
+            return
         if self.mode == "board":
             for i, r in enumerate(CELLS):
                 if r.collidepoint(x, y):
@@ -526,10 +542,13 @@ class Voyage:
                     self.bin = i
             if click and GO.collidepoint(x, y):
                 self.voyage_key(pg.K_RETURN)
-            if click and 230 < y < 273:
-                self.voyage_key(
-                    pg.K_c if x < 220 else pg.K_b if x < 410 else pg.K_t if self.convoy else pg.K_p
-                )
+            if click and 241 <= y <= 270:
+                if 20 <= x <= 178:
+                    return self.voyage_key(pg.K_c)
+                if 217 <= x <= 377:
+                    return self.voyage_key(pg.K_b)
+                if 440 <= x <= 548:
+                    return self.voyage_key(pg.K_t if self.convoy else pg.K_p)
         elif click and self.mode in ("win", "result", "lose"):
             if y >= 325:
                 for left, right, key, _ in result_actions(self):
@@ -539,26 +558,6 @@ class Voyage:
                 self.voyage_key(pg.K_TAB)
             elif self.mode != "result" and 130 < x < 510 and 165 < y < 215:
                 self.voyage_key(pg.K_f)
-        elif click and self.mode == "ready":
-            self.voyage_key(
-                (pg.K_c if x < 155 else pg.K_p if x < 270 else pg.K_t if x < 420 else pg.K_w)
-                if y >= 324
-                else pg.K_RETURN
-            )
-        elif click and self.mode == "run":
-            self.voyage_key(
-                (
-                    pg.K_TAB
-                    if 379 <= x < 445
-                    else pg.K_p
-                    if 319 <= x < 379
-                    else pg.K_j
-                    if 216 <= x < 319
-                    else pg.K_SPACE
-                )
-                if y >= 328
-                else pg.K_SPACE
-            )
 
     def restricted(self):
         return self.airlock and self.airlock <= self.elapsed < self.airlock + 0.9
@@ -602,7 +601,12 @@ class Voyage:
             dispatch.remember(self)
             delta = self.prediction.offset(self.route, self.elapsed)
             if self.x >= self.gate and abs(delta) < 7:
-                d *= (0, 0.28, 0.36, 0.42)[self.choice]
+                # Sisakan waktu reaksi setelah penanda melewati pusat.
+                d *= (
+                    0.21
+                    if self.choice == 3 and 0 < delta < self.radius
+                    else (0, 0.28, 0.36, 0.42)[self.choice]
+                )
             elif self.x < self.gate:
                 d *= (0, 0.78, 0.89, 1.0)[self.choice]
             self.elapsed += d

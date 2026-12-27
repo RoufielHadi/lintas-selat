@@ -168,6 +168,25 @@ class Audio:
             ) * (1 - t * 4 % 1)
 
         self.bg = sound(4, music)
+        self.custom_music = False
+        import sys
+
+        root = (
+            Path(sys.executable).parent
+            if getattr(sys, "frozen", False)
+            else Path(__file__).resolve().parents[1]
+        )
+        for folder in [root, root.parent] if root.name.lower() == "dist" else [root]:
+            try:
+                path = folder / "assets" / "sound" / "tema.wav"
+                if path.is_file() and path.stat().st_size < 60000000:
+                    track = pg.mixer.Sound(str(path))
+                    if track.get_length() > 0:
+                        self.bg = track
+                        self.custom_music = True
+                        break
+            except (OSError, pg.error):
+                continue
         self.motor = sound(
             1,
             lambda t: (
@@ -244,9 +263,11 @@ class Audio:
                 0.42 * sin(tau * 135 * t) * (1 + 0.4 * sin(tau * 24 * t)) + 0.2 * sin(tau * 271 * t)
             ),
         )
+        self.harbor_mark = None
         self.weather_mark = None
         self.duck = 0
         extra = external_fx()
+        self.external_servo = "winch" in extra
         extra.setdefault(
             "winch",
             sound(
@@ -262,13 +283,48 @@ class Audio:
                 3, lambda t: noise() * (0.64 + 0.23 * sin(tau * t / 3)) + 0.3 * sin(tau * 53 * t)
             ),
         )
+        self.servo = (
+            {
+                v: sound(
+                    1,
+                    lambda t: (
+                        0.38 * sin(tau * round(365 * v / 4.5) * t + sin(tau * 11 * t))
+                        + 0.22 * sin(tau * round(105 * v / 4.5) * t)
+                    ),
+                )
+                for v in (3.5, 5.5)
+            }
+            if not self.external_servo
+            else {}
+        )
+        # Transien di pelabuhan mengikuti aktivitas tiap lokasi.
+        self.sfx["gull"] = sound(
+            0.65,
+            lambda t: (
+                0.5 * sin(tau * (1240 * t - 430 * t * t) + 1.1 * sin(40 * t)) * sin(4.83 * t) ** 3
+            ),
+        )
+        self.sfx["gantry"] = sound(
+            0.85, lambda t: 0.45 * impact(t) + (0.28 * impact(t - 0.29) if t > 0.29 else 0)
+        )
+        self.sfx["chain"] = sound(0.56, lambda t: 0.18 * impact(t % 0.11) * exp(-4 * t))
+        self.sfx["brake"] = sound(0.21, lambda t: impact(t) * exp(-15 * t))
+        self.sfx["accept"] = sound(0.39, lambda t: impact(t % 0.19) * exp(-9 * (t % 0.19)) * 0.55)
         self.motor = extra.pop("motor", self.motor)
         self.loops = {
             key: extra.pop(key) for key in ("ocean", "rain", "storm", "winch") if key in extra
         }
         self.sfx.update(extra)
+        self.seen = set()
+        self.servo[4.5] = self.loops["winch"]
         pg.mixer.set_num_channels(max(16, pg.mixer.get_num_channels()))
-        for sound in (self.bg, self.motor, self.thrust, *self.loops.values()):
+        for sound in (
+            self.bg,
+            self.motor,
+            self.thrust,
+            *self.loops.values(),
+            *[v for k, v in self.servo.items() if k != 4.5],
+        ):
             sound.set_volume(0)
             sound.play(-1)
         self.deployed = False
@@ -332,7 +388,9 @@ class Audio:
         ambient = g.volume * getattr(g, "ambient", 10) / 100
         music = g.volume * getattr(g, "music", 10) / 100
         self.bg.set_volume(
-            music * (0.08 if pg.time.get_ticks() < self.duck else 0.23 if flying else 0.52)
+            music
+            * (0.25 if self.custom_music else 1)
+            * (0.08 if pg.time.get_ticks() < self.duck else 0.23 if flying else 0.52)
             if active
             else 0
         )
@@ -367,16 +425,59 @@ class Audio:
         if sky == 2:
             levels["rain"] = 0.12
         clock = getattr(g, "clock", 0)
-        event = "thunder" if sky == 2 else "horn"
-        cycle = 6 if sky == 2 else 19
-        mark = (event, int((clock - 1.3) // cycle))
-        if active and at_sea and mark != self.weather_mark and 1.3 <= clock % cycle < 1.55:
-            self.weather_mark = mark
-            clip = self.sfx[event]
-            clip.set_volume(ambient * (0.48 if sky == 2 else 0.13))
+
+        def play_at(name, vol, pan):
+            if not active or not vol:
+                return
+            clip = self.sfx[name]
+            clip.set_volume(vol)
             ch = clip.play()
             if ch:
-                ch.set_volume(0.45, 1.0)
+                ch.set_volume(1 - max(0, pan), 1 + min(0, pan))
+
+        if self.last != g.mode:
+            self.seen.clear()
+            if self.last == "drop" and getattr(g, "rig", None) == 2:
+                play_at("brake", fx * 0.65, 0)
+
+        def once(name, vol, pan):
+            if name not in self.seen:
+                self.seen.add(name)
+                play_at(name, vol, pan)
+
+        if sky == 2 and self.weather_mark != int(clock // 6) and 1.3 <= clock % 6 < 1.55:
+            self.weather_mark = int(clock // 6)
+            play_at("thunder", ambient * 0.48, 0.45)
+        if g.mission:
+            if (
+                g.mode == "run"
+                and getattr(g.mission, "index", -1) == 0
+                and getattr(g, "leg", 0) == 1
+                and getattr(g, "x", 0) > 9
+            ):
+                once("horn", ambient * 0.28, 0.5)
+            if g.mode in ("win", "result") and g.hit and getattr(g, "fx", 0) > 0.65:
+                once("accept", fx * 0.8, 0.22)
+            if g.mode == "win" and getattr(g, "fx", 0) > 1.55:
+                once("horn", ambient * 0.31, 0.28)
+        if at_sea and active:
+            port = getattr(g.mission, "index", 0)
+            period = 8 + port % 5
+            mark = (port, int(clock // period))
+            if mark != self.harbor_mark and 2.2 <= clock % period <= 2.38:
+                self.harbor_mark = mark
+                event = "gantry" if port in (0, 2, 11) else "chain" if port in (3, 5, 8) else "gull"
+                play_at(event, ambient * 0.32, 0.52 if mark[1] % 2 else -0.52)
+            if g.mode == "load" and getattr(g, "fx", 0) >= getattr(g, "load_time", 1) * 0.62:
+                once("chain", fx * 0.65, 0)
+        rate = getattr(g, "payout", 4.5)
+        for speed, servo in self.servo.items():
+            if speed != 4.5:
+                servo.set_volume(
+                    fx * levels["winch"] * (rate / 4.5) if active and rate == speed else 0
+                )
+        if rate != 4.5 and rate in self.servo:
+            levels["winch"] = 0
         for key, sound in self.loops.items():
             sound.set_volume(levels[key] * (fx if key == "winch" else ambient) if active else 0)
         if g.mode != "drop":

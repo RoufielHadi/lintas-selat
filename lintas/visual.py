@@ -159,6 +159,12 @@ def map_screen(g, c, star):
     for shape in islands:
         for d, col in [(4, "#17627a"), (1, "#68b99f"), (-2, "#337e79")]:
             pg.draw.polygon(c, col, [(x, y + d) for x, y in shape])
+    for i, (left, right) in enumerate(zip(CELLS, CELLS[1:])):
+        a, b = pg.Vector2(left.center), pg.Vector2(right.center)
+        length = (b - a).length()
+        for j in range(18, int(length) - 15, 7):
+            pt = a.lerp(b, j / length)
+            box(c, GOLD if g.unlocked(i + 1) else "#597891", pt.x, pt.y, 3, 2)
     for i, cell in enumerate(CELLS):
         x, y = cell.center
         active = i == g.cursor
@@ -373,6 +379,12 @@ def outcome(g, c, x, y):
             if t > 1.35:
                 return
     if g.hit:
+        if t >= 1.55:
+            return
+        if 0.5 < t < 1.6:
+            v = y - 23 - round(7 * (t - 0.5))
+            line(c, MINT, x - 5, v, x - 1, v + 3, 2)
+            line(c, MINT, x - 1, v + 3, x + 6, v - 4, 2)
         a = min(1, t * 1.8)
         b = max(0, min(1, (t - 0.7) * 1.6))
         u = x - 24 + 19 * a - 16 * b
@@ -457,21 +469,29 @@ def flight_scene(g, c, landscape, obstacles):
                 line(c, PALE, u, 259 + j % 16, u + 3 + 2 * sin(j + g.clock * 8), 259 + j % 16)
             if g.level == 1:
                 box(c, GOLD, u, 253 + 10 * sin(j * 4), 2, 1)
-        if g.airlock and t < g.airlock + 1:
-            u = round(600 - 150 * t)
-            box(c, INK, u, 98, 32, 10)
-            box(c, RED, u + 27, 101, 31, 3)
-            line(c, WHITE, u - 10, 94, u + 45, 94, 2)
+    if g.airlock and t < g.airlock + 1:
+        u = round(600 - 150 * t)
+        box(c, INK, u, 98, 32, 10)
+        box(c, RED, u + 27, 101, 31, 3)
+        line(c, WHITE, u - 10, 94, u + 45, 94, 2)
     for ship in [1, 0] if g.convoy else [0]:
         cx, cz, _ = station(g, ship, t)
         pitch = g.weather.attitude(t + 0.73 * ship)[0]
+        if g.mode == "win" and g.hit:
+            cx += heading(g, ship, t) * min(120, max(0, g.fx - 1.55) ** 2 * 4)
+        if g.visual:
+            for j in range(8):
+                u = project(cx, cz) + sin(g.clock * 3 + j) * 4
+                box(c, "#225471", u - 57 + 5 * j, 256 + j * 2, 112 - 9 * j, 1)
+                box(c, "#d59869", u - 46 + j * 3, 256 + j * 2, 14 - j, 1)
         vessel(g, c, project(cx, cz), DECK - 6 * elevation(g, ship, t) - 3 * cz, t, pitch, ship)
     if g.ghost and g.mode == "run" and g.assist:
         old, when, z = g.ghost
         for i in range(24):
             a, b = old.point(old.t * i / 23)
             box(c, "#3494e0", project(old.origin + a, z), DECK - 5 - 6 * b - 3 * z, 2, 2)
-        txt(c, f"Lepas lalu {when:.2f} s", 410, 82, 12, PALE)
+        panel(c, 412, 64, 176, 21)
+        txt(c, f"Lepas lalu {when:.2f} s", 424, 67, 12, WHITE)
     if g.release is None:
         obstacles(g, c, lambda u: project(u, lane))
     x = project(dx, lane)
@@ -576,22 +596,10 @@ def flight_scene(g, c, landscape, obstacles):
                 line(c, WHITE, x, y - 6, hx, hy)
                 box(c, GOLD, hx - 2, hy, 4, 3)
             outcome(g, c, u, v)
-    panel(c, 8, 4, 624, 26)
-    txt(c, f"{r.name}   {g.leg}/{g.mission.total}", 18, 10, 13, MINT)
-    txt(c, f"Angin {g.wind + g.weather.breeze(t):+.1f} m/s", 218, 10, 13)
-    txt(c, f"{g.live.altitude:.1f} m", 363, 10, 13, GOLD)
-    txt(
-        c,
-        f"{max(0, g.deadline - (g.elapsed if g.release is None else g.release)):.1f} s",
-        448,
-        10,
-        13,
-    )
-    txt(
-        c, f"Daya {100 * g.battery / g.capacity:.0f}%", 530, 10, 13, RED if g.battery < 24 else MINT
-    )
-    box(c, RED if g.battery < 24 else MINT, 10, 29, 620 * g.battery / g.capacity, 2)
-    if g.mode == "run" and g.assist == 2 and not g.lesson and g.x >= g.gate:
+    from .wharf import telemetry
+
+    telemetry(c, g, t)
+    if g.mode == "run" and g.assist == 2 and g.instruments and not g.lesson and g.x >= g.gate:
         from .delivery import trace
         from .dispatch import STEPS
 
@@ -609,6 +617,17 @@ def flight_scene(g, c, landscape, obstacles):
             GOLD,
             True,
         )
+    if g.special and g.cargo == 2 and g.mode in ("ready", "run", "drop"):
+        cx, cz, _ = station(g, g.order_ship, t)
+        sx = project(cx, cz) - 48 * heading(g, g.order_ship, t)
+        for j in range(9):
+            age = (t * 0.6 + j / 9) % 1
+            pg.draw.circle(
+                c,
+                "#6e6870",
+                (round(sx + age * g.wind * 5), round(182 - 38 * age)),
+                round(2 + age * 4),
+            )
     if g.mode == "run" and g.mission.index == 4:
         active = 9 <= g.x <= 35
         txt(

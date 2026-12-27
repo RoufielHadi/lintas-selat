@@ -100,7 +100,8 @@ def mouse(g, x, y, click):
                 g.bin = i
         if not GO.collidepoint(x, y):
             return
-    key(g, pg.K_SPACE)
+    if g.mode == "dock" or (y >= 277 and x < 550):
+        key(g, pg.K_SPACE)
 
 
 def draw(g, c):
@@ -144,16 +145,14 @@ def draw(g, c):
             msg = (
                 "Spasi   Lepas sekarang"
                 if aim_ready(g) and (g.lesson == 2 or g.waiting)
-                else "Tunggu tanda emas masuk ke area hijau"
+                else "Tunggu tanda emas mendekati tengah"
             )
-            hint = (
-                "Waktu berhenti sampai kamu melepas." if g.waiting else "Fokus pada garis di bawah."
-            )
+            hint = "Waktu berhenti sampai kamu melepas." if g.waiting else "Ikuti penanda emas."
             from .art import box
 
             d = g.prediction.offset(g.route, g.elapsed)
             box(c, "#395072", 45, 334, 550, 5)
-            box(c, MINT, 275, 331, 90, 11)
+            box(c, MINT, 278, 331, 84, 11)
             box(c, GOLD, 317 + max(-272, min(272, 30 * d)), 326, 6, 21)
         else:
             msg = (
@@ -165,6 +164,8 @@ def draw(g, c):
                     else "Tunggu sedikit lagi"
                 )
             )
+            if not g.hit and g.release is not None and g.adjust is not None:
+                msg = f"Coba {abs(g.adjust):.2f} s lebih " + ("awal" if g.adjust < 0 else "lambat")
             hint = (
                 ("Enter   Coba dengan angin" if g.lesson == 1 else "Enter   Buka peta Easy")
                 if g.hit

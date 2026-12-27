@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pygame as pg
 
+from . import wharf
 from .art import DECK, GOLD, INK, MINT, WHITE, box, drone, line, panel, sea, ship, title, txt
 
 PAGES = ("help", "about")
@@ -66,6 +67,7 @@ def icon(c, key, x, y, color):
 def backdrop(g, c):
     t = g.clock
     sea(c, 0, t, t * 12)
+    wharf.beacon(c, t)
     ship(c, 440 + 58 * sin(t * 0.35), t, cos(t * 0.35), 0, DECK + round(3 * sin(t * 2)))
     drone(c, 429 + 31 * sin(t * 0.65), 129 + 4 * sin(t * 2), t, True, 3)
 
@@ -81,24 +83,26 @@ def menu(g, c):
         headings = {"select": "Pilih Misi", "help": "How to Play", "about": "About"}
         box(c, MINT, 64, 36, 4, 18)
         txt(c, headings[g.mode], 78, 30, 23)
-        txt(c, "LINTAS SELAT   /   7.0", 422, 37, 12, MINT)
+        txt(c, "LINTAS SELAT   /   8.0", 422, 37, 12, MINT)
         line(c, EDGE, 64, 63, 575, 63)
         {"select": select, "help": help_page, "about": about}[g.mode](g, c)
         panel(c, *BACK, STEEL, "#61839d")
         txt(c, "ESC  Kembali", BACK.centerx, BACK.y + 5, 13, WHITE, True)
         return
     panel(c, 33, 12, 223, 19, INK, EDGE)
-    txt(c, "7.0   /   DRONE DELIVERY", 145, 15, 12, MINT, True)
+    txt(c, "8.0   /   DRONE DELIVERY", 145, 15, 12, MINT, True)
+    for x in (59, 232):
+        box(c, INK, x, 141, 11, 190)
+        box(c, "#a26249", x + 2, 142, 6, 190)
     title(c, 34, 35)
-    panel(c, 307, 273, 298, 40, INK, MINT)
-    txt(c, "T    Level 00    /    Latihan dek", 456, 284, 15, MINT, True)
+    wharf.sign(c, pg.Rect(307, 273, 298, 40), False)
+    txt(c, "T   •   Latihan di dermaga", 456, 284, 15, MINT, True)
     for i, (label, rect) in enumerate(zip(MENU, MAIN_RECTS)):
         focus = g.cursor == i
-        panel(c, *rect.move(0, 2), "#081427", "#081427")
-        panel(c, *rect, GOLD if focus else NAVY, WHITE if focus else EDGE)
+        wharf.sign(c, rect, focus)
         color = INK if focus else WHITE
-        icon(c, i, rect.x + 14, rect.y + 8, INK if focus else MINT)
-        txt(c, label, rect.x + 43, rect.y + 5, 17, color)
+        icon(c, i, rect.x + 18, rect.y + 8, INK if focus else MINT)
+        wharf.lettering(c, label, rect.x + 45, rect.y + 7, color)
         if focus:
             x = rect.right - 23 + int(2 * sin(g.clock * 6))
             for j in range(5):
@@ -123,7 +127,7 @@ def select(g, c):
     )
     for i, rect in enumerate(MODE_RECTS):
         active = i == g.cursor
-        panel(c, *rect, GOLD if active else STEEL, WHITE if active else EDGE)
+        wharf.sign(c, rect, active)
         ink = INK if active else WHITE
         if i:
             for k in range(3):
@@ -137,7 +141,7 @@ def select(g, c):
                 )
         else:
             icon(c, 1, rect.x + 14, rect.y + 16, INK if active else MINT)
-        txt(c, ("Adventure  /  " if i else "") + MODES[i], 106, rect.y + 4, 16, ink)
+        wharf.lettering(c, ("Rute   " if i else "") + MODES[i], 106, rect.y + 6, ink)
         txt(c, hints[i], 106, rect.y + 25, 12, INK if active else PALE, False, False)
         txt(c, "12 level" if i else "8 upaya", 509, rect.y + 6, 13, INK if active else MINT)
     panel(c, 64, 296, 220, 28, STEEL, MINT)
@@ -179,7 +183,7 @@ def help_page(g, c):
         for j, (key, desc) in enumerate(keys):
             txt(c, key, x + 10, y + 32 + j * 20, 12, MINT)
             txt(c, desc, x + 74, y + 32 + j * 20, 12, WHITE, False, False)
-    txt(c, "Peta   D Harian   E Survival", 64, 304, 13, WHITE)
+    txt(c, "U Urutan   W Winch   F Titipan   M Pulang", 64, 304, 13, WHITE)
 
 
 def about(g, c):

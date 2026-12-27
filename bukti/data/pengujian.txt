@@ -17,6 +17,16 @@ test_hard_windows (test_dispatch.DispatchTests.test_hard_windows) ... ok
 test_ranks (test_dispatch.DispatchTests.test_ranks) ... ok
 test_replay (test_dispatch.DispatchTests.test_replay) ... ok
 test_retry (test_dispatch.DispatchTests.test_retry) ... ok
+test_button_bounds (test_eight.Eight.test_button_bounds) ... ok
+test_click (test_eight.Eight.test_click) ... ok
+test_extra (test_eight.Eight.test_extra) ... ok
+test_plan (test_eight.Eight.test_plan) ... ok
+test_ready (test_eight.Eight.test_ready) ... ok
+test_repair (test_eight.Eight.test_repair) ... ok
+test_road (test_eight.Eight.test_road) ... ok
+test_servo (test_eight.Eight.test_servo) ... ok
+test_side_jobs (test_eight.Eight.test_side_jobs) ... ok
+test_tug (test_eight.Eight.test_tug) ... ok
 test_aim_lock (test_fleet.FleetTests.test_aim_lock) ... ok
 test_damage (test_fleet.FleetTests.test_damage) ... ok
 test_detail_triggers (test_fleet.FleetTests.test_detail_triggers) ... ok
@@ -86,6 +96,6 @@ test_rintangan (test_voyage.VoyageTests.test_rintangan) ... ok
 test_simpan (test_voyage.VoyageTests.test_simpan) ... ok
 
 ----------------------------------------------------------------------
-Ran 86 tests in 141.962s
+Ran 96 tests in 173.629s
 
 OK

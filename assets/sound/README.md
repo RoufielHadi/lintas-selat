@@ -1,8 +1,8 @@
-# Audio Lintas Selat 7.0
+# Audio Lintas Selat 8.0
 
 Mixer stereo mengatur volume efek, lingkungan, musik dan master. Efek bawaan dibuat dalam kode, termasuk rotor berbeban, servo, kait, benturan, air, peringatan, hujan, guntur dan klakson. Rekaman suasana pelabuhan eksternal tidak disertakan. Jika memiliki rekaman sendiri, simpan sebagai ocean.wav untuk loop latar.
 
-Simpan WAV di folder ini sebelum membuka game. Versi Python dan dist/LintasSelat.exe membaca assets/sound dari folder proyek. EXE juga mengenali dist/assets/sound dan memprioritaskan berkas di sana. Tanpa WAV, game memakai audio bawaan. Musik latar tidak berubah.
+Simpan WAV di folder ini sebelum membuka game. Versi Python dan dist/LintasSelat.exe membaca assets/sound dari folder proyek. EXE juga mengenali dist/assets/sound dan memprioritaskan berkas di sana. Tanpa WAV, game memakai audio bawaan. Untuk musik sendiri, letakkan tema.wav di folder ini. Tanpa berkas itu, musik bawaan tetap aktif.
 
 Rekaman Sound 44 detik dapat memakai nama asli music-44s-030d585caebd.wav atau selat.wav. Rekaman itu belum disertakan. Pygame memotong audio di memori menurut batas waktu rancangan di bawah. Batas tersebut belum diperiksa dengan mendengarkan rekaman asli.
 

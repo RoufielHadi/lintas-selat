@@ -1,4 +1,4 @@
-# Laporan • Lintas Selat 7.0
+# Laporan • Lintas Selat 8.0
 
 Proyek individu. [Panduan dan demo](../README.md)
 
@@ -16,9 +16,13 @@ Buka dist/LintasSelat.exe pada paket Windows. Untuk kode sumber, jalankan python
 
 ### 1.3 Operasi khusus
 
-Latihan membandingkan angin 0 dan +2 m/s tanpa mengubah progres. Di Priok, naik ke 19 m atau perlambat drone sebelum melintasi kapal tunda. U menukar dua pesanan konvoi sebelum lepas landas. Saat siap, W mengubah laju winch.
+Latihan membandingkan angin 0 dan +2 m/s tanpa mengubah progres. Di Priok, naik ke 19 m atau perlambat drone sebelum melintasi kapal tunda. U menukar dua pesanan konvoi sebelum lepas landas. W mengatur winch. F mengaktifkan titipan bernilai 35 poin.
 
 Di dermaga tekan V, kemudian G untuk membandingkan biaya Euler dan RK4. Gunakan M untuk metode, H untuk langkah, N di komputer untuk 32 atau 64 sampel. Tekan G lalu Enter untuk menerapkan pilihan.
+
+Papan kayu dan peta rute mengikuti gaya gim kasual klasik. Truk bergerak di jalan dermaga. Kru menandai penerimaan peti. Pemain dapat mengejar tiga bintang pada tiap pengiriman.
+
+Pilot memperoleh bonus pada 117 dari 117 skenario terpisah dengan mencoba laju 9–14 m/s dan memilih alat sesuai titipan. Hasil ini menunjukkan ada strategi yang berhasil untuk tiap kiriman. Peluang pemain pemula belum diukur.
 
 ## 2. Pemetaan implementasi numerik
 
@@ -47,7 +51,7 @@ Pilot otomatis menggunakan benih 41. Pengujian ini mengukur ketercapaian misi. T
 
 ### Model, implementasi, dan verifikasi per topik
 
-Potongan kode berikut berasal dari kode versi 7.0. Berkas bukti/data menyimpan hasil uji bawaan. Uji tambahan tersedia di tests/test_seven.py dan uji_kontrak.py.
+Potongan kode berikut berasal dari kode versi 8.0. Berkas bukti/data menyimpan hasil uji bawaan. Uji tambahan tersedia di tests/test_eight.py dan uji_kontrak.py.
 
 ## 3   /   Modul 3   ·   Biseksi
 
@@ -356,6 +360,10 @@ Tanjung Priok, Economy, obat dengan parasut, pilot 20 Hz. Pada h = 0,20 s, Euler
 
 Pada level ini batas latihan Euler 0,26 m dan RK4 0,012 m. Keduanya memakai anggaran 480 evaluasi. Batas latihan berbeda menurut metode. Untuk membandingkan akurasi, gunakan galat mentah pada h yang sama. Medali dan 15 poin diberikan jika langkah terbesar yang lolos dipilih dan peti diterima.
 
+### 4.2.2   Pengaruh frekuensi pembacaan indikator
+
+Indikator menyisakan margin 0,10 m dari batas dek. Pilot melepas pada sinyal pertama. Pada 20 Hz, penerimaan naik dari 114 ke 117 dari 117 kiriman. Pada 20, 30, 60 dan 120 Hz seluruh 468 percobaan berhasil dengan benih 41 dan baterai awal penuh.
+
 ## 4. Percobaan parameter dan pembahasan (lanjutan)
 
 Kolom terakhir menjelaskan pengaruh hasil hitung pada permainan. Semua parameter selain yang ditampilkan pada kolom kedua dipertahankan.
@@ -444,9 +452,9 @@ Gambar 4. Labuan Bajo. Pindai sekoci dengan Q pada posisi 9–35 m dan kirim kit
 
 Gambar 5. Replay membedakan prediksi Euler, RK4 dan kontak. Peti diterima.
 
-![Simulasi](../bukti/gambar/latih71.png)
+![Simulasi](../bukti/gambar/titipan8.png)
 
-Gambar 6. Latihan kedua memakai angin searah 2 m/s. Jejak biru menunjukkan lepas sebelumnya.
+Gambar 6. Titipan Presisi. Pemain dapat mengaktifkan syarat tambahan dengan F.
 
 ## 4.3 Bukti simulasi   /   Diagnosis kegagalan
 
@@ -490,7 +498,7 @@ Pengujian di bawah memakai pilot 20 Hz, laju awal 9 m/s dan benih 41. Pilot memi
 
 ### Keluaran simulasi dari kontrak60.csv
 
-180/180 kombinasi selesai     585/585 kiriman diterima     86/86 tes lulus
+180/180 kombinasi selesai     585/585 kiriman diterima     96/96 tes lulus
 
 Untuk semua 117 pasangan, waktu lepas Express dan Precision berbeda dari Economy. Pada kiriman pertama Tanjung Priok, Express menggeser titik temu 3 m. Waktu lepas berubah dari 6,336 ke 5,986 s. Hasil pilot otomatis belum mengukur kesulitan bagi manusia.
 
@@ -516,7 +524,7 @@ Proyek dikerjakan secara individu.
 
 ### 5.3 Berkas dan cara mengulang percobaan
 
-Paket game memuat game.py, lintas/, tests/, requirements.txt, README.md, aset dan bukti/. Di Windows jalankan dist/LintasSelat.exe atau gunakan Python 3.13 dan Pygame 2.6.1. Sumber versi ini tersedia di github.com/RoufielHadi/lintas-selat untuk versi 7.0.
+Paket game memuat game.py, lintas/, tests/, requirements.txt, README.md, aset dan bukti/. Di Windows jalankan dist/LintasSelat.exe atau gunakan Python 3.13 dan Pygame 2.6.1. Sumber versi ini tersedia di github.com/RoufielHadi/lintas-selat untuk versi 8.0.
 
 Jalankan python uji.py dan python uji_kontrak.py dari folder game. Cocokkan hasil dengan bukti/data/pengujian.txt dan kontrak60.csv. Bandingkan solver60.csv dengan trapesium.csv untuk melihat biaya evaluasi dan konsumsi daya.
 

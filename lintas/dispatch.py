@@ -7,8 +7,8 @@ from random import Random
 
 import pygame as pg
 
+from . import controls, ops
 from . import delivery as sim
-from . import ops
 from .art import GOLD, MINT, RED, WHITE, box, line, panel, txt
 from .menus import PALE, STEEL
 
@@ -329,8 +329,8 @@ def heading(c, label, g):
         line(c, "#102437", i, 0, i, 360)
     for i in range(0, 360, 20):
         line(c, "#102437", 0, i, 640, i)
-    txt(c, label, 19, 11, 20, WHITE)
-    txt(c, rank(g) + "   /   " + str(g.delivered) + " paket", 376, 15, 12, MINT)
+    txt(c, label, 19, 11, 17 if len(label) > 22 else 20, WHITE)
+    txt(c, rank(g) + "   /   " + str(g.delivered) + " paket", 440, 15, 12, MINT)
     line(c, STEEL, 18, 39, 620, 39)
 
 
@@ -378,7 +378,7 @@ def draw(g, c):
             13,
             PALE,
         )
-        txt(c, "M Metode     H Langkah     G Kembali ke komputer", 22, 322, 14, WHITE)
+        controls.draw(g, c)
         return
     if g.console == "practice":
         a = g.sandbox
@@ -392,19 +392,19 @@ def draw(g, c):
                 if g.release is not None:
                     message += f"    Δ {a.radial - g.radial:+.2f} m"
         txt(c, message, 26, 310, 12, WHITE)
-        txt(c, "LATIHAN    L Ulang    V Kembali", 26, 331, 14, GOLD)
+        controls.draw(g, c)
         return
     if g.console == "replay":
         replay(g, c)
         return
-    heading(c, "FLIGHT COMPUTER   /   06", g)
+    heading(c, f"KOMPUTER   /   {g.mission.index + 1:02}  {g.route.name}", g)
     panel(c, 16, 49, 608, 46)
     txt(c, CONTRACTS[g.contract] + "   +" + str(PAY[g.contract]), 29, 60, 16, GOLD)
     txt(c, RULES[g.contract], 203, 63, 12, WHITE)
     txt(c, "Terkunci" if g.locked else "← → Kontrak", 511, 63, 12, PALE)
     txt(
         c,
-        f"{g.plan_h} m   /   {g.plan_v} m/s    Angin {g.wind:+.1f}    Batas {sim.limit(g):.0f} J    N={g.samples_n}    Winch {g.payout:g} m/s",
+        f"↑↓ {g.plan_h} m   A/D {g.plan_v} m/s   Angin {g.wind:+.1f}    Batas {sim.limit(g):.0f} J   N={g.samples_n}   Winch {g.payout:g} m/s",
         21,
         102,
         13,
@@ -457,17 +457,10 @@ def draw(g, c):
         12,
         PALE if r["safe"] else RED,
     )
+    controls.draw(g, c)
     txt(
         c,
-        "↑↓ Tinggi  A/D Laju  C Alat  N Sampel  M Metode  H Langkah  ENTER",
-        20,
-        293,
-        13,
-        WHITE,
-    )
-    txt(
-        c,
-        f"{g.solver}   h {STEPS[g.step_index]:g} s   Galat < {ops.tolerance(g):.4f} m   Maks {(480, 320, 520, 900, 720)[g.contract]} evaluasi   G Grafik",
+        f"{g.solver}   h {STEPS[g.step_index]:g} s   Galat < {ops.tolerance(g):.4f} m   Maks {(480, 320, 520, 900, 720)[g.contract]} evaluasi",
         20,
         321,
         12,
@@ -495,7 +488,7 @@ def replay(g, c):
         )
         txt(c, zone, 39, 165, 15, MINT)
         txt(c, advice(g), 39, 210, 15, GOLD)
-        txt(c, "L Latihan    V Kembali", 24, 314, 14, WHITE)
+        controls.draw(g, c)
         return
     heading(c, "REPLAY   /   KONTAK", g)
     colors = (GOLD, "#68bcff", MINT)
@@ -542,7 +535,7 @@ def replay(g, c):
     )
     txt(
         c,
-        f"Galat jarak    Euler {g.chart_errors[0]:.4f} m     RK4 {g.chart_errors[1]:.4f} m",
+        f"h 0,05 s    Euler {g.chart_errors[0]:.4f} m     RK4 {g.chart_errors[1]:.4f} m",
         24,
         226,
         14,
@@ -564,16 +557,16 @@ def replay(g, c):
         MINT if g.hit else RED,
     )
     best = STEPS[g.best_step] if g.best_step is not None else None
-    hint = f"h terbaik {best:g}" if best else "Ganti metode"
+    hint = f"Optimal {best:g} s" if best else "Ganti metode"
     txt(
         c,
         ("Medali Akurasi" if g.medal else "Tantangan")
         + "   /   "
         + hint
-        + f"   {g.solver} {g.step_errors[g.step_index]:.4f} m   {g.costs[g.step_index]}/{g.budget} eval",
+        + f"  {g.solver} h={STEPS[g.step_index]:g} s   {g.step_errors[g.step_index]:.4f} m   {g.costs[g.step_index]}/{g.budget} eval",
         24,
         298,
-        13,
+        12,
         GOLD,
     )
-    txt(c, "SPASI Awal   P Jeda   ← → Geser   ↑ ↓ Laju   L Latihan   V Kembali", 24, 328, 12, PALE)
+    controls.draw(g, c)

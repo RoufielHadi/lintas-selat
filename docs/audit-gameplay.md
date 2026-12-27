@@ -1,3 +1,13 @@
+# Uji rilis 8.0
+
+[Sepuluh uji regresi](../tests/test_eight.py) memeriksa jalan truk, kapal tunda, batas tombol, perencanaan, titipan, indikator, servo dan perbaikan drone. Uji Hard juga mensimulasikan respons tertunda 0,45 detik.
+
+- Jalankan `python uji_indikator.py` untuk [468 pelepasan](../bukti/data/indikator80.csv). Pilot melepas pada sinyal pertama di 20, 30, 60 dan 120 Hz. Semua diterima. Pada 20 Hz hasil awal sebelum revisi adalah 114 dari 117.
+- Jalankan `python uji_titipan.py` untuk [117 titipan](../bukti/data/titipan80.csv). Pilot mencoba laju mulai 9 hingga 14 m/s sampai memperoleh bonus. Setiap kiriman diuji terpisah. Seluruhnya memiliki solusi pada benih 41.
+- Jalankan `python uji_kontrak.py` untuk menguji rentetan kiriman dengan baterai yang berkurang. Seluruh 180 kombinasi level dan kontrak selesai, dengan 585 peti diterima.
+
+Hasil otomatis belum mengukur kesulitan bagi pemain baru maupun kenyamanan audio.
+
 # Uji rilis 7.0
 
 [Sepuluh regresi baru](../tests/test_seven.py) mencakup latihan, pemulihan setelah gagal, jeda dan replay dengan mouse, batas daya Survival, haluan, laju kabel, urutan konvoi, tampilan drone 24 m, bonus kapal tunda dan mixer. Tes haluan lama kini memeriksa bahwa kecepatan dapat berbalik tanpa memindahkan kabin. Uji visual membandingkan dua render identik dengan dan tanpa sprite drone. [Bukti](../bukti/gambar/tinggi7.png).

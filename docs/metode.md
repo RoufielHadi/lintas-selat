@@ -1,6 +1,6 @@
 # Model pengiriman dan arsitektur
 
-## Versi 7.0
+## Versi 8.0
 
 Dalam model winch, panjang tali L = 1 + vt. Pilihan v memengaruhi redaman 2v/L, proyeksi posisi, kecepatan dan energi benturan. [Eksperimen](../bukti/data/winch70.csv) membandingkan tiga laju pada keadaan lepas yang sama. Jarak dihitung terhadap posisi awal peti. Permukaan nominal mengikuti pusat dek. Untuk benturan fisik, alas peti harus berada seluruhnya di atas dek. Setengah lebarnya 0,14–0,26 m sesuai jenis muatan. Kabin dan kontainer menggunakan margin yang sama. Ukuran ini asumsi desain.
 
@@ -9,7 +9,7 @@ Haluan mengikuti arah rute dasar, sedangkan kecepatan sesaat dapat berbalik. Gel
 Grafik galat memakai skala tetap 0–1 m dan nilai cetak untuk galat di luar skala. Garis hijau menunjukkan toleransi metode. Pilihan medali diuji lagi saat lepas.
 
 
-Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memilih Euler atau RK4 dan **H** untuk mengubah langkah. G kembali ke komputer dan Enter menerapkan pilihan. Penanda emas saat terbang menunjukkan prediksi yang dipilih. Lintasan bantuan dan perhitungan kontak tetap terpisah. Medali memberi 15 poin untuk kiriman berhasil dengan langkah terbesar yang memenuhi toleransi dan anggaran evaluasi. Uji ulang bila manuver mengubah kondisi pelepasan.
+Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memilih Euler atau RK4 dan **H** untuk mengubah langkah. G kembali ke komputer dan Enter menerapkan pilihan. Dengan bantuan lengkap, tahan Tab saat terbang. Penanda emas menunjukkan prediksi yang dipilih. Lintasan bantuan dan perhitungan kontak tetap terpisah. Medali memberi 15 poin untuk kiriman berhasil dengan langkah terbesar yang memenuhi toleransi dan anggaran evaluasi. Uji ulang bila manuver mengubah kondisi pelepasan.
 
 Di lintas/ops.py batas dasar galat Euler menurut urutan Economy, Express, Medical, Storm dan Precision adalah 0,26 / 0,19 / 0,17 / 0,16 / 0,12 m. Untuk RK4 nilainya 0,012 / 0,006 / 0,004 / 0,003 / 0,002 m. Bagi dengan 1 + 0,5 × (tingkat − 1) + 0,15 × (indeks pelabuhan modulo 3), dengan tingkat mulai dari satu dan pelabuhan dari nol. Anggaran evaluasi berturut-turut 480, 320, 520, 900 dan 720. Evaluasi adalah panggilan fungsi turunan. Satu langkah Euler memakai satu evaluasi, RK4 memakai empat. Acuan jarak berasal dari RK4 0,005 s terhadap tinggi pusat dek. Untuk kontak aktual, permukaan dan kemiringan dek juga dihitung.
 
@@ -57,3 +57,7 @@ Profil V menggunakan laju desain 4,5 m/s dari [Dalkıran dan Kırteke (2024)](ht
 - [Sikorski, 1982](https://doi.org/10.1007/BF01459080) mendasari batas galat biseksi.
 - [Yang, Qiu dan Jia, 2026](https://doi.org/10.1088/1361-6404/ae8c8d) membandingkan integrator pada hambatan kuadratik. Game mengadaptasi rancangan uji konvergensi.
 - [Maritime and Port Authority of Singapore, 2020](https://www.mpa.gov.sg/media-centre/details/approved-cases-of-crew-change-cross-13-000-as-singapore-observes-day-of-the-seafarer) mendokumentasikan pengiriman drone ke kapal Kota Nasrat. Mekanisme pelepasan dan rute permainan adalah penyederhanaan.
+
+### Indikator dan waktu respons
+
+Indikator menyisakan 0,10 m dari tepi sasaran. Setelah melewati pusat dalam zona Hard, waktu simulasi berjalan 0,21 detik per detik nyata agar pemain sempat merespons. Batas penerimaan fisik tetap sama. [Data uji](../bukti/data/indikator80.csv) mencatat waktu lepas dalam simulasi. Frekuensi input pilot berbeda dari langkah integrasi persamaan gerak.

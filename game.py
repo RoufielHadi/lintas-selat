@@ -57,7 +57,7 @@ def main():
     )
     window = pg.display.set_mode((width, width * 9 // 16))
     canvas = pg.Surface((640, 360))
-    pg.display.set_caption("Lintas Selat 7.0 | Drone Delivery")
+    pg.display.set_caption("Lintas Selat 8.0 | Drone Delivery")
     clock = pg.time.Clock()
     game = Game(save=True)
     audio = Audio()

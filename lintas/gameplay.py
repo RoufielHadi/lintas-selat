@@ -437,6 +437,8 @@ class Game(Voyage):
             )
         )
         if self.mission:
+            if self.lesson and not hit and self.release is not None:
+                dispatch.review(self)
             self.settle(hit)
             return
         self.mode = (

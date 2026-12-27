@@ -79,6 +79,9 @@ def bonus(g, hit):
         return
     g.perfect = g.perfect + 1 if g.quality == "Sempurna" and not g.passed else 0
     g.bonus = 15 * max(0, g.perfect - 1) + 15 * int(g.medal)
+    g.extra_done = g.special and fulfilled(g)
+    if g.extra_done:
+        g.bonus += 35
     if g.tug_clear:
         g.bonus += 10
     if g.contract == 4:
@@ -96,3 +99,50 @@ def bonus(g, hit):
     g.score += g.bonus
     if not g.endless and not g.daily:
         g.unique.add(f"{g.mission.code}-{g.leg}")
+
+
+def order_request(g):
+    if g.mission.index == 4:
+        return "SAR"
+    if g.mission.index == 1 or g.contract == 2:
+        return "Obat"
+    if g.cargo == 4:
+        return "Rapuh"
+    if g.cargo == 2:
+        return "Mesin"
+    if g.convoy:
+        return "Konvoi"
+    if g.sky == 2:
+        return "Badai"
+    return "Presisi"
+
+
+REQUESTS = {
+    "SAR": "Sekoci • Pindai Q dan pakai winch",
+    "Obat": "Klinik • Utuh ≤10 s, coba parasut",
+    "Rapuh": "Sensor • Benturan di bawah 20 J",
+    "Mesin": "Kapal mogok • Winch, maksimal 12 s",
+    "Konvoi": "Konvoi • Pusat dek ±0,40 m",
+    "Badai": "Badai • Tanpa tabrakan, radius 0,60 m",
+    "Presisi": "Dermaga • Pusat dek ±0,30 m",
+}
+
+
+def task(g):
+    if g.special:
+        return "F   " + REQUESTS[order_request(g)] + "   +35"
+    if g.mission.index == 0 and g.leg == 1:
+        return "Lewati kapal tunda di 19 m atau sesudah 2,85 s   +10"
+    return "F   Titipan tambahan   /   " + REQUESTS[order_request(g)]
+
+
+def fulfilled(g):
+    return {
+        "SAR": g.scanned and g.rig == 2,
+        "Obat": g.elapsed <= 10 and g.quality in ("Utuh", "Sempurna"),
+        "Rapuh": g.flight.energy < 20,
+        "Mesin": g.rig == 2 and g.elapsed <= 12,
+        "Konvoi": g.radial <= 0.40,
+        "Badai": not g.passed and g.radial <= 0.60,
+        "Presisi": g.radial <= 0.30,
+    }[order_request(g)]
