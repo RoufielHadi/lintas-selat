@@ -45,9 +45,10 @@ def crate(c, x, y, k, p=1):
             rect(-5 + a, -3 + a, 1, 1, INK)
             rect(4 - a, -3 + a, 1, 1, INK)
     else:
-        for a in (-4, 2):
-            rect(a, -4, 2, 8, WHITE)
-        rect(-2, -1, 4, 2, INK)
+        pg.draw.circle(c, WHITE, (round(x), round(y)), 5 * p, 2 * p)
+        for a in (-5, 3):
+            rect(a, -1, 2, 3, RED)
+        rect(-2, -2, 4, 4, INK)
 
 
 def overlay(g, c):
@@ -97,7 +98,14 @@ def map_screen(g, c, star):
         line(c, "#193552", 0, j * 24, 640, j * 24)
     from .dispatch import rank
 
-    txt(c, f"{rank(g)}   /   {g.delivered} paket   /   {g.medals} medali", 21, 40, 12, PALE)
+    txt(
+        c,
+        f"{rank(g)}   /   {g.delivered} total   /   {len(g.unique)} unik   /   {g.medals} medali",
+        21,
+        40,
+        12,
+        PALE,
+    )
     txt(c, "Nusantara", 20, 10, 22, GOLD)
     txt(c, MODES[g.choice].upper(), 165, 16, 14, MINT)
     star(c, 338, 23, GOLD)
@@ -180,10 +188,10 @@ def map_screen(g, c, star):
     )
     txt(
         c,
-        "Esc Balik   B Bengkel   Y Lencana   N Seed   E Endless   O Opsi",
+        "Esc Balik  B Bengkel   Y Trofi   N Seed   E Survival   O Opsi   D Harian",
         320,
         331,
-        13,
+        12,
         PALE,
         True,
     )
@@ -222,6 +230,16 @@ def vessel(g, c, x, y, t, pitch, ship=0):
     if idx in (4, 7, 9):
         for j in range(3):
             pg.draw.circle(s, RED, (46 + 10 * j, 64), 4, 2)
+    if g.contract == 4 and ship == g.order_ship:
+        box(s, GOLD, 76, 49, 3, 7)
+        line(s, WHITE, 74, 49, 80, 49)
+    if idx == 4:
+        for ring in range(2):
+            pg.draw.circle(
+                s, MINT if g.scanned else GOLD, (106, 35), 4 + int(8 * ((t + ring * 0.5) % 1)), 1
+            )
+        box(s, WHITE, 104, 31, 4, 9)
+        box(s, WHITE, 102, 33, 8, 4)
     if idx == 4:
         box(s, WHITE, 122, 41, 10, 15)
         box(s, RED, 126, 42, 2, 11)
@@ -258,15 +276,16 @@ def vessel(g, c, x, y, t, pitch, ship=0):
         )
 
 
-def splash(c, x, y, t):
+def splash(c, x, y, t, energy=80):
+    scale = max(0.55, min(1.7, (energy / 80) ** 0.5))
     for i in range(23):
         a = t * (1 + i % 3 * 0.24)
         if a < 0.85:
             box(
                 c,
                 WHITE if i % 2 else MINT,
-                x + sin(2 * i) * 45 * a,
-                y - (68 + i) * a + 110 * a * a,
+                x + sin(2 * i) * 45 * a * scale,
+                y - (68 + i) * scale * a + 110 * a * a,
                 2,
                 3,
             )
@@ -289,7 +308,7 @@ def outcome(g, c, x, y):
     if g.flight.surface == "Laut":
         if t < 1.45:
             crate(c, x, y + sin(t * 12) * 2 + max(0, t - 0.7) * 28, g.cargo)
-        splash(c, x, y + 5, t)
+        splash(c, x, y + 5, t, g.flight.energy)
         return
     bounce = abs(sin(t * 12)) * max(0, 1 - t * 1.5) * min(13, g.flight.energy * 0.08 + 2)
     drift = 0 if g.hit else min(t, 0.55) * 12 * (1 if g.offset > 0 else -1)
@@ -337,7 +356,8 @@ def outcome(g, c, x, y):
 
 
 def flight_scene(g, c, landscape, obstacles):
-    t = g.elapsed
+    follow = min(g.fx, 2.2) if g.mode in ("win", "lose", "result") and g.release is not None else 0
+    t = g.elapsed + follow
     r = g.route
     from .delivery import elevation, station
 
@@ -348,12 +368,18 @@ def flight_scene(g, c, landscape, obstacles):
     def project(x, z):
         return screen(x) - round(26 * z)
 
-    elapsed = 0 if g.release is None else t - g.release
+    elapsed = 0 if g.release is None else g.elapsed - g.release
     dx = g.x + g.live.speed * elapsed
     camera = min(dx * 0.76 - 22, sx - 17)
     if g.release is not None:
         px, py = g.flight.point(elapsed)
         px += g.x
+        if follow and g.flight.ship_id is not None:
+            sid = g.flight.ship_id
+            px = station(g, sid, t)[0] + g.offset
+            py += elevation(g, sid, t, g.offset, g.flight.lateral) - elevation(
+                g, sid, g.elapsed, g.offset, g.flight.lateral
+            )
         if g.rig == 2:
             dx = g.x + g.flight.sample(min(elapsed, g.flight.t))[6]
             camera = dx - 45
@@ -416,6 +442,16 @@ def flight_scene(g, c, landscape, obstacles):
         angle += a * (230 if g.crash == "K" else 415)
         if g.crash == "K" and a < 0.55:
             line(c, GOLD, x - 15, 94, x, y)
+        if g.crash in ("D", "C", "M") and a < 0.72:
+            for i in range(9):
+                box(
+                    c,
+                    RED if g.crash == "D" else GOLD,
+                    x + sin(6 * i) * a * 64,
+                    y - 70 * a + i * 4,
+                    3,
+                    3,
+                )
         if g.crash == "B":
             for j in range(4):
                 u = x + int(75 * a * (j - 1.5))
@@ -432,12 +468,25 @@ def flight_scene(g, c, landscape, obstacles):
         box(c, MINT, x - 28, 244, 56, 4)
     if not g.crash or y < 254:
         body = pg.Surface((84, 72), pg.SRCALPHA)
-        drone(body, 42, 36, g.clock, False)
+        drone(body, 42, 36, g.clock, False, health=g.rotors)
+        if min(g.rotors) < 85 and g.visual:
+            for j in range(7):
+                age = (g.clock + j / 7) % 1
+                pg.draw.circle(
+                    c,
+                    "#8693a0",
+                    (round(x - 8 - 27 * age), round(y - 21 - 24 * age + 3 * sin(9 * age))),
+                    round(1 + age * 4),
+                )
         for i, health in enumerate(g.rotors):
             if health < 100:
                 box(body, RED, 20 + 40 * (i % 2), 20 + 9 * (i // 2), 5, 4)
         if g.release is None:
-            swing = round(3 * sin(4 * g.clock) * min(1, abs(g.wind) * 0.2) + g.tilt * 0.16)
+            swing = round(
+                3 * sin(4 * g.clock / g.live.mass**0.5) * min(1, abs(g.wind) * 0.2)
+                - g.inertia * 4
+                + g.tilt * 0.16
+            )
             for side in (-1, 1):
                 line(body, WHITE, 42 + side * 7, 32, 42 + swing + side * 4, 39)
             crate(body, 42 + swing, 42, g.cargo)
@@ -455,17 +504,35 @@ def flight_scene(g, c, landscape, obstacles):
         v = round(DECK - 5 - 6 * py - 3 * z)
         if g.mode == "drop":
             if g.rig == 2:
-                line(c, WHITE, x, y - 5, u, v, 2)
+                sag = 3 * sin(elapsed * 9) * max(0, 1 - elapsed)
+                mid = ((x + u) / 2 + sag, (y + v) / 2)
+                line(c, WHITE, x, y - 5, *mid, 2)
+                line(c, WHITE, *mid, u, v, 2)
+                box(c, GOLD, u - 2, v - 8, 4, 4)
             if g.rig == 1:
                 f = canopy(elapsed)
-                w = round(17 * f)
+                w = round((21 if "Parasut" in g.gear else 17) * f)
+                lean = round(f * (1.1 * g.wind + 2 * sin(elapsed * 6)))
                 for side in (-1, 1):
-                    line(c, WHITE, u, v - 4, u + side * w, v - 4 - 22 * f)
+                    line(c, WHITE, u, v - 4, u + lean + side * w, v - 4 - 22 * f)
                 for j in range(-w, w + 1):
                     h = int((w * w - j * j) ** 0.5 * 0.64)
-                    box(c, RED if (j + w) // 6 % 2 else WHITE, u + j, v - 5 - 22 * f - h, 1, h + 2)
+                    box(
+                        c,
+                        RED if (j + w) // 6 % 2 else WHITE,
+                        u + lean + j,
+                        v - 5 - 22 * f - h + round(f * sin(j * 0.36 + g.clock * 6)),
+                        1,
+                        h + 2,
+                    )
             crate(c, u, v, g.cargo)
         else:
+            if g.rig == 2 and g.fx < 1:
+                a = g.fx**0.72
+                hx = u + (x - u) * a
+                hy = v + (y - 6 - v) * a
+                line(c, WHITE, x, y - 6, hx, hy)
+                box(c, GOLD, hx - 2, hy, 4, 3)
             outcome(g, c, u, v)
     panel(c, 8, 6, 624, 40)
     for x, label, value in [
@@ -474,16 +541,60 @@ def flight_scene(g, c, landscape, obstacles):
         (214, "ANGIN", f"{g.wind + g.weather.breeze(t):+.1f} m/s"),
         (301, "SORTI", g.left),
         (361, "SKOR", g.score),
-        (425, "DAYA", f"{g.battery:.0f}%"),
+        (425, "DAYA", f"{100 * g.battery / g.capacity:.0f}%"),
         (484, "RANGKA", f"{g.hp}%"),
-        (554, "WAKTU", f"{t:.1f}/{g.deadline:g}"),
+        (554, "WAKTU", f"{(g.elapsed if g.release is None else g.release):.1f}/{g.deadline:g}"),
     ]:
         txt(c, label, x, 10, 11, MINT)
         txt(c, value, x, 23, 13)
     box(c, RED if g.battery < 24 else MINT, 10, 45, 620 * g.battery / g.capacity, 2)
-    if g.mission.index == 0 and g.choice == 1 and not g.leg and g.mode == "run" and g.elapsed < 3:
+    if (
+        g.mission.index == 0
+        and g.choice == 1
+        and not g.leg
+        and g.mode == "run"
+        and g.elapsed < 3
+        and g.contract == 0
+    ):
         panel(c, 206, 84, 243, 29)
         txt(c, "Arahkan ke dek berlampu hijau", 327, 91, 12, GOLD, True)
+    if g.mode == "run" and g.assist and g.x >= g.gate:
+        from .delivery import trace
+        from .dispatch import STEPS
+
+        q = trace(g, g.solver, STEPS[g.step_index])
+        xx = project(g.x + q.distance, q.sample(q.t)[4])
+        yy = round(DECK - 5 - 6 * q.point(q.t)[1] - 3 * lane)
+        pg.draw.circle(c, GOLD, (xx, yy), 5, 1)
+        line(c, GOLD, xx - 7, yy, xx + 7, yy)
+        txt(
+            c,
+            f"{g.solver} {STEPS[g.step_index]:g}",
+            max(46, min(594, xx)),
+            min(258, yy + 9),
+            11,
+            GOLD,
+            True,
+        )
+    if g.mode == "run" and g.mission.index == 4:
+        active = 9 <= g.x <= 35
+        txt(
+            c,
+            "SAR +30" if g.scanned else "Q  PINDAI" if active else "SAR  9-35 m",
+            540,
+            107,
+            13,
+            MINT if g.scanned else GOLD,
+            True,
+        )
+        if active or g.scanned:
+            pg.draw.circle(
+                c,
+                MINT if g.scanned else GOLD,
+                (project(dx, lane), 185),
+                10 + int(g.clock * 33) % 35,
+                1,
+            )
     if g.bump > 0 and not g.crash:
         txt(c, "BENTURAN RINGAN", 320, 110, 17, RED, True)
 

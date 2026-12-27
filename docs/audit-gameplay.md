@@ -1,4 +1,11 @@
-# Audit Lintas Selat 5.1
+# Uji rilis 6.0
+
+Pada [585 pengiriman](../bukti/data/kontrak60.csv) pilot 20 Hz, 36 level × 5 kontrak selesai pada benih 41. Waktu lepas berubah pada seluruh 117 pasangan Economy–Express dan Economy–Precision. Langkah RK4 terbesar yang lolos adalah 0,20 s pada 34 kasus, 0,10 s pada 396 kasus, 0,05 s pada 141 kasus dan 0,025 s pada 14 kasus. [Perbandingan biaya](../bukti/data/solver60.csv) mencatat satu kasus dengan dua metode dan empat ukuran langkah.
+
+Pengujian unit mencakup pulang manual, rekor harian, batas servis, pemindaian SAR, identitas rintangan, panel latihan, cache komputer, evaluasi turunan, trapesium dan turunan gerak kapal. [Log](../bukti/data/pengujian.txt) • [Final](../bukti/gambar/final6.png) • [SAR](../bukti/gambar/sar6.png). Hasil pilot belum mengukur kenyamanan manusia. Prakiraan angin adalah uji sintetis dan tidak memvalidasi operasi laut.
+
+## Arsip 5.1
+
 
 Pilot 20 Hz pada benih 41 menuntaskan 180 pasangan level dan kontrak (585 kiriman) tanpa peningkatan. Medical memakai winch. Di Ambon Easy, sisa 48,15 unit sempat menyebabkan kegagalan kiriman kedua. Batas muat 60 unit memicu servis sebelum kiriman kedua.
 

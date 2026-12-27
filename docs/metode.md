@@ -1,6 +1,12 @@
 # Model pengiriman dan arsitektur
 
-## Versi 5.1
+## Versi 6.0
+
+Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memilih Euler atau RK4 dan **H** untuk mengubah langkah. G kembali ke komputer dan Enter menerapkan pilihan. Penanda emas saat terbang menunjukkan prediksi yang dipilih. Lintasan bantuan dan perhitungan kontak tetap terpisah. Medali memberi 15 poin untuk kiriman berhasil dengan langkah terbesar yang memenuhi toleransi dan anggaran evaluasi. Uji ulang bila manuver mengubah kondisi pelepasan.
+
+Di lintas/ops.py batas dasar galat Euler menurut urutan Economy, Express, Medical, Storm dan Precision adalah 0,26 / 0,19 / 0,17 / 0,16 / 0,12 m. Untuk RK4 nilainya 0,012 / 0,006 / 0,004 / 0,003 / 0,002 m. Bagi dengan 1 + 0,5 × (tingkat − 1) + 0,15 × (indeks pelabuhan modulo 3), dengan tingkat mulai dari satu dan pelabuhan dari nol. Anggaran evaluasi berturut-turut 480, 320, 520, 900 dan 720. Evaluasi adalah panggilan fungsi turunan. Satu langkah Euler memakai satu evaluasi, RK4 memakai empat. Acuan jarak berasal dari RK4 0,005 s terhadap tinggi pusat dek. Untuk kontak aktual, permukaan dan kemiringan dek juga dihitung.
+
+Prakiraan daya memakai 32 titik tengah profil hembusan. Penerbangan aktual mengintegrasikan daya dengan aturan trapesium pada laju awal dan akhir sublangkah, dengan angin serta laju vertikal lokal. Pada Precision, pergeseran tambahan x = 0,72 sin(1,7t + φ) m memberi kecepatan 1,224 cos(1,7t + φ) m/s. Konvoi dan SAR juga menambahkan A[1 − cos(0,88(t − 3))] setelah detik ketiga. Lihat [uji](../tests/test_six.py).
 
 Pada penerbangan datar, Newton mencari waktu lepas r dengan d(r) = 0. Turunan d diperkirakan dengan beda pusat ±0,005 s. Biseksi mempersempit batas zona ketika √(d² + Δz²) − R berganti tanda. Simulasi Monte Carlo memakai sampel gangguan angin yang sama untuk setiap alat pada waktu lepas yang disarankan bagi alat itu.
 

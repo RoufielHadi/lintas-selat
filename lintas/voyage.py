@@ -9,7 +9,7 @@ from random import Random
 
 import pygame as pg
 
-from . import career, delivery, dispatch
+from . import career, delivery, dispatch, ops
 from .model import Config, Route, Weather
 
 
@@ -131,6 +131,7 @@ def collision(kind, y, h):
 
 class Voyage:
     def board(self, difficulty):
+        self.daily = 0
         self.endless = False
         self.round = 0
         self.choice = difficulty
@@ -151,7 +152,10 @@ class Voyage:
         self.saved = True
         self.rotors = [100] * 4
         self.locked = False
-        self.contract = 0
+        self.perfect = 0
+        self.contract = (self.daily // 12 + self.choice) % 5 if self.daily else 0
+        if self.daily:
+            self.locked = True
         self.hp = 100
         self.level_score = 0
         self.capacity = 125 if "Baterai" in self.gear else 100
@@ -168,6 +172,7 @@ class Voyage:
         cp = self.checkpoints.get(self.mission.code)
         if (
             not self.endless
+            and not self.daily
             and isinstance(cp, dict)
             and all(type(cp.get(f)) in (float, int) for f in career.FIELDS)
             and 0 <= cp["leg"] < self.mission.total
@@ -175,6 +180,7 @@ class Voyage:
         ):
             for f in career.FIELDS:
                 setattr(self, f, cp[f])
+            self.perfect = cp.get("perfect", 0) if type(cp.get("perfect")) is int else 0
             self.contract = cp.get("contract", 0) if cp.get("contract") in range(5) else 0
             self.locked = bool(cp.get("locked", self.leg or self.errors))
             rotors = cp.get("rotors")
@@ -189,6 +195,10 @@ class Voyage:
     def dock(self):
         m = self.mission
         name, _, self.level, _, _, wind, v, _ = m.port
+        self.forecasts = {}
+        self.pending = 0
+        self.scanned = False
+        self.bonus = 0
         self.cargo = m.manifest(self.leg)
         self.cfg = Config(speed=9, method="RK4", h=0.05, mass=MASS[self.cargo])
         self.phase = m.index * 0.8 + self.leg * 1.7
@@ -237,7 +247,13 @@ class Voyage:
         self.manual = False
         self.warning_text = ""
         self.load_time = 0.68 if "Pengait" in self.gear else 1.15
-        self.seed_leg = self.seed + 100 * m.index + 31 * self.leg + self.choice + 37 * self.round
+        self.seed_leg = (
+            (self.daily or self.seed)
+            + 100 * m.index
+            + 31 * self.leg
+            + self.choice
+            + 37 * self.round
+        )
         rng = Random(self.seed_leg)
         self.shift = [rng.uniform(-0.65, 0.65) for _ in self.hazards]
         self.airlock = (1.7 + rng.uniform(0, 0.5)) if m.index in (6, 11) else 0
@@ -258,7 +274,10 @@ class Voyage:
             elif k == pg.K_n:
                 self.seed = self.seed % 99 + 1
                 career.persist(self)
+            elif k == pg.K_d:
+                ops.daily(self)
             elif k == pg.K_e:
+                self.kits = 3
                 self.endless = True
                 self.round = 0
                 self.begin(self.seed % 12)
@@ -282,6 +301,15 @@ class Voyage:
             self.plan_v, self.plan_h, self.target, self.rig = v, h, target, rig
             self.lane_z = 6.0 * target
             self.cfg = self.live = replace(self.live, speed=v, altitude=h)
+            return
+        if (
+            k == pg.K_q
+            and self.mode == "run"
+            and self.mission.index == 4
+            and not self.scanned
+            and 9 <= self.x <= 35
+        ):
+            self.scanned = True
             return
         if k == pg.K_j and self.mode == "run":
             self.reason = "Darat darurat"
@@ -312,6 +340,12 @@ class Voyage:
                 self.lane_z = 6.0 * self.target
         elif self.mode == "dock":
             if k == pg.K_b:
+                if self.endless:
+                    if self.kits <= 0:
+                        self.warning_text = "Servis habis. R ulangi atau Esc ke peta."
+                        self.warning = 2
+                        return
+                    self.kits -= 1
                 self.mode = "charge"
                 self.fx = 0
                 self.swaps += 1
@@ -352,12 +386,16 @@ class Voyage:
             self.fx = 0
             self.back_h = self.live.altitude
             self.back_ok = True
+            career.save_manual(self)
         elif enter and self.mode in ("win", "lose", "result"):
             if self.mode == "win":
-                if self.endless:
+                if self.daily:
+                    self.board(self.choice)
+                elif self.endless:
                     carry = self.score
                     self.begin((self.mission.index + 5) % 12)
                     self.score = self.level_score = carry
+                    self.kits = min(4, self.kits + 1)
                 elif self.mission.index == 11:
                     self.board(self.choice)
                 else:
@@ -406,10 +444,12 @@ class Voyage:
                         self.voyage_key(pg.K_RETURN)
             if click and GO.collidepoint(x, y):
                 self.voyage_key(pg.K_RETURN)
+            if click and y >= 321 and x > 503:
+                return self.voyage_key(pg.K_d)
             if click and y >= 321:
                 self.voyage_key(
                     (pg.K_ESCAPE, pg.K_b, pg.K_y, pg.K_n, pg.K_e, pg.K_o)[
-                        sum(x > u for u in (127, 214, 307, 379, 473))
+                        sum(x > u for u in (137, 218, 288, 351, 443))
                     ]
                 )
 
@@ -507,8 +547,14 @@ class Voyage:
                         self.battery = max(0, self.battery - 4)
                         self.spent += 4
                         continue
+                    if kind == "B" and self.mission.index in (6, 9):
+                        kind = "D"
+                    if kind == "M" and self.mission.index in (2, 8, 11):
+                        kind = "C"
                     self.crash = kind
                     self.reason = {
+                        "D": "Drone! Ubah ketinggian",
+                        "C": "Crane! Terbang tinggi",
                         "B": "Burung! Naik atau turun",
                         "K": "Kabel! Terbang rendah",
                         "M": "Tiang! Terbang tinggi",
@@ -542,6 +588,7 @@ class Voyage:
         self.leg += int(hit)
         self.score += max(0, self.streak - 1) * 10
         self.mode = "result"
+        ops.bonus(self, hit)
         career.score_leg(self, hit)
         if self.leg == self.mission.total:
             self.mode = "win"
@@ -551,7 +598,7 @@ class Voyage:
                 + int(self.errors == 0 and self.score - self.level_score >= 85 * self.leg)
             )
             key = self.mission.code
-            if not self.endless:
+            if not self.endless and not self.daily:
                 self.stars[key] = max(self.rating, self.stars.get(key, 0))
             self.saved = True
             if self.save:
@@ -563,7 +610,9 @@ class Voyage:
                     tmp.replace(dest)
                 except OSError:
                     self.saved = False
-        elif self.left < self.mission.total - self.leg:
+        elif self.left < self.mission.total - self.leg or (
+            self.endless and not self.kits and self.battery < self.minimum_power + 6
+        ):
             self.mode = "lose"
         self.medal = hit and self.medal
         if self.mode == "result":

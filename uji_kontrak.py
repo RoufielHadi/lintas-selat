@@ -38,6 +38,11 @@ def run(job):
                 g.radial,
                 power,
                 g.swaps,
+                g.epsilon if g.release is not None else "",
+                dispatch.STEPS[g.best_step]
+                if g.release is not None and g.best_step is not None
+                else "",
+                g.bonus,
                 g.reason or "OK",
                 g.mode,
             ]
@@ -53,7 +58,7 @@ if __name__ == "__main__":
     jobs = [(d, i, k) for d in range(1, 4) for i in range(12) for k in range(5)]
     with ProcessPoolExecutor(4) as pool:
         rows = [r for group in pool.map(run, jobs) for r in group]
-    with (ROOT / "data" / "kontrak51.csv").open("w", newline="") as f:
+    with (ROOT / "data" / "kontrak60.csv").open("w", newline="") as f:
         csv.writer(f).writerows(
             [
                 [
@@ -66,6 +71,9 @@ if __name__ == "__main__":
                     "radial_m",
                     "daya_awal",
                     "servis_kumulatif",
+                    "toleransi",
+                    "h_optimal",
+                    "bonus",
                     "hasil",
                     "mode",
                 ],

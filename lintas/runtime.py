@@ -228,6 +228,16 @@ class Audio:
         if now["compare"] != prev["compare"]:
             return "chart"
         if g.mode == "run" and g.mission:
+            if getattr(g, "scanned", False) and "sonar" not in self.announced:
+                self.announced.add("sonar")
+                return "target"
+            if getattr(g.mission, "index", -1) in (6, 9) and "traffic" not in self.announced:
+                if any(
+                    kind == "B" and 0 < g.hazard(i)[0] - g.x < 10
+                    for i, kind in enumerate(g.hazards)
+                ):
+                    self.announced.add("traffic")
+                    return "low"
             if now["battery"] < 24 <= prev["battery"] and "low" not in self.announced:
                 self.announced.add("low")
                 return "low"

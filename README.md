@@ -1,4 +1,4 @@
-# Lintas Selat 5.1
+# Lintas Selat 6.0
 
 [![Windows CI](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml/badge.svg)](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml)
 [Unduh rilis Windows](https://github.com/RoufielHadi/lintas-selat/releases/latest) · [Proposal](docs/proposal.md) · [Laporan](docs/laporan.md) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
@@ -7,9 +7,22 @@ Pilih alat, muat peti, hindari rintangan dan jaga agar paket tiba dalam keadaan 
 
 ![Pengiriman di Tanjung Priok](bukti/gambar/nusantara.gif)
 
-## Penerbangan pertama di versi 5.1
+## Operasi baru
 
-Pilih Main → Easy → Tanjung Priok. Tekan **V** di dermaga untuk membuka Flight Computer. Pilih kontrak dengan ← →, atur tinggi dengan ↑ ↓ dan laju dengan A/D. Gunakan C untuk alat, N untuk 32 atau 64 sampel, H untuk tantangan langkah integrasi. Enter menerapkan pilihan dan Esc membatalkannya. Pengaturan diterapkan sebelum terbang. Kontrak terkunci sejak lepas landas pertama hingga level berakhir.
+- **D di peta** membuka tantangan berdasarkan tanggal lokal dan tingkat. Rekor disimpan terpisah dari bintang kampanye.
+- **E di peta** membuka Survival dengan tiga servis. Dua kiriman sempurna beruntun memberi satu servis tambahan, begitu juga saat pindah pelabuhan. Maksimum empat servis. Jika daya tidak cukup untuk memuat kiriman berikutnya dan servis habis, putaran berakhir.
+- **Q di Labuan Bajo** memindai sekoci saat drone berada pada jarak 9–35 m dari dermaga. Antar kit SAR untuk bonus 30 poin.
+- **Konvoi** bermanuver di Bitung dan Tanjung Perak setelah tiga detik. Pilih lajur pesanan dengan T. Final memberi tambahan 20 poin untuk kiriman tanpa benturan.
+- **Express** menggeser dek 3 m mendekat dan mengurangi tenggat 0,5 s. Bonus 25 jika waktu terbang hingga lepas ditambah servis tidak melebihi 6,6 s per kiriman secara kumulatif. **Medical** dan Benoa memberi bonus 20 bila peti utuh atau sempurna tiba dalam 10 detik. **Precision** menggerakkan sasaran, dengan bonus 30 untuk radius 0,15 m dan 10 untuk radius 0,45 m di luar pusat.
+- Kombo sempurna menambah 15 poin per mata rantai sejak kiriman kedua. Total karier mencakup pengulangan. Penghitung unik mencatat nomor kiriman kampanye yang berhasil sejak versi 6.0.
+
+Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memilih Euler atau RK4 dan **H** untuk mengubah langkah. G kembali ke komputer dan Enter menerapkan pilihan. Penanda emas saat terbang menunjukkan prediksi yang dipilih. Lintasan bantuan dan perhitungan kontak tetap terpisah. Medali memberi 15 poin untuk kiriman berhasil dengan langkah terbesar yang memenuhi toleransi dan anggaran evaluasi. Uji ulang bila manuver mengubah kondisi pelepasan.
+
+![Lab](bukti/gambar/lab6.png)
+
+## Penerbangan pertama di versi 6.0
+
+Pilih Main → Easy → Tanjung Priok. Tekan **V** di dermaga untuk membuka Flight Computer. Pilih kontrak dengan ← →, atur tinggi dengan ↑ ↓ dan laju dengan A/D. Gunakan C untuk alat, N untuk 32 atau 64 sampel, M dan H untuk tantangan metode serta langkah. Enter menerapkan pilihan dan Esc membatalkannya. Pengaturan diterapkan sebelum terbang. Kontrak terkunci sejak lepas landas pertama hingga level berakhir.
 
 ![Perbandingan alat](bukti/gambar/komputer5.png)
 
@@ -27,7 +40,7 @@ Peluang di komputer berasal dari skenario angin sintetis dengan penerbangan data
 
 ## Mulai bermain
 
-Jalankan dist/LintasSelat.exe dari paket lokal 5.1. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
+Jalankan dist/LintasSelat.exe dari paket lokal 6.0. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -54,9 +67,9 @@ Pilih **Main → Easy, Medium atau Hard → level**. Gunakan panah dan Enter ata
 | Layar | Kontrol |
 |---|---|
 | Menu dan peta | O untuk volume, bantuan, kontrol, detail, layar penuh dan pelepasan otomatis. F11 mengubah layar penuh. |
-| Peta | B bengkel, Y pencapaian, N mengganti seed, E Endless. Pilih nomor pelabuhan dengan klik atau panah dan Enter. |
+| Peta | B bengkel, Y pencapaian, N mengganti seed, D harian, E Survival. Pilih nomor pelabuhan dengan klik atau panah dan Enter. |
 | Penerbangan | P jeda, F2 suara, R ulang dengan konfirmasi, Esc kembali ke peta. |
-| Progres | Bintang dan checkpoint disimpan di `%LOCALAPPDATA%/LintasSelat` pada Windows. Endless tidak menyimpan posisi di tengah misi. |
+| Progres | Bintang dan checkpoint disimpan di `%LOCALAPPDATA%/LintasSelat` pada Windows. Survival tidak menyimpan posisi di tengah misi. |
 
 ![Parasut terbuka](bukti/gambar/alat1.png)
 
@@ -64,7 +77,7 @@ Pilih **Main → Easy, Medium atau Hard → level**. Gunakan panah dan Enter ata
 
 ## Praktikum dan Adventure Klasik
 
-Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 5.1 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
+Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 6.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
 
 | Mode | Paket | Kondisi |
 |---|---:|---|
@@ -115,7 +128,7 @@ Pada waktu lepas yang identik, prediksi dapat berubah sementara skor tetap konsi
 
 ## Pengujian dan distribusi
 
-Jalankan `python uji.py` untuk 66 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. Jalankan `python uji_kontrak.py` secara terpisah untuk 180 kombinasi. GIF merupakan rekaman terpisah. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
+Jalankan `python uji.py` untuk 76 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. Jalankan `python uji_kontrak.py` secara terpisah untuk 180 kombinasi. GIF merupakan rekaman terpisah. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
 
 ```powershell
 python -m pip install pyinstaller==6.12.0

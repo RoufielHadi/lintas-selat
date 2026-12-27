@@ -4,9 +4,9 @@ from math import cos, pi, sin
 
 import pygame as pg
 
-from . import delivery, dispatch, visual
+from . import delivery, dispatch, ops, visual
 from .art import DECK, GOLD, INK, MINT, RED, WHITE, box, drone, line, panel, sea, txt
-from .delivery import GOALS, METHODS, TITLES, aim_ready
+from .delivery import GOALS, METHODS, aim_ready
 from .menus import EDGE, MODES, PALE, STEEL
 from .voyage import BINS, CARGO, GO, LABEL, MASS, SKY, collision
 
@@ -50,8 +50,11 @@ def landscape(g, c, camera):
                 line(c, col, x - 18, 185, x + 83, 185, 5)
                 line(c, col, x, 184, x + 14, 161, 3)
                 line(c, col, x + 14, 161, x + 70, 184, 2)
-                line(c, col, x + 68, 185, x + 68, 208)
-                box(c, GOLD, x + 66, 208, 5, 3)
+                hook = x + 41 + 22 * sin(t * 0.61 + j)
+                hy = 204 + 9 * cos(t * 1.6 + j)
+                line(c, col, hook, 185, hook, hy)
+                box(c, GOLD, hook - 2, hy, 5, 3)
+                box(c, "#c66842", hook - 8, hy + 3, 16, 7)
             for k in range(5):
                 box(c, col, x + k % 3 * 27, 241 - 14 * (k // 3), 26, 13)
                 box(
@@ -100,6 +103,24 @@ def landscape(g, c, camera):
         for j in range(40):
             x = (j * 31 + t * 4) % 640
             box(c, PALE, x, 260 + sin(t * 2 + j) * 3, 4, 1)
+    if g.visual and m.index in (0, 2, 8, 11):
+        for j in range(3):
+            truck = (j * 240 + g.clock * 22 - camera * 0.2) % 700 - 32
+            box(c, INK, truck, 250, 24, 6)
+            box(c, GOLD, truck + 16, 244, 7, 7)
+            box(c, "#467295", truck, 242, 15, 9)
+            for wheel in (3, 17):
+                box(c, INK, truck + wheel, 255, 4, 3)
+            box(c, WHITE, truck + 23, 248, 2, 2)
+    if g.visual and m.index in (6, 9, 11):
+        mist = pg.Surface((640, 210), pg.SRCALPHA)
+        for i in range(12):
+            pg.draw.ellipse(
+                mist,
+                (190, 212, 232, 26),
+                ((i * 91 - t * 12) % 820 - 160, 145 + (i % 3) * 13, 190, 31),
+            )
+        c.blit(mist, (0, 0))
     if not g.sky:
         return
     shade = pg.Surface((640, 360), pg.SRCALPHA)
@@ -127,6 +148,7 @@ def obstacles(g, c, screen):
         tint = RED if danger else MINT
         if kind == "B" and g.mission.index in (6, 9):
             drone(c, x, y, g.clock, False)
+            box(c, RED if int(g.clock * 6) % 2 else GOLD, x - 16, y - 14, 5, 4)
         elif kind == "B":
             for j in range(3):
                 a = x + 14 * (j - 1)
@@ -189,7 +211,7 @@ def dock(g, c):
             box(c, PALE, 51 + 13 * j, 223, 7, 3)
         visual.crate(c, px, py, g.bin, 3)
     panel(c, 363, 93, 252, 130)
-    txt(c, f"{g.ship_name}   /   {TITLES[g.mission.index]}", 376, 101, 14, MINT)
+    txt(c, ops.briefing(g), 376, 101, 13, MINT)
     txt(c, f"{CARGO[g.cargo]}   {MASS[g.cargo]} kg", 376, 124, 17, WHITE)
     txt(
         c,
@@ -199,7 +221,18 @@ def dock(g, c):
         13,
         GOLD,
     )
-    txt(c, GOALS[g.mission.index], 376, 177, 11, PALE)
+    txt(
+        c,
+        (
+            "T pilih " + g.ship_name
+            if g.convoy
+            else ("Q pindai pada 9–35 m" if g.mission.index == 4 else GOALS[g.mission.index])
+        ),
+        376,
+        177,
+        11,
+        PALE,
+    )
     txt(
         c,
         f"B Ganti daya (min. {g.minimum_power})"
@@ -268,10 +301,32 @@ def campaign_view(g, c, scene, comparison):
             GOLD,
         )
         txt(c, f"Tinggi {g.live.altitude:4.1f} m", 506, 56, 12, MINT)
+        if g.mode == "run" and g.mission.index != 4:
+            goal = {
+                1: f"Ekspres {6.6 * (g.leg + 1) - g.flight_seconds:.1f} s",
+                2: f"Medis {10 - g.elapsed:.1f} s",
+                4: "Pusat ±0,15 m",
+            }.get(g.contract)
+            if g.mission.index == 1 and g.contract == 0:
+                goal = f"Darurat {10 - g.elapsed:.1f} s"
+            if goal:
+                txt(c, goal, 329, 81, 12, GOLD, True)
         if g.pilot_auto:
             txt(c, "AUTO", 32, 80, 13, GOLD)
         if g.endless:
-            txt(c, f"ENDLESS {g.round + 1}", 520, 82, 13, GOLD)
+            txt(c, f"S{g.round + 1} • B {g.kits}", 526, 82, 12, GOLD)
+        if g.daily:
+            txt(c, "HARIAN", 539, 82, 13, GOLD)
+        if g.mode == "run" and g.mission.index in (6, 11) and 3 <= g.elapsed < 5:
+            txt(
+                c,
+                "FINAL • FORMASI BERUBAH" if g.mission.index == 11 else "KONVOI BERMANUVER",
+                320,
+                104,
+                14,
+                GOLD,
+                True,
+            )
         panel(c, 9, 277, 622, 77)
         if g.mode == "ready":
             txt(c, "ENTER  Terbang      ↑ ↓ Ketinggian      ← → Laju", 26, 287, 15, GOLD)
@@ -353,6 +408,16 @@ def campaign_view(g, c, scene, comparison):
                     WHITE,
                     True,
                 )
+            if g.daily and g.mode == "win":
+                txt(
+                    c,
+                    f"Rekor harian {g.daily_best.get(f'{g.daily}-{g.choice}', 0)}",
+                    320,
+                    221,
+                    13,
+                    MINT,
+                    True,
+                )
             if g.release is None and g.zone_entry is not None:
                 end_zone = g.zone_exit or g.elapsed
                 txt(
@@ -371,6 +436,8 @@ def campaign_view(g, c, scene, comparison):
                 else "Terlambat"
             )
             txt(c, note, 25, 286, 16, MINT if g.hit else RED)
+            if g.hit:
+                txt(c, f"+{g.bonus} bonus  •  Sempurna ×{g.perfect}", 350, 287, 13, GOLD)
             if g.release is not None:
                 txt(
                     c,
@@ -381,7 +448,7 @@ def campaign_view(g, c, scene, comparison):
                 )
             nxt = (
                 "Peta"
-                if g.mode == "win" and g.mission.index == 11 and not g.endless
+                if g.mode == "win" and (g.daily or (g.mission.index == 11 and not g.endless))
                 else "Level berikut"
                 if g.mode == "win"
                 else "Coba lagi"

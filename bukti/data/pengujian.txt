@@ -49,6 +49,16 @@ test_profil_uav (test_game.Tests.test_profil_uav) ... ok
 test_rekor (test_game.Tests.test_rekor) ... ok
 test_skenario_terulang (test_game.Tests.test_skenario_terulang) ... ok
 test_sudut_dek (test_game.Tests.test_sudut_dek) ... ok
+test_convoy_derivative (test_six.Six.test_convoy_derivative) ... ok
+test_crash_drone (test_six.Six.test_crash_drone) ... ok
+test_daily_isolated (test_six.Six.test_daily_isolated) ... ok
+test_lab (test_six.Six.test_lab) ... ok
+test_practice_result (test_six.Six.test_practice_result) ... ok
+test_return_abort (test_six.Six.test_return_abort) ... ok
+test_sar (test_six.Six.test_sar) ... ok
+test_solver_cost (test_six.Six.test_solver_cost) ... ok
+test_survival (test_six.Six.test_survival) ... ok
+test_trapezoid (test_six.Six.test_trapezoid) ... ok
 test_course (test_update51.UpdateTests.test_course) ... ok
 test_graph (test_update51.UpdateTests.test_graph) ... ok
 test_holdout (test_update51.UpdateTests.test_holdout) ... ok
@@ -66,6 +76,6 @@ test_rintangan (test_voyage.VoyageTests.test_rintangan) ... ok
 test_simpan (test_voyage.VoyageTests.test_simpan) ... ok
 
 ----------------------------------------------------------------------
-Ran 66 tests in 99.584s
+Ran 76 tests in 94.586s
 
 OK

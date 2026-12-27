@@ -8,6 +8,7 @@ from random import Random
 import pygame as pg
 
 from . import delivery as sim
+from . import ops
 from .art import GOLD, MINT, RED, WHITE, box, line, panel, txt
 from .menus import PALE, STEEL
 
@@ -15,10 +16,10 @@ CONTRACTS = ("Economy", "Express", "Medical", "Storm", "Precision")
 PAY = (100, 175, 250, 300, 350)
 RULES = (
     "Ketentuan standar",
-    "Batas lepas dipercepat 0,5 s",
+    "Dek maju 3 m • Bonus cepat",
     "Batas energi 70 J/kg",
     "Gelombang dan hembusan badai",
-    "Radius sasaran 0,90 m",
+    "Dek bergerak • radius 0,90 m",
 )
 RANKS = (
     "Cadet",
@@ -98,11 +99,12 @@ def estimate(g, rig, method="RK4", step=0.08, n=32, *, sample_seed=None):
     dx, p = trial(t, True)
 
     def cost(q):
-        power = 1.48 + 0.013 * v * v + 0.5 * a.live.mass + 0.08 * max(0, -a.wind)
+        power = sum(sim.power(v, a.live.mass, a.wind + b) for b in breezes) / len(breezes)
         return t * power * (1.27 if a.mission.index == 8 else 1) * (1 + 0.003 * (100 - a.hp)) + (
             2 * q.t if rig == 2 else 0
         )
 
+    breezes = [a.weather.breeze(t * (i + 0.5) / 32) for i in range(32)]
     draw = cost(p)
     rng = Random(g.seed_leg if sample_seed is None else sample_seed)
     spread = (0.8, 1.8, 3.5)[a.sky]
@@ -127,12 +129,29 @@ def estimate(g, rig, method="RK4", step=0.08, n=32, *, sample_seed=None):
         duration=p.t,
         success=hits / n,
         offset=dx,
+        safe=bool(
+            span
+            and p.ship_id == a.order_ship
+            and p.surface == "Dek"
+            and hypot(dx, p.lateral) <= a.radius
+            and p.energy < sim.limit(a)
+            and draw < g.battery
+            and not a.restricted()
+        ),
     )
 
 
 def refresh(g):
-    g.forecast = [estimate(g, i, n=g.samples_n) for i in range(3)]
-    g.euler = estimate(g, g.rig, "Euler", 0.08, n=1)
+    g.pending = 0
+    key = (g.contract, g.plan_v, g.plan_h, g.samples_n, g.battery)
+    if key not in g.forecasts:
+        if len(g.forecasts) >= 16:
+            g.forecasts.pop(next(iter(g.forecasts)))
+        g.forecasts[key] = ([estimate(g, i, n=g.samples_n) for i in range(3)], {})
+    g.forecast, cache = g.forecasts[key]
+    if g.rig not in cache:
+        cache[g.rig] = estimate(g, g.rig, "Euler", 0.08, n=1)
+    g.euler = cache[g.rig]
 
 
 def remember(g):
@@ -220,6 +239,15 @@ def review(g):
 
 
 def key(g, k):
+    if g.console == "cost":
+        if k in (pg.K_ESCAPE, pg.K_g, pg.K_RETURN, pg.K_v):
+            g.console = "plan"
+        elif k == pg.K_m:
+            g.solver = "Euler" if g.solver == "RK4" else "RK4"
+            cost_curve(g)
+        elif k == pg.K_h:
+            g.step_index = (g.step_index + 1) % len(STEPS)
+        return
     if g.console == "practice":
         if k in (pg.K_ESCAPE, pg.K_v):
             g.console = "replay"
@@ -232,7 +260,9 @@ def key(g, k):
     if g.console:
         if k in (pg.K_ESCAPE, pg.K_v, pg.K_RETURN):
             if k == pg.K_ESCAPE and g.console == "plan":
-                g.plan_h, g.plan_v, g.contract, g.rig, g.samples_n, g.step_index = g.prior_plan
+                g.plan_h, g.plan_v, g.contract, g.rig, g.samples_n, g.step_index, g.solver = (
+                    g.prior_plan
+                )
                 configure(g, suggest=False)
             g.console = ""
             if g.mode in ("ready", "dock"):
@@ -256,6 +286,12 @@ def key(g, k):
             elif k in (pg.K_UP, pg.K_DOWN):
                 g.replay_speed = max(0.25, min(2, g.replay_speed * (2 if k == pg.K_UP else 0.5)))
             return
+        if k == pg.K_g:
+            if g.pending:
+                refresh(g)
+            g.console = "cost"
+            cost_curve(g)
+            return
         if k == pg.K_c:
             g.rig = (g.rig + 1) % 3
         elif k in (pg.K_LEFT, pg.K_RIGHT) and not g.locked:
@@ -267,15 +303,18 @@ def key(g, k):
             g.plan_v = max(7, min(14, g.plan_v + (1 if k == pg.K_d else -1)))
         elif k == pg.K_n:
             g.samples_n = 64 if g.samples_n == 32 else 32
+        elif k == pg.K_m:
+            g.solver = "Euler" if g.solver == "RK4" else "RK4"
+            return
         elif k == pg.K_h:
             g.step_index = (g.step_index + 1) % len(STEPS)
             return
         else:
             return
-        refresh(g)
+        g.pending = 0.14
         return
     if k == pg.K_v and g.mode in ("dock", "ready"):
-        g.prior_plan = (g.plan_h, g.plan_v, g.contract, g.rig, g.samples_n, g.step_index)
+        g.prior_plan = (g.plan_h, g.plan_v, g.contract, g.rig, g.samples_n, g.step_index, g.solver)
         g.console = "plan"
         refresh(g)
     elif k == pg.K_v and g.mode in ("result", "win", "lose"):
@@ -295,17 +334,63 @@ def heading(c, label, g):
     line(c, STEEL, 18, 39, 620, 39)
 
 
+def cost_curve(g):
+    a = copy(g)
+    a.target = g.order_ship
+    a.live = replace(g.cfg, speed=g.plan_v, altitude=g.plan_h, climb=0)
+    a.elapsed = g.forecast[g.rig]["t"]
+    a.x = g.plan_v * a.elapsed
+    ops.evaluate(a, STEPS, sim.trace(a, h=0.005))
+    g.preview = a.step_errors, a.costs, a.budget, a.epsilon
+
+
 def draw(g, c):
+    if g.console == "cost":
+        heading(c, "LAB   /   ANGGARAN KOMPUTASI", g)
+        err, cost, cap, eps = g.preview
+        txt(
+            c, f"{g.solver}   /   {sim.METHODS[g.rig]}   /   target < {eps:.5f} m", 23, 59, 16, GOLD
+        )
+        txt(
+            c,
+            "h (s)          Galat (m)           Relatif terhadap batas             Evaluasi",
+            26,
+            95,
+            12,
+            PALE,
+        )
+        for i, h in enumerate(STEPS):
+            y = 122 + 34 * i
+            if g.step_index == i:
+                box(c, "#1b4256", 17, y - 4, 605, 28)
+            color = MINT if err[i] < eps and cost[i] <= cap else RED
+            txt(c, f"{h:.3f}       {err[i]:.6f}", 26, y, 15, color)
+            box(c, STEEL, 231, y + 5, 225, 7)
+            box(c, color, 231, y + 5, min(225, 110 * err[i] / eps), 7)
+            line(c, WHITE, 341, y, 341, y + 17)
+            txt(c, f"{cost[i]} / {cap}", 480, y, 14, color)
+        txt(c, "Medali +15   Pilih h terbesar yang lolos dan kirim dengan aman.", 22, 263, 13, MINT)
+        txt(c, "Prakiraan datar. Manuver dapat mengubah galat saat lepas.", 22, 286, 13, PALE)
+        txt(c, "M Metode     H Langkah     G Kembali ke komputer", 22, 322, 14, WHITE)
+        return
     if g.console == "practice":
         a = g.sandbox
         a.draw(c)
-        box(c, "#112335", 0, 313, 640, 47)
-        txt(c, "LATIHAN    SPASI Lepas    L Ulang    V Kembali    Progres tetap", 26, 324, 14, GOLD)
+        box(c, "#112335", 0, 306, 640, 54)
+        message = "SPASI lepas  •  Progres tetap"
+        if a.mode in ("win", "lose", "result"):
+            message = "Hasil latihan" if a.release is not None else "Tanpa pelepasan"
+            if a.release is not None:
+                message += f"    {a.flight.energy:.1f} J    {a.radial:.2f} m"
+                if g.release is not None:
+                    message += f"    Δ {a.radial - g.radial:+.2f} m"
+        txt(c, message, 26, 310, 12, WHITE)
+        txt(c, "LATIHAN    L Ulang    V Kembali", 26, 331, 14, GOLD)
         return
     if g.console == "replay":
         replay(g, c)
         return
-    heading(c, "FLIGHT COMPUTER   /   05", g)
+    heading(c, "FLIGHT COMPUTER   /   06", g)
     panel(c, 16, 49, 608, 46)
     txt(c, CONTRACTS[g.contract] + "   +" + str(PAY[g.contract]), 29, 60, 16, GOLD)
     txt(c, RULES[g.contract], 203, 63, 12, WHITE)
@@ -318,6 +403,9 @@ def draw(g, c):
         13,
         WHITE,
     )
+    if g.pending:
+        txt(c, "Menghitung ulang lintasan dan sampel angin...", 26, 168, 15, GOLD)
+        return
     xs = (26, 152, 233, 321, 401, 480)
     for x, s in zip(xs, ("Alat", "Lepas", "Turun", "Energi", "Daya", "Peluang")):
         txt(c, s, x, 127, 12, PALE)
@@ -342,20 +430,29 @@ def draw(g, c):
     r = g.forecast[g.rig]
     span = r["span"]
     panel(c, 16, 225, 608, 58)
-    msg = f"Zona RK4   {span[0]:.2f} – {span[1]:.2f} s" if span else "Zona di luar jangkauan"
-    txt(c, msg, 26, 233, 13, MINT if span else RED)
+    msg = f"Zona posisi   {span[0]:.2f} – {span[1]:.2f} s" if span else "Zona di luar jangkauan"
+    txt(c, msg, 26, 233, 13, MINT if r["safe"] else RED)
     txt(c, f"Newton    Euler {g.euler['t']:.2f} s    RK4 {r['t']:.2f} s", 307, 233, 13, GOLD)
     txt(
         c,
-        "Angin sintetis, terbang datar. Peluang tidak mencakup rintangan.",
+        (
+            "Nominal aman"
+            if r["safe"]
+            else "ENERGI TINGGI"
+            if r["energy"] >= sim.limit(g)
+            else "DAYA KURANG"
+            if r["draw"] >= g.battery
+            else "CEK POSISI"
+        )
+        + "   /   Angin sintetis, datar tanpa rintangan",
         26,
         257,
         12,
-        PALE,
+        PALE if r["safe"] else RED,
     )
     txt(
         c,
-        "↑ ↓ Tinggi   A/D Laju   C Alat   N Sampel   H Langkah   ENTER Terapkan",
+        "↑↓ Tinggi  A/D Laju  C Alat  N Sampel  M Metode  H Langkah  ENTER",
         20,
         293,
         13,
@@ -363,7 +460,7 @@ def draw(g, c):
     )
     txt(
         c,
-        f"Tantangan galat < 0,10 m   /   h = {STEPS[g.step_index]:.3f} s     Kontrak berlaku satu level",
+        f"{g.solver}   h {STEPS[g.step_index]:g} s   Galat < {ops.tolerance(g):.4f} m   Maks {(480, 320, 520, 900, 720)[g.contract]} evaluasi   G Grafik",
         20,
         321,
         12,
@@ -459,14 +556,14 @@ def replay(g, c):
         13,
         MINT if g.hit else RED,
     )
-    best = next((v for v, e in zip(STEPS, g.step_errors) if e < 0.1), None)
-    hint = f"h terbesar {best:g} s" if best else "Perkecil langkah"
+    best = STEPS[g.best_step] if g.best_step is not None else None
+    hint = f"h terbaik {best:g}" if best else "Ganti metode"
     txt(
         c,
         ("Medali Akurasi" if g.medal else "Tantangan")
         + "   /   "
         + hint
-        + f"    Pilihan {STEPS[g.step_index]:g} s",
+        + f"   {g.solver} {g.step_errors[g.step_index]:.4f} m   {g.costs[g.step_index]}/{g.budget} eval",
         24,
         298,
         13,

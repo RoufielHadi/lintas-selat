@@ -9,6 +9,11 @@ from .delivery import BADGES, UPGRADES
 
 
 def init(g):
+    g.daily = 0
+    g.daily_best = {}
+    g.unique = set()
+    g.kits = 3
+    g.solver = "RK4"
     g.delivered = 0
     g.console = ""
     g.samples_n = 32
@@ -44,7 +49,9 @@ def init(g):
                 setattr(g, k, data[k])
         g.volume = min(g.volume, 10)
         g.assist = min(g.assist, 2)
-        for k in ("gear", "badges"):
+        if isinstance(data.get("daily_best"), dict):
+            g.daily_best = {k: v for k, v in data["daily_best"].items() if type(v) is int}
+        for k in ("gear", "badges", "unique"):
             if isinstance(data.get(k), list):
                 setattr(g, k, set(a for a in data[k] if isinstance(a, str)))
         if isinstance(data.get("checkpoints"), dict):
@@ -74,9 +81,15 @@ def persist(g):
                 "record_run",
                 "delivered",
                 "medals",
+                "daily_best",
             )
         }
-        tmp.write_text(json.dumps(dict(data, gear=sorted(g.gear), badges=sorted(g.badges))), "utf8")
+        tmp.write_text(
+            json.dumps(
+                dict(data, unique=sorted(g.unique), gear=sorted(g.gear), badges=sorted(g.badges))
+            ),
+            "utf8",
+        )
         tmp.replace(dest)
     except OSError:
         g.saved = False
@@ -97,17 +110,28 @@ FIELDS = (
 
 
 def checkpoint(g):
-    if g.endless:
+    if g.endless or g.daily:
         return
     if g.mode in ("win", "lose"):
         g.checkpoints.pop(g.mission.code, None)
     else:
         g.checkpoints[g.mission.code] = dict(
             {f: getattr(g, f) for f in FIELDS},
+            perfect=g.perfect,
             contract=g.contract,
             locked=g.locked,
             rotors=g.rotors.copy(),
         )
+    persist(g)
+
+
+def save_manual(g):
+    # Pembatalan menyelesaikan perjalanan dengan biaya penuh dan tanpa bonus.
+    if g.endless or g.daily:
+        return
+    cp = g.checkpoints[g.mission.code]
+    cost = min(g.battery, 2 * (4.5 - g.fx))
+    cp.update(hp=g.hp, battery=g.battery - cost, spent=g.spent + cost)
     persist(g)
 
 
@@ -145,7 +169,10 @@ def finish_leg(g, hit):
         if g.endless:
             g.round += 1
             g.record_run = max(g.record_run, g.round)
-    if g.endless:
+    if g.daily and g.mode == "win":
+        key = f"{g.daily}-{g.choice}"
+        g.daily_best[key] = max(g.daily_best.get(key, 0), g.score)
+    if g.endless or g.daily:
         persist(g)
     else:
         checkpoint(g)
@@ -186,7 +213,8 @@ def options(g):
 
 
 def restart(g):
-    g.checkpoints.pop(g.mission.code, None)
+    if not (g.daily or g.endless):
+        g.checkpoints.pop(g.mission.code, None)
     persist(g)
     g.begin(g.mission.index)
 
@@ -253,6 +281,7 @@ def return_tick(g, dt):
     if g.back_ok and ((1.5 < g.fx < 1.95 and g.back_h < 13) or g.battery <= 0):
         g.hp = max(1, g.hp - 15)
         g.back_ok = False
+        save_manual(g)
     if g.fx >= 4.5:
         if g.back_ok and g.back_h <= 3:
             g.score += 25

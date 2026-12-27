@@ -230,7 +230,7 @@ def parcel(c, x, y, p=1):
         box(c, col, x + u * p, y + v * p, w * p, h * p)
 
 
-def drone(c, x, y, t, loaded=True, p=1):
+def drone(c, x, y, t, loaded=True, p=1, health=None):
     """Empat rotor dengan dua fase putar, lampu dan dudukan kargo."""
 
     def rect(color, u, v, w, h):
@@ -241,7 +241,10 @@ def drone(c, x, y, t, loaded=True, p=1):
             u = side * (14 + j * 7)
             v = -23 + j * 5
             line(c, INK, x, y - 12 * p, x + u * p, y + (v + 2) * p, p * 3)
-            r = round(2 + abs(math.sin(37 * t + side + j)) * 8)
+            rpm = (35 + side + 2 * j) * (
+                0.3 + 0.007 * health[2 * j + int(side > 0)] if health else 1
+            )
+            r = round(2 + abs(math.sin(rpm * t + side + j)) * 8)
             rect(INK, u - r, v - 2, r * 2 + 1, 1)
             rect("#b6dbdf", u - r, v - 3, r * 2 + 1, 1)
             rect(INK, u - 2, v - 1, 5, 5)

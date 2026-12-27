@@ -317,13 +317,12 @@ class Game(Voyage):
             if self.mission:
                 # Integrasi trapesium untuk daya dengan muatan dan angin depan.
                 def power(speed):
-                    return (
-                        1.48
-                        + 0.013 * speed**2
-                        + 0.5 * self.cfg.mass
-                        + 0.6 * abs(climb)
-                        + 0.5 * abs(self.throttle)
-                        + 0.08 * max(0, -self.wind - self.weather.breeze(self.elapsed))
+                    return delivery.power(
+                        speed,
+                        self.cfg.mass,
+                        self.wind + self.weather.breeze(self.elapsed),
+                        climb,
+                        self.throttle,
                     )
 
                 draw = d * (power(u) + power(v)) / 2 * (1 + 0.3 * wear)
@@ -341,6 +340,10 @@ class Game(Voyage):
         if self.paused:
             return
         if self.console:
+            if self.console == "plan" and self.pending:
+                self.pending = max(0, self.pending - dt)
+                if not self.pending:
+                    dispatch.refresh(self)
             if self.console == "practice":
                 if self.sandbox.mode in ("run", "drop"):
                     self.sandbox.update(dt)

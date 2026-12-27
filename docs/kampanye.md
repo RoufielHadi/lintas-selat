@@ -1,6 +1,6 @@
-# Lintas Selat 5.1 — Rute Nusantara
+# Lintas Selat 6.0 — Rute Nusantara
 
-Panduan eksperimen dan permainan versi 5.1. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
+Panduan eksperimen dan permainan versi 6.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
 
 ## Lokasi dan tantangan
 
@@ -47,7 +47,7 @@ Di dermaga, V membuka Flight Computer. Pemain memilih kontrak sebelum lepas land
 
 Pangkat Cadet berubah menjadi Junior Pilot, Cargo Pilot, Senior Pilot dan Maritime Specialist setelah 10, 30, 60 dan 100 pengiriman sukses. Master of Nusantara diperoleh sesudah menuntaskan seluruh 36 level. Profil 4.x tetap terbaca. Penghitung kiriman baru dimulai dari nol bila data lama tidak memuat jumlah tersebut.
 
-Tombol H memilih langkah RK4 0,20, 0,10, 0,05 atau 0,025 s. Untuk mendapat medali, pilih langkah terbesar yang memberi galat jarak kurang dari 0,10 m terhadap acuan pusat dek pada langkah 0,005 s dan selesaikan kiriman. Ini terpisah dari langkah grafik perbandingan 0,05 s.
+Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memilih Euler atau RK4 dan **H** untuk mengubah langkah. G kembali ke komputer dan Enter menerapkan pilihan. Penanda emas saat terbang menunjukkan prediksi yang dipilih. Lintasan bantuan dan perhitungan kontak tetap terpisah. Medali memberi 15 poin untuk kiriman berhasil dengan langkah terbesar yang memenuhi toleransi dan anggaran evaluasi. Uji ulang bila manuver mengubah kondisi pelepasan.
 
 ## Aturan dan progres
 
@@ -55,11 +55,20 @@ Paket rapuh (obat, elektronik, level 3 dan 12) rusak mulai 89 kali massa dalam j
 
 Untuk jarak dua sumbu d dan radius R, skor dasar 100 − round(50d/R) ditambah 10(n−1) untuk keberhasilan beruntun ke-n. Bonus presisi 10 poin untuk paket utuh pada |d| < 0,25 m. Goresan mengurangi 15 poin. Bantuan lintasan atau minimal memberi 10 atau 20 poin tambahan bila pelepasan otomatis mati. Satu bintang diperoleh saat selesai, dua jika gagal paling banyak sekali, tiga jika tanpa gagal dan rata-rata skor pada penyelesaian minimal 85. Imbalan mengikuti kontrak. Bonus dihitung sebelum pemberian bintang.
 
-Buka bengkel di peta dengan B. Harga baterai 150, motor 200, stabilizer 250, navigasi 300, pengait 175, parasut 225 dan rangka 275 koin. Y menampilkan tujuh pencapaian. E memulai Endless dengan rangkaian level, skor kumulatif dan rekor putaran. N mengubah posisi rintangan secara deterministik. Profil pilot ada di pilot4.json dan bintang di campaign.json. Hanya hasil kiriman yang selesai disimpan. R mengulang level dan menghapus checkpoint setelah konfirmasi.
+Buka bengkel di peta dengan B. Harga baterai 150, motor 200, stabilizer 250, navigasi 300, pengait 175, parasut 225 dan rangka 275 koin. Y menampilkan tujuh pencapaian. E memulai Survival dengan rangkaian level, skor kumulatif dan rekor putaran. N mengubah posisi rintangan secara deterministik. Profil pilot ada di pilot4.json dan bintang di campaign.json. Hanya hasil kiriman yang selesai disimpan. R mengulang level dan menghapus checkpoint setelah konfirmasi.
 
-Daya berkurang selama penerbangan. Di dermaga B menjalankan servis selama 1,6 detik. Jika baterai di bawah 48 unit (60 di Ambon), isi ulang sebelum memuat. Kembali otomatis menggunakan enam unit. Pulang manual dapat menambah 25 poin jika berhasil melintasi tiang dan mendarat. Lihat [laporan bagian 12–14](laporan.md) untuk pengujian kontrol, integrasi daya dan regresi.
+Daya berkurang selama penerbangan. Di dermaga B menjalankan servis selama 1,6 detik. Jika baterai di bawah 48 unit (60 di Ambon), isi ulang sebelum memuat. Kembali otomatis menggunakan enam unit. Pulang manual dapat menambah 25 poin jika berhasil melintasi tiang dan mendarat. Lihat [laporan bagian 3 dan 4](laporan.md) untuk pengujian kontrol, integrasi daya dan regresi.
 
 Sesudah misi, V menampilkan lintasan atau alasan gagal sebelum pelepasan. P menjeda, panah menggeser waktu dan mengubah laju. L mengulang bagian akhir penerbangan tanpa mengubah progres. Kesalahan kapal memicu petunjuk T. Grafik Tab memeriksa sasaran, radius dua sumbu, permukaan, energi dan daya.
+
+- **D di peta** membuka tantangan berdasarkan tanggal lokal dan tingkat. Rekor disimpan terpisah dari bintang kampanye.
+- **E di peta** membuka Survival dengan tiga servis. Dua kiriman sempurna beruntun memberi satu servis tambahan, begitu juga saat pindah pelabuhan. Maksimum empat servis. Jika daya tidak cukup untuk memuat kiriman berikutnya dan servis habis, putaran berakhir.
+- **Q di Labuan Bajo** memindai sekoci saat drone berada pada jarak 9–35 m dari dermaga. Antar kit SAR untuk bonus 30 poin.
+- **Konvoi** bermanuver di Bitung dan Tanjung Perak setelah tiga detik. Pilih lajur pesanan dengan T. Final memberi tambahan 20 poin untuk kiriman tanpa benturan.
+- **Express** menggeser dek 3 m mendekat dan mengurangi tenggat 0,5 s. Bonus 25 jika waktu terbang hingga lepas ditambah servis tidak melebihi 6,6 s per kiriman secara kumulatif. **Medical** dan Benoa memberi bonus 20 bila peti utuh atau sempurna tiba dalam 10 detik. **Precision** menggerakkan sasaran, dengan bonus 30 untuk radius 0,15 m dan 10 untuk radius 0,45 m di luar pusat.
+- Kombo sempurna menambah 15 poin per mata rantai sejak kiriman kedua. Total karier mencakup pengulangan. Penghitung unik mencatat nomor kiriman kampanye yang berhasil sejak versi 6.0.
+
+Saat pulang manual, keluar ke peta tetap memotong biaya perjalanan penuh (maksimal 9 unit) dan mempertahankan kerusakan yang sudah terjadi.
 
 ## Cakupan uji
 

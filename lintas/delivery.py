@@ -53,6 +53,17 @@ BADGES = (
 )
 
 
+def power(speed, mass, wind, climb=0, throttle=0):
+    return (
+        1.48
+        + 0.013 * speed**2
+        + 0.5 * mass
+        + 0.6 * abs(climb)
+        + 0.5 * abs(throttle)
+        + 0.08 * max(0, -wind)
+    )
+
+
 def canopy(t):
     u = min(1, max(0, (t - 0.32) / 0.48))
     return u * u * (3 - 2 * u)
@@ -90,8 +101,11 @@ class Path:
 
 def station(g, ship, t):
     """Pusat dek x, z dan kecepatan memanjang. Kapal kedua bergerak relatif."""
-    x = g.route.ship(t)
-    v = g.ship_v
+    from .ops import movement
+
+    dx, dv = movement(g, ship, t)
+    x = g.route.ship(t) + dx
+    v = g.ship_v + dv
     # Kapal bermanuver di jalur sempit.
     if g.mission.index in (6, 9, 11):
         x += 0.95 * (1 - cos(1.3 * t))
@@ -245,10 +259,9 @@ def launch_load(g):
     reference = trace(g, h=0.005)
     g.chart_errors = [abs(q.distance - reference.distance) for q in g.chart]
     from .dispatch import STEPS
+    from .ops import evaluate
 
-    errors = [abs(trace(g, "RK4", step).distance - reference.distance) for step in STEPS]
-    g.step_errors = errors
-    g.medal = next((i for i, v in enumerate(errors) if v < 0.1), -1) == g.step_index
+    evaluate(g, STEPS, reference)
     g.mode = "drop"
     g.fx = 0
     if g.rig == 2:

@@ -1,0 +1,96 @@
+"""Aturan misi khusus, tantangan integrator dan penghargaan pilot."""
+
+from datetime import date
+from math import cos, sin
+
+from . import delivery
+
+
+def daily(g, today=None):
+    day = (today or date.today()).toordinal()
+    g.daily = day
+    g.begin((day + 5 * g.choice) % 12)
+
+
+def briefing(g):
+    if g.endless:
+        return f"Survival  {g.round + 1}    Servis tersisa {g.kits}"
+    if g.daily:
+        return "Harian   " + date.fromordinal(g.daily).isoformat()
+    return (
+        "Prioritas obat"
+        if g.contract == 2
+        else {
+            1: "Darurat medis",
+            4: "SAR • Q pindai sekoci",
+            6: "Konvoi berganti posisi",
+            11: "Final • Selat badai",
+        }.get(g.mission.index, delivery.TITLES[g.mission.index])
+    )
+
+
+def movement(g, ship, t):
+    # Pergeseran sepanjang jalur dan turunan analitiknya.
+    x = v = 0
+    if g.contract == 1:
+        x -= 3.0
+    if g.contract == 4:
+        x += 0.72 * sin(1.7 * t + g.phase)
+        v += 1.224 * cos(1.7 * t + g.phase)
+    if g.mission.index in (4, 6, 11) and t > 3:
+        amp = (0.65 if g.mission.index == 4 else (1.65 if g.mission.index == 11 else 1.25)) * (
+            1 if ship else -1
+        )
+        x += amp * (1 - cos(0.88 * (t - 3)))
+        v += amp * 0.88 * sin(0.88 * (t - 3))
+    return x, v
+
+
+def tolerance(g):
+    return (
+        (0.26, 0.19, 0.17, 0.16, 0.12)
+        if g.solver == "Euler"
+        else (0.012, 0.006, 0.004, 0.003, 0.002)
+    )[g.contract] / (1 + 0.5 * (g.choice - 1) + 0.15 * (g.mission.index % 3))
+
+
+def evaluate(g, steps, reference):
+    # Anggaran evaluasi turunan, terpisah dari integrator kontak.
+    g.epsilon = tolerance(g)
+    g.budget = (480, 320, 520, 900, 720)[g.contract]
+    paths = [delivery.trace(g, g.solver, h) for h in steps]
+    g.step_errors = [abs(q.distance - reference.distance) for q in paths]
+    g.costs = [(len(q.states) - 1) * (4 if g.solver == "RK4" else 1) for q in paths]
+    g.best_step = next(
+        (
+            i
+            for i, (e, c) in enumerate(zip(g.step_errors, g.costs))
+            if e < g.epsilon and c <= g.budget
+        ),
+        None,
+    )
+    g.medal = g.best_step == g.step_index
+
+
+def bonus(g, hit):
+    g.bonus = 0
+    if not hit:
+        g.perfect = 0
+        return
+    g.perfect = g.perfect + 1 if g.quality == "Sempurna" and not g.passed else 0
+    g.bonus = 15 * max(0, g.perfect - 1) + 15 * int(g.medal)
+    if g.contract == 4:
+        g.bonus += 30 if g.radial <= 0.15 else 10 if g.radial <= 0.45 else 0
+    if g.contract == 1 and g.flight_seconds <= 6.6 * g.leg:
+        g.bonus += 25
+    if (g.contract == 2 or g.mission.index == 1) and g.elapsed <= 10 and g.quality != "Tergores":
+        g.bonus += 20
+    if g.mission.index == 4 and g.scanned:
+        g.bonus += 30
+    if g.mission.index == 11 and not g.passed:
+        g.bonus += 20
+    if g.endless and g.perfect == 2:
+        g.kits = min(4, g.kits + 1)
+    g.score += g.bonus
+    if not g.endless and not g.daily:
+        g.unique.add(f"{g.mission.code}-{g.leg}")
