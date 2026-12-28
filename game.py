@@ -22,6 +22,36 @@ def main():
         ok = game.mode == "about" and portrait() is not None
         pg.quit()
         raise SystemExit(0 if ok else 1)
+    if "--check-global" in sys.argv:
+        from lintas.voyage import STARTS
+
+        canvas = pg.Surface((640, 360))
+        for j, i in enumerate(STARTS):
+            game = Game()
+            game.board(1)
+            for _ in range(j):
+                game.key(pg.K_TAB)
+            game.draw(canvas)
+            game.key(pg.K_RETURN)
+            game.draw(canvas)
+            if game.mode != "dock" or game.mission.index != i:
+                raise SystemExit(1)
+            game.key(pg.K_v)
+            game.draw(canvas)
+        pg.quit()
+        return
+    if "--check-asia" in sys.argv:
+        game = Game()
+        canvas = pg.Surface((640, 360))
+        game.board(1)
+        game.draw(canvas)
+        game.key(pg.K_TAB)
+        game.draw(canvas)
+        game.key(pg.K_RETURN)
+        game.draw(canvas)
+        ok = game.mode == "dock" and game.mission.index == 12
+        pg.quit()
+        raise SystemExit(0 if ok else 1)
     if "--smoke-test" in sys.argv:
         game = Game()
         canvas = pg.Surface((640, 360))
@@ -57,9 +87,10 @@ def main():
     )
     window = pg.display.set_mode((width, width * 9 // 16))
     canvas = pg.Surface((640, 360))
-    pg.display.set_caption("Lintas Selat 9.0 — Nusantara Express")
+    pg.display.set_caption("Lintas Selat 10.0 — Global Express")
     clock = pg.time.Clock()
     game = Game(save=True)
+    game.interactive = True
     audio = Audio()
     fullscreen = False
     previous = None

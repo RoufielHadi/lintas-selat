@@ -333,7 +333,9 @@ class Audio:
             *[v for k, v in self.servo.items() if k != 4.5],
         ):
             sound.set_volume(0)
-            sound.play(-1)
+            channel = sound.play(-1)
+            if sound is self.motor:
+                self.rotor_channel = channel
         self.deployed = False
         self.previous = {}
         self.announced = set()
@@ -431,10 +433,17 @@ class Audio:
         sky = getattr(g, "sky", g.mission.sky) if at_sea else 0
         levels = {
             "winch": 0.42 if g.mission and g.mode == "drop" and g.rig == 2 else 0,
-            "ocean": 0.14 if at_sea else 0,
+            "ocean": (0.12 + 0.03 * sky + 0.012 * min(5, abs(getattr(g, "wind", 0))))
+            if at_sea
+            else 0,
             "rain": 0.20 if sky == 1 else 0,
             "storm": 0.25 if sky == 2 else 0,
         }
+        if flying and active and getattr(self, "rotor_channel", None):
+            pan = max(-0.55, min(0.55, (getattr(g, "x", 0) - 32) / 72))
+            if g.mode == "return":
+                pan = -pan
+            self.rotor_channel.set_volume(1 - max(0, pan), 1 + min(0, pan))
         if sky == 2:
             levels["rain"] = 0.12
         clock = getattr(g, "clock", 0)
@@ -485,7 +494,13 @@ class Audio:
             mark = (port, int(clock // period))
             if mark != self.harbor_mark and 2.2 <= clock % period <= 2.38:
                 self.harbor_mark = mark
-                event = "gantry" if port in (0, 2, 11) else "chain" if port in (3, 5, 8) else "gull"
+                event = (
+                    "gantry"
+                    if port in (0, 2, 11, 12, 13)
+                    else "chain"
+                    if port in (3, 5, 8, 14, 16)
+                    else "gull"
+                )
                 play_at(event, ambient * 0.32, 0.52 if mark[1] % 2 else -0.52)
             if g.mode == "load" and getattr(g, "fx", 0) >= getattr(g, "load_time", 1) * 0.62:
                 once("chain", fx * 0.65, 0)

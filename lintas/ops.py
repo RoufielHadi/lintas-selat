@@ -36,12 +36,16 @@ def briefing(g):
 def movement(g, ship, t):
     # Pergeseran sepanjang jalur dan turunan analitiknya.
     x = v = 0
+    if g.mission.index >= 18:
+        from .navigation import maneuver
+
+        x, v = maneuver(t)
     if g.contract == 1:
         x -= 3.0
     if g.contract == 4:
         x += 0.72 * sin(1.7 * t + g.phase)
         v += 1.224 * cos(1.7 * t + g.phase)
-    if g.mission.index in (4, 6, 11) and t > 3:
+    if g.mission.index in (4, 6, 11, 14, 17) and t > 3:
         amp = (0.65 if g.mission.index == 4 else (1.65 if g.mission.index == 11 else 1.25)) * (
             1 if ship else -1
         )

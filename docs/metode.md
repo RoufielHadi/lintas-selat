@@ -1,6 +1,16 @@
 # Model pengiriman dan arsitektur
 
-## Versi 9.0
+## Navigasi Global Express 10.0
+
+Uji dek menghitung keberhasilan bersyarat setelah melewati rintangan. Z menambah galat posisi normal σ=0,16 m, gangguan angin normal σ=0,15 m/s serta selisih waktu tombol seragam ±0,065 s. Sampel memakai benih sama antaralat. Indikator jalur memeriksa rintangan pada 60 Hz. Sisa pulang = daya awal − prediksi konsumsi − 6 unit. Konsumsi adalah perkiraan terbang datar.
+
+O menguji 12 pasangan tinggi (12, 16, 19, 21 m) dan laju (9, 11, 13 m/s) dengan RK4 langkah 0,08 s dan empat sampel per kandidat. Setelah menyaring konflik, energi, batas dek dan daya, urutkan menurut peluang lalu biaya daya. Komputer menghitung kembali pilihan memakai metode dan banyak sampel pemain. Hasil dapat berbeda dari peringkat awal. Tidak ada jaminan optimum kontinu.
+
+Pada pelabuhan 19–30, spline kubik alami menambah simpangan 0, +0,28, 0, −0,28, 0 m setiap empat detik. Turunan spline mengubah kecepatan dek. Di luar interval 0–16 s simpangan dinolkan. Sensor buatan memakai regresi y = ax + b pada lima titik angin dan filter Kalman skalar dengan Q=0,0004 dan R=0,04 pada 12 bacaan laju kapal. Instrumen menampilkan estimasi awal, sementara kontak memakai model gerak.
+
+Lab menyertakan Dormand–Prince 5(4) pada dx/dt = v dan dv/dt = k(w−v). Terima langkah bila norma selisih dua orde ≤ 10⁻⁷. Untuk kecepatan tetap angin w, bandingkan x(2) dengan 2w + (v₀−w)(1−exp(−2k))/k. [Data](../bukti/data/navigasi100.csv) berasal dari python uji_global.py.
+
+## Mekanik sejak versi 9.0
 
 Dalam model winch, panjang tali L = 1 + vt. Pilihan v memengaruhi redaman 2v/L, proyeksi posisi, kecepatan dan energi benturan. [Eksperimen](../bukti/data/winch70.csv) membandingkan tiga laju pada keadaan lepas yang sama. Jarak dihitung terhadap posisi awal peti. Permukaan nominal mengikuti pusat dek. Untuk benturan fisik, alas peti harus berada seluruhnya di atas dek. Setengah lebarnya 0,14–0,26 m sesuai jenis muatan. Kabin dan kontainer menggunakan margin yang sama. Ukuran ini asumsi desain.
 

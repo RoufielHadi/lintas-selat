@@ -55,10 +55,17 @@ def run(job):
 
 
 if __name__ == "__main__":
-    jobs = [(d, i, k) for d in range(1, 4) for i in range(12) for k in range(5)]
+    asia = "--asia" in sys.argv
+    world = "--global" in sys.argv
+    ports = range(30) if world else range(12, 18) if asia else range(12)
+    jobs = [(d, i, k) for d in range(1, 4) for i in ports for k in range(5)]
     with ProcessPoolExecutor(4) as pool:
         rows = [r for group in pool.map(run, jobs) for r in group]
-    with (ROOT / "data" / "kontrak60.csv").open("w", newline="") as f:
+    with (
+        ROOT
+        / "data"
+        / ("kontrak_global100.csv" if world else "kontrak_asia90.csv" if asia else "kontrak60.csv")
+    ).open("w", newline="") as f:
         csv.writer(f).writerows(
             [
                 [
@@ -85,5 +92,7 @@ if __name__ == "__main__":
             print(r)
     wins = sum(r[-1] == "win" for r in rows)
     print(wins, len(rows))
-    if wins != 180 or len(rows) != 585:
+    if (wins, len(rows)) != ((450, 1445) if world else (90, 280) if asia else (180, 585)) or any(
+        r[-2] != "OK" for r in rows
+    ):
         sys.exit(1)

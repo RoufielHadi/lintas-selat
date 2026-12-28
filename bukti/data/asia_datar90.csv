@@ -1,0 +1,7 @@
+level,lokasi,peluang_dek,aman_nominal,waktu_saran,waktu_akhir,diterima,alasan
+13,Singapura,1.0,True,5.9991376152334945,1.7029999999999992,False,Burung! Naik atau turun
+14,Laem Chabang,1.0,True,5.142503223431678,1.780999999999999,False,Tiang! Terbang tinggi
+15,Da Nang,0.5,True,6.790254305207678,1.754999999999999,False,Kabel! Terbang rendah
+16,Manila,1.0,True,6.630892816296608,1.715999999999999,False,Burung! Naik atau turun
+17,Busan,1.0,True,6.577835417987637,1.793999999999999,False,Kabel! Terbang rendah
+18,Yokohama,1.0,True,6.884262964665961,1.7029999999999992,False,Burung! Naik atau turun

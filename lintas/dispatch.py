@@ -1,5 +1,6 @@
 """Kontrak, analisis sebelum terbang dan putar ulang lintasan."""
 
+from concurrent.futures import ThreadPoolExecutor
 from copy import copy, deepcopy
 from dataclasses import replace
 from math import hypot
@@ -7,7 +8,7 @@ from random import Random
 
 import pygame as pg
 
-from . import controls, ops
+from . import controls, navigation, ops
 from . import delivery as sim
 from .art import GOLD, MINT, RED, WHITE, box, line, panel, txt
 from .menus import PALE, STEEL
@@ -109,15 +110,27 @@ def estimate(g, rig, method="RK4", step=0.08, n=32, *, sample_seed=None):
     rng = Random(g.seed_leg if sample_seed is None else sample_seed)
     spread = (0.8, 1.8, 3.5)[a.sky]
     hits = 0
+    sensors = Random((g.seed_leg if sample_seed is None else sample_seed) + 134)
     for _ in range(n):
         a.wind = g.wind + rng.uniform(-spread, spread)
-        err, q = trial(t, True)
+        # Galat posisi drone dan jitter tombol. Bandingkan dengan sampel sama antaralat.
+        when = t
+        if getattr(g, "multi", False):
+            when += sensors.uniform(-0.065, 0.065)
+            a.wind += sensors.gauss(0, 0.15)
+            a.elapsed = when
+            a.x = v * when + sensors.gauss(0, 0.16)
+            q = sim.trace(a, method, step, True)
+            err = q.offset(a.route, when)
+        else:
+            err, q = trial(t, True)
         hits += int(
             q.ship_id == a.order_ship
             and q.surface == "Dek"
             and hypot(err, q.lateral) <= a.radius
             and q.energy < sim.limit(a)
             and cost(q) < g.battery
+            and lo <= when <= hi
             and not a.restricted()
         )
     return dict(
@@ -141,14 +154,52 @@ def estimate(g, rig, method="RK4", step=0.08, n=32, *, sample_seed=None):
     )
 
 
+_worker = ThreadPoolExecutor(max_workers=1)
+
+
+def cancel(g):
+    if getattr(g, "forecast_job", None):
+        g.forecast_job.cancel()
+        g.forecast_job = None
+
+
+def poll(g):
+    job = getattr(g, "forecast_job", None)
+    if job and job.done():
+        a = job.result()
+        g.forecast_job = None
+        for field in (
+            "active",
+            "euler",
+            "rk",
+            "forecast_cache",
+            "forecasts",
+            "preview",
+            "dp_reference",
+        ):
+            if hasattr(a, field):
+                setattr(g, field, getattr(a, field))
+
+
 def refresh(g):
     g.pending = 0
-    key = (g.payout, g.contract, g.plan_v, g.plan_h, g.samples_n, g.battery)
+    cancel(g)
+    if getattr(g, "interactive", False):
+        a = copy(g)
+        a.forecasts = {k: dict(v) for k, v in g.forecasts.items()}
+        g.forecast_job = _worker.submit(calculate, a)
+    else:
+        calculate(g)
+
+
+def calculate(g):
+    key = (g.payout, g.contract, g.plan_v, g.plan_h, g.samples_n, g.battery, g.multi, g.hp)
     if key not in g.forecasts:
         if len(g.forecasts) >= 16:
             g.forecasts.pop(next(iter(g.forecasts)))
-        g.forecasts[key] = ([estimate(g, i, n=g.samples_n) for i in range(3)], {})
-    g.forecast, cache = g.forecasts[key]
+        g.forecasts[key] = {}
+    cache = g.forecasts[key]
+    g.forecast_cache = cache
     step = STEPS[g.step_index]
     active = (g.solver, step)
     if active not in cache:
@@ -161,6 +212,10 @@ def refresh(g):
     g.euler, g.rk = (
         (cache[compare], g.active[g.rig]) if other == "Euler" else (g.active[g.rig], cache[compare])
     )
+
+    if g.console == "cost":
+        cost_curve(g)
+    return g
 
 
 def remember(g):
@@ -255,11 +310,9 @@ def key(g, k):
         elif k == pg.K_m:
             g.solver = "Euler" if g.solver == "RK4" else "RK4"
             refresh(g)
-            cost_curve(g)
         elif k == pg.K_h:
             g.step_index = (g.step_index + 1) % len(STEPS)
             refresh(g)
-            cost_curve(g)
         return
     if g.console == "practice":
         if k in (pg.K_ESCAPE, pg.K_v):
@@ -273,10 +326,18 @@ def key(g, k):
     if g.console:
         if k in (pg.K_ESCAPE, pg.K_v, pg.K_RETURN):
             if k == pg.K_ESCAPE and g.console == "plan":
-                g.plan_h, g.plan_v, g.contract, g.rig, g.samples_n, g.step_index, g.solver = (
-                    g.prior_plan
-                )
+                (
+                    g.plan_h,
+                    g.plan_v,
+                    g.contract,
+                    g.rig,
+                    g.samples_n,
+                    g.step_index,
+                    g.solver,
+                    g.multi,
+                ) = g.prior_plan
                 configure(g, suggest=False)
+            cancel(g)
             g.console = ""
             if g.mode in ("ready", "dock"):
                 g.cfg = g.live = replace(g.live, speed=g.plan_v, altitude=g.plan_h)
@@ -299,15 +360,25 @@ def key(g, k):
             elif k in (pg.K_UP, pg.K_DOWN):
                 g.replay_speed = max(0.25, min(2, g.replay_speed * (2 if k == pg.K_UP else 0.5)))
             return
+        if k == pg.K_o:
+            pair = navigation.optimize(g)
+            g.no_flat = pair is None
+            if pair:
+                g.plan_h, g.plan_v = pair
+            refresh(g)
+            return
+        if k == pg.K_z:
+            g.multi = not g.multi
+            refresh(g)
+            return
         if k == pg.K_i:
             g.engineer = not g.engineer
             return
         if k == pg.K_g:
-            if g.pending:
-                refresh(g)
             g.console = "cost"
-            cost_curve(g)
+            refresh(g)
             return
+        g.no_flat = False
         if k == pg.K_c:
             g.rig = (g.rig + 1) % 3
         elif k in (pg.K_LEFT, pg.K_RIGHT) and not g.locked:
@@ -332,8 +403,18 @@ def key(g, k):
         g.pending = 0.14
         return
     if k == pg.K_v and g.mode in ("dock", "ready"):
-        g.prior_plan = (g.plan_h, g.plan_v, g.contract, g.rig, g.samples_n, g.step_index, g.solver)
+        g.prior_plan = (
+            g.plan_h,
+            g.plan_v,
+            g.contract,
+            g.rig,
+            g.samples_n,
+            g.step_index,
+            g.solver,
+            g.multi,
+        )
         g.console = "plan"
+        g.no_flat = False
         refresh(g)
     elif k == pg.K_v and g.mode in ("result", "win", "lose"):
         g.replay_end = max(q.t for q in [*g.chart, g.flight]) if g.release is not None else 0
@@ -356,6 +437,7 @@ def cost_curve(g):
     a = copy(g)
     a.target = g.order_ship
     a.live = replace(g.cfg, speed=g.plan_v, altitude=g.plan_h, climb=0)
+    g.dp_reference = navigation.adaptive(g.plan_v, g.wind, a.live.drag, 2)
     a.elapsed = g.active[g.rig]["t"]
     a.x = g.plan_v * a.elapsed
     ops.evaluate(a, STEPS, sim.trace(a, h=0.005))
@@ -363,6 +445,11 @@ def cost_curve(g):
 
 
 def draw(g, c):
+    if getattr(g, "forecast_job", None) or g.pending and g.console == "plan":
+        heading(c, "KOMPUTER   /   SIMULASI", g)
+        txt(c, f"Menghitung {g.samples_n} sampel per alat …", 26, 168, 15, GOLD)
+        controls.draw(g, c)
+        return
     if g.console == "cost":
         heading(c, "LAB   /   ANGGARAN KOMPUTASI", g)
         err, cost, cap, eps = g.preview
@@ -399,7 +486,7 @@ def draw(g, c):
         txt(c, "Medali +15   Pilih h terbesar yang lolos. Lepas manual.", 22, 263, 13, MINT)
         txt(
             c,
-            "Garis hijau = toleransi. Batang dibatasi 1 m. Gunakan angka untuk galat kecil.",
+            f"RK45 horizontal 2 s tanpa kanopi   {g.dp_reference[0]:.5f} m   /   {g.dp_reference[1]} evaluasi",
             22,
             286,
             13,
@@ -472,23 +559,7 @@ def draw(g, c):
     msg = f"Zona posisi   {span[0]:.2f} – {span[1]:.2f} s" if span else "Zona di luar jangkauan"
     txt(c, msg, 26, 233, 13, MINT if r["safe"] else RED)
     txt(c, f"Newton    Euler {g.euler['t']:.2f} s    RK4 {g.rk['t']:.2f} s", 307, 233, 13, GOLD)
-    txt(
-        c,
-        (
-            "Nominal aman"
-            if r["safe"]
-            else "ENERGI TINGGI"
-            if r["energy"] >= sim.limit(g)
-            else "DAYA KURANG"
-            if r["draw"] >= g.battery
-            else "CEK POSISI"
-        )
-        + "   /   Angin sintetis, datar tanpa rintangan",
-        26,
-        257,
-        12,
-        PALE if r["safe"] else RED,
-    )
+    warning(c, g)
     controls.draw(g, c)
     txt(c, "I  Mode pilot", 505, 321, 13, MINT)
     txt(
@@ -603,3 +674,18 @@ def replay(g, c):
         GOLD,
     )
     controls.draw(g, c)
+
+
+def warning(c, g):
+    msg, reserve, risk = navigation.advice(g)
+    if getattr(g, "no_flat", False):
+        msg = "Tanpa solusi datar • manuver"
+    txt(c, msg, 23, 256, 12, RED if risk else MINT)
+    txt(
+        c,
+        f"Pulang {reserve:+.1f}   Z " + ("Multi" if g.multi else "Angin") + "   O Optimasi",
+        339,
+        256,
+        12,
+        GOLD,
+    )

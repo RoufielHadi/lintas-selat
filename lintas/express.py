@@ -1,4 +1,4 @@
-"""Nusantara Express: akademi, armada dan instrumen pilot."""
+"""Global Express: akademi, armada dan instrumen pilot."""
 
 from math import sin, sqrt
 
@@ -39,7 +39,7 @@ def dashboard(g, c):
     txt(c, "Alat", 28, 125, 12)
     txt(c, "Lepas", 223, 125, 12)
     txt(c, "Sisa daya", 338, 125, 12)
-    txt(c, "Uji berhasil", 472, 125, 12)
+    txt(c, "Uji dek", 472, 125, 12)
     for i, r in enumerate(rows):
         y = 144 + i * 26
         col = MINT if r["safe"] else RED
@@ -55,7 +55,7 @@ def dashboard(g, c):
         txt(c, ("›  " if i == g.rig else "   ") + METHODS[i], 25, y + 4, 14, WHITE)
         txt(
             c,
-            "Saran" if i == best and r["safe"] else "Risiko" if not r["safe"] else "Aman",
+            "Saran" if i == best and r["safe"] else "Risiko" if not r["safe"] else "Dek OK",
             155,
             y + 4,
             12,
@@ -76,9 +76,11 @@ def dashboard(g, c):
         14,
         GOLD,
     )
-    txt(c, "Angin simulasi • Terbang datar, belum memperhitungkan rintangan.", 24, 256, 12)
+    from .dispatch import warning
+
+    warning(c, g)
     controls.draw(g, c)
-    txt(c, "Pilih baris alat untuk membandingkan risiko.", 22, 323, 13)
+    txt(c, "Uji dek mengasumsikan drone lolos rintangan.", 22, 323, 12)
     txt(c, "I   Mode teknis", 495, 323, 13, MINT)
 
 
@@ -86,7 +88,7 @@ def academy(g, c):
     sea(c, 2, g.clock, 0)
     panel(c, 37, 18, 566, 324, INK, "#be9452")
     txt(c, "AKADEMI PILOT", 64, 37, 22, GOLD)
-    txt(c, "Nusantara Express   /   Enam latihan mandiri", 64, 68, 13, MINT)
+    txt(c, "Global Express   /   Enam latihan mandiri", 64, 68, 13, MINT)
     drone(c, 534, 79, g.clock, False, 2)
     for i, (title, _) in enumerate(LESSONS):
         controls.button(
@@ -107,6 +109,7 @@ def train(g):
     lesson.start(g)
     g.course = n
     g.academy = True
+    g.aim_height = None
     g.visited = False
     g.passed_course = False
     g.lesson = 2
@@ -123,6 +126,9 @@ def key(g, k):
     from . import lesson
 
     n = g.course
+    if k == pg.K_ESCAPE and g.console:
+        g.voyage_key(k)
+        return
     if k == pg.K_ESCAPE or (
         (g.passed_course or g.mode in ("result", "win", "lose")) and k in (pg.K_RETURN, pg.K_SPACE)
     ):
@@ -202,7 +208,17 @@ def coach(g, c):
         box(c, MINT, 471, 330, 30, 7)
         box(c, GOLD, 484 + max(-115, min(115, delta * 11)), 326, 4, 15)
     txt(c, msg, 20, 288, 13, MINT)
-    txt(c, f"Akademi   /   {LESSONS[n][0]}     Esc  Kembali", 20, 321, 13, GOLD)
+    if g.passed_course or g.mode in ("win", "lose", "result"):
+        controls.button(c, pg.Rect(20, 314, 168, 31), "Kembali", True)
+        return
+    if n in (1, 4):
+        controls.button(c, pg.Rect(20, 314, 96, 31), "Naik", g.aim_height == 19.3)
+        controls.button(c, pg.Rect(126, 314, 96, 31), "Turun", g.aim_height == 12.7)
+    if n in (2, 4):
+        controls.button(c, pg.Rect(236, 314, 114, 31), "Lepas", True)
+    if n == 3:
+        controls.button(c, pg.Rect(20, 314, 144, 31), "C   Ganti alat", False)
+        controls.button(c, pg.Rect(175, 314, 171, 31), "W   Laju kabel", True)
 
 
 def glints(g, c, camera):

@@ -14,6 +14,7 @@ def start(g):
     origin = vars(g).copy()
     g.__init__()
     g.origin = origin
+    g.interactive = origin.get("interactive", False)
     for key in ("volume", "muted", "fullscreen", "visual", "wasd", "music", "effects", "ambient"):
         setattr(g, key, origin[key])
     g.board(1)

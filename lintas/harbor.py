@@ -8,7 +8,7 @@ from . import controls, delivery, dispatch, ops, visual
 from .art import DECK, GOLD, INK, MINT, RED, WHITE, box, drone, line, panel, sea, txt
 from .delivery import METHODS, aim_ready
 from .menus import EDGE, MODES, PALE, STEEL
-from .voyage import BINS, CARGO, GO, LABEL, MASS, SKY, collision
+from .voyage import BINS, CARGO, ENDS, GO, LABEL, MASS, REGIONS, SKY, collision, region
 
 
 def star(c, x, y, color):
@@ -42,7 +42,11 @@ def landscape(g, c, camera):
         x = int(j * 115 - camera * 1.2 + 31 * m.index) % 790 - 80
         y = 214 + (j * 29 + m.index * 11) % 29
         col = ("#374666", "#473454", "#245269")[g.level]
-        if m.index in (0, 2, 11):
+        if m.index >= 12:
+            from .atlas import skyline
+
+            skyline(c, m.index, j, x, t)
+        elif m.index in (0, 2, 11):
             if j % 2 or m.index == 11:
                 for k in (0, 42):
                     line(c, col, x + k, 254, x + k, 184, 5)
@@ -347,7 +351,11 @@ def campaign_view(g, c, scene, comparison):
             txt(c, f"S{g.round + 1} • B {g.kits}", 526, 82, 12, GOLD)
         if g.daily:
             txt(c, "HARIAN", 539, 82, 13, GOLD)
-        if g.mode == "run" and g.mission.index in (6, 11) and 3 <= g.elapsed < 5:
+        if (
+            g.mode == "run"
+            and g.mission.index in (6, 11, 14, 17, 20, 23, 26, 29)
+            and 3 <= g.elapsed < 5
+        ):
             txt(
                 c,
                 "FINAL • FORMASI BERUBAH" if g.mission.index == 11 else "KONVOI BERMANUVER",
@@ -408,7 +416,15 @@ def campaign_view(g, c, scene, comparison):
                 panel(c, 391, 35, 242, 23)
                 txt(c, ops.REQUESTS[ops.order_request(g)], 397, 39, 11, GOLD)
             if g.instruments:
-                panel(c, 386, 36, 248, 44)
+                panel(c, 386, 36, 248, 64)
+                txt(
+                    c,
+                    f"Sensor  {g.sensor_wind:+.1f} m/s   GPS {g.sensor_v:+.2f} m/s",
+                    393,
+                    77,
+                    11,
+                    MINT,
+                )
                 txt(c, f"Skor {g.score}   Rangka {g.hp}%   Sisa {g.left}", 393, 40, 12)
                 txt(c, f"{g.solver}   Emas = prediksi   Putih = bantu", 393, 58, 11, GOLD)
             ready = bool(g.assist and aim_ready(g))
@@ -433,9 +449,13 @@ def campaign_view(g, c, scene, comparison):
             done = g.mode in ("win", "lose")
             if done and g.fx > (1.55 if g.hit else 0.7):
                 panel(c, 132, 96, 376, 124)
-                final = g.mission.index == 11 and not g.endless
+                final = g.mission.index in ENDS and not g.endless
                 msg = (
-                    (MODES[g.choice] + " tamat!" if final else "Level selesai")
+                    (
+                        (REGIONS[region(g.mission.index)] + " ") + MODES[g.choice] + " tamat!"
+                        if final
+                        else "Level selesai"
+                    )
                     if g.hit
                     else "Cadangan habis"
                 )
@@ -452,7 +472,7 @@ def campaign_view(g, c, scene, comparison):
                     c,
                     "Gagal menyimpan"
                     if g.hit and not g.saved
-                    else f"Skor {g.score}   +{dispatch.PAY[g.contract]} koin   F Detail"
+                    else f"Skor {g.score}   +{g.receipt} koin   F Detail"
                     if g.hit
                     else f"Skor {g.score}   F Detail",
                     320,

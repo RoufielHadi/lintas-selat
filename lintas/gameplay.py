@@ -278,6 +278,8 @@ class Game(Voyage):
         from . import lesson
 
         if self.mode == "academy":
+            if click and 295 <= y <= 330:
+                return self.key(pg.K_ESCAPE)
             for i in range(6):
                 if pg.Rect(62 + 263 * (i % 2), 103 + 46 * (i // 2), 251, 39).collidepoint(x, y):
                     self.course = i
@@ -296,7 +298,14 @@ class Game(Voyage):
             elif click and not self.passed_course and self.course == 0 and self.mode == "dock":
                 lesson.mouse(self, x, y, click)
             elif click and y > 277:
-                self.key(pg.K_RETURN if self.passed_course else pg.K_SPACE)
+                if self.passed_course or self.mode in ("win", "lose", "result"):
+                    self.key(pg.K_RETURN)
+                elif self.course == 3:
+                    self.key(pg.K_c if x < 170 else pg.K_w)
+                elif self.course in (1, 4) and x < 232:
+                    self.aim_height = 19.3 if x < 122 else 12.7
+                elif self.course in (2, 4):
+                    self.key(pg.K_SPACE)
             return
         if (
             click
@@ -421,12 +430,16 @@ class Game(Voyage):
             self.clock += dt
             return
         if self.academy:
+            if self.mode == "run" and self.aim_height is not None:
+                delta = self.aim_height - self.live.altitude
+                self.steer(0, 1 if delta > 0.35 else -1 if delta < -0.35 else 0)
             express.progress(self)
             if self.passed_course:
                 return
         if self.paused:
             return
         if self.console:
+            dispatch.poll(self)
             if self.console == "plan" and self.pending:
                 self.pending = max(0, self.pending - dt)
                 if not self.pending:

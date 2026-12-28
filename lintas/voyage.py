@@ -42,22 +42,133 @@ PORTS = (
     ("Tanjung Perak", "Galangan", 1, 2, "BK", 5, 1.1, 4),
 )
 LABEL = {"B": "Burung", "M": "Tiang", "K": "Kabel"}
-CELLS = [
-    pg.Rect(x - 13, y - 13, 26, 26)
-    for x, y in [
-        (151, 171),
-        (259, 202),
-        (80, 78),
-        (291, 154),
-        (307, 200),
-        (252, 127),
-        (339, 83),
-        (460, 108),
-        (402, 154),
-        (590, 130),
-        (367, 211),
-        (218, 186),
-    ]
+# Asia adalah kampanye terpisah. Indeks lama 0–11 tetap untuk profil dan uji Indonesia.
+ASIA = (
+    ("Singapura", "Selat", 2, 0, "B", 1, 0.6, 2),
+    ("Laem Chabang", "Terminal", 0, 1, "M", -2, -0.5, 2),
+    ("Da Nang", "Jembatan", 1, 1, "K", 2, 0.9, 3),
+    ("Manila", "Teluk", 0, 2, "BM", -3, -0.8, 3),
+    ("Busan", "Bukit", 2, 1, "KM", 3, 0.7, 3),
+    ("Yokohama", "Roda ria", 1, 2, "BK", -4, 1.0, 4),
+)
+GLOBAL = (
+    ("Lisboa", "Menara", 0, 0, "B", 1, 0.55, 2),
+    ("Rotterdam", "Industri", 2, 1, "M", -2, -0.6, 3),
+    ("Helsinki", "Baltik", 1, 1, "BK", 3, 0.7, 4),
+    ("New York", "Kota", 1, 0, "K", 2, 0.8, 2),
+    ("Balboa", "Kanal", 2, 1, "BM", -2, -0.7, 3),
+    ("Santos", "Pesisir", 0, 2, "KB", 3, 0.6, 4),
+    ("Tanger Med", "Selat", 2, 0, "M", -1, 0.6, 2),
+    ("Dakar", "Mercusuar", 0, 1, "B", 2, -0.65, 3),
+    ("Cape Town", "Gunung", 1, 2, "MK", -3, 0.65, 4),
+    ("Fremantle", "Terminal", 0, 0, "K", 1, 0.75, 2),
+    ("Darwin", "Mangrove", 2, 1, "BM", -2, -0.7, 3),
+    ("Sydney", "Teluk", 1, 2, "KB", 3, 0.8, 4),
+)
+ALL_PORTS = PORTS + ASIA + GLOBAL
+REGIONS = ("Indonesia", "Asia", "Eropa", "Amerika", "Afrika", "Australia")
+STARTS = (0, 12, 18, 21, 24, 27)
+ENDS = (11, 17, 20, 23, 26, 29)
+
+
+def region(i):
+    return next(k for k, end in enumerate(ENDS) if i <= end)
+
+
+def group(i):
+    k = region(i)
+    return range(STARTS[k], ENDS[k] + 1)
+
+
+COUNTRIES = (
+    "Singapura",
+    "Thailand",
+    "Vietnam",
+    "Filipina",
+    "Korea Selatan",
+    "Jepang",
+    "Portugal",
+    "Belanda",
+    "Finlandia",
+    "Amerika Serikat",
+    "Panama",
+    "Brasil",
+    "Maroko",
+    "Senegal",
+    "Afrika Selatan",
+    "Australia",
+    "Australia",
+    "Australia",
+)
+LOCATIONS = (
+    (106.88, -6.1),
+    (115.22, -8.74),
+    (98.69, 3.79),
+    (119.4, -5.12),
+    (119.88, -8.49),
+    (116.81, -1.27),
+    (125.19, 1.44),
+    (131.25, -0.88),
+    (128.18, -3.69),
+    (140.71, -2.54),
+    (123.58, -10.16),
+    (112.73, -7.2),
+    (103.8, 1.27),
+    (100.88, 13.08),
+    (108.22, 16.08),
+    (120.96, 14.59),
+    (129.05, 35.1),
+    (139.64, 35.45),
+    (-9.14, 38.7),
+    (4.1, 51.95),
+    (24.96, 60.16),
+    (-74.04, 40.67),
+    (-79.57, 8.95),
+    (-46.3, -23.96),
+    (-5.5, 35.89),
+    (-17.43, 14.68),
+    (18.43, -33.9),
+    (115.74, -32.05),
+    (130.84, -12.47),
+    (151.21, -33.85),
+)
+
+
+def port_pixel(i):
+    from .geodata import GRIDS
+
+    _, _, west, north, scale = GRIDS[region(i)]
+    lon, lat = LOCATIONS[i]
+    return 8 + round((lon - west) * scale), 57 + round((north - lat) * scale)
+
+
+def marker(i):
+    x, y = port_pixel(i)
+    dx, dy = {
+        1: (5, 4),
+        11: (-3, -5),
+        10: (0, -6),
+        3: (-6, -3),
+        5: (-5, -4),
+        13: (-9, 5),
+        14: (8, -4),
+    }.get(i, (0, 0))
+    return pg.Rect(x + dx - 10, y + dy - 10, 21, 21)
+
+
+CELLS = [marker(i) for i in range(len(ALL_PORTS))]
+REGION = pg.Rect(11, 7, 153, 26)
+NAV = [
+    (pg.Rect(x, 325, w, 29), key, label)
+    for x, w, key, label in (
+        (9, 80, pg.K_ESCAPE, "Esc Balik"),
+        (92, 95, pg.K_b, "B Bengkel"),
+        (190, 76, pg.K_y, "Y Trofi"),
+        (269, 69, pg.K_n, "N Seed"),
+        (341, 102, pg.K_e, "E Survival"),
+        (446, 77, pg.K_o, "O Opsi"),
+        (526, 104, pg.K_d, "D Harian"),
+    )
 ]
 BINS = [pg.Rect(19 + i * 65, 280, 62, 33) for i in range(7)]
 GO = pg.Rect(482, 276, 120, 34)
@@ -84,7 +195,7 @@ class Mission:
 
     @property
     def port(self):
-        return PORTS[self.index]
+        return ALL_PORTS[self.index]
 
     @property
     def sky(self):
@@ -141,7 +252,7 @@ def result_actions(g):
             or g.endless
             and not g.hit
             or g.hit
-            and g.mission.index == 11
+            and g.mission.index in ENDS
             and not g.endless
         )
         else "Lanjut"
@@ -158,7 +269,22 @@ def result_actions(g):
 
 
 class Voyage:
+    @property
+    def forecast(self):
+        """Baseline RK4 h=0,08 khusus perbandingan, dihitung hanya saat diminta."""
+        cache = self.forecast_cache
+        if "baseline" not in cache:
+            cache["baseline"] = [dispatch.estimate(self, i, n=self.samples_n) for i in range(3)]
+        return cache["baseline"]
+
+    def select_region(self, area):
+        base, end = STARTS[area], ENDS[area] + 1
+        self.cursor = next(
+            (i for i in range(base, end) if f"{self.choice}-{i}" not in self.stars), end - 1
+        )
+
     def board(self, difficulty):
+        abroad = region(self.mission.index) if self.mission else 0
         self.daily = 0
         self.endless = False
         self.round = 0
@@ -166,10 +292,10 @@ class Voyage:
         self.mission = None
         self.mode = "board"
         self.paused = False
-        self.cursor = next((i for i in range(12) if f"{difficulty}-{i}" not in self.stars), 11)
+        self.select_region(abroad)
 
     def unlocked(self, i):
-        return i == 0 or f"{self.choice}-{i - 1}" in self.stars
+        return i in STARTS or f"{self.choice}-{i - 1}" in self.stars
 
     @property
     def sky(self):
@@ -232,6 +358,9 @@ class Voyage:
         m = self.mission
         name, _, self.level, _, _, wind, v, _ = m.port
         self.forecasts = {}
+        self.no_flat = False
+        from .navigation import telemetry
+
         self.pending = 0
         self.scanned = False
         self.bonus = 0
@@ -272,7 +401,7 @@ class Voyage:
         self.rig = 1 if self.cargo in (0, 4) or m.index in (2, 11) else 0
         if self.rig == 1 and abs(self.wind) >= 3.6:
             self.rig = 2
-        self.convoy = m.index in (3, 6, 11)
+        self.convoy = m.index in (3, 6, 11, 14, 17, 20, 23, 26, 29)
         self.order_ship = (m.index + order) % 2 if self.convoy else 0
         self.target = self.order_ship
         self.ship_name = ("Aruna", "Bima")[self.order_ship]
@@ -297,9 +426,10 @@ class Voyage:
             + self.choice
             + 37 * self.round
         )
+        self.sensor_wind, self.sensor_v = telemetry(self.seed_leg, self.wind, self.ship_v)
         rng = Random(self.seed_leg)
         self.shift = [rng.uniform(-0.65, 0.65) for _ in self.hazards]
-        self.airlock = (1.7 + rng.uniform(0, 0.5)) if m.index in (6, 11) else 0
+        self.airlock = (1.7 + rng.uniform(0, 0.5)) if m.index in (6, 11, 17, 20, 23, 26, 29) else 0
         self.turbulence = 0
         self.focus = 0
         self.fx = 0
@@ -310,7 +440,13 @@ class Voyage:
     def voyage_key(self, k):
         enter = k in (pg.K_RETURN, pg.K_KP_ENTER)
         if self.mode == "board":
-            if k == pg.K_h:
+            if k == pg.K_TAB:
+                self.select_region((region(self.cursor) + 1) % len(REGIONS))
+            elif k == pg.K_PAGEUP:
+                self.select_region((region(self.cursor) - 1) % len(REGIONS))
+            elif k == pg.K_l:
+                career.overlay(self, "company")
+            elif k == pg.K_h:
                 self.airframe = (self.airframe + 1) % 3
                 career.persist(self)
             elif k == pg.K_b:
@@ -331,9 +467,12 @@ class Voyage:
                 self.mode = "select"
                 self.cursor = self.choice
             elif k in (pg.K_LEFT, pg.K_RIGHT, pg.K_UP, pg.K_DOWN):
-                self.cursor = (
-                    self.cursor + {pg.K_LEFT: -1, pg.K_RIGHT: 1, pg.K_UP: -6, pg.K_DOWN: 6}[k]
-                ) % 12
+                section = group(self.cursor)
+                base, size = section.start, len(section)
+                change = {pg.K_LEFT: -1, pg.K_RIGHT: 1, pg.K_UP: -size // 2, pg.K_DOWN: size // 2}[
+                    k
+                ]
+                self.cursor = base + (self.cursor - base + change) % size
             elif (enter or k == pg.K_SPACE) and self.unlocked(self.cursor):
                 self.begin(self.cursor)
             return
@@ -466,7 +605,7 @@ class Voyage:
                     self.begin((self.mission.index + 5) % 12)
                     self.score = self.level_score = carry
                     self.kits = min(4, self.kits + 1)
-                elif self.mission.index == 11:
+                elif self.mission.index in ENDS:
                     self.board(self.choice)
                 else:
                     self.begin(self.mission.index + 1)
@@ -499,6 +638,8 @@ class Voyage:
     def voyage_mouse(self, x, y, click):
         from . import controls
 
+        if click and self.console == "plan" and 250 <= y < 279 and x > 432:
+            return self.voyage_key(pg.K_z if x < 531 else pg.K_o)
         if click and self.console == "plan" and 485 <= x <= 625 and 317 <= y <= 349:
             return self.voyage_key(pg.K_i)
         if click and controls.click(self, x, y):
@@ -516,6 +657,7 @@ class Voyage:
                 elif self.console == "plan" and 49 <= y <= 95 and 490 <= x < 624:
                     self.voyage_key(pg.K_LEFT if x < 550 else pg.K_RIGHT)
                 elif self.console == "plan" and 144 <= y < 222 and 16 <= x < 624:
+                    self.no_flat = False
                     self.rig = (y - 144) // 26
                     dispatch.refresh(self)
             return
@@ -538,21 +680,23 @@ class Voyage:
         if self.mode == "board":
             if click and x >= 355 and 31 <= y <= 57:
                 return self.voyage_key(pg.K_h)
-            for i, r in enumerate(CELLS):
+            if click and 8 <= x <= 343 and 34 <= y <= 55:
+                return self.voyage_key(pg.K_l)
+            if click and REGION.collidepoint(x, y):
+                return self.voyage_key(pg.K_TAB)
+            for i in group(self.cursor):
+                r = CELLS[i]
                 if r.collidepoint(x, y):
                     self.cursor = i
                     if click:
                         self.voyage_key(pg.K_RETURN)
+                    return
             if click and GO.collidepoint(x, y):
                 self.voyage_key(pg.K_RETURN)
-            if click and y >= 321 and x > 503:
-                return self.voyage_key(pg.K_d)
-            if click and y >= 321:
-                self.voyage_key(
-                    (pg.K_ESCAPE, pg.K_b, pg.K_y, pg.K_n, pg.K_e, pg.K_o)[
-                        sum(x > u for u in (137, 218, 288, 351, 443))
-                    ]
-                )
+            if click:
+                for rect, key, _ in NAV:
+                    if rect.collidepoint(x, y):
+                        return self.key(key)
 
         elif self.mode == "dock":
             for i, r in enumerate(BINS):

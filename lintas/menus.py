@@ -83,14 +83,14 @@ def menu(g, c):
         headings = {"select": "Pilih Misi", "help": "How to Play", "about": "About"}
         box(c, MINT, 64, 36, 4, 18)
         txt(c, headings[g.mode], 78, 30, 23)
-        txt(c, "LINTAS SELAT   /   9.0", 422, 37, 12, MINT)
+        txt(c, "LINTAS SELAT   /   10.0", 422, 37, 12, MINT)
         line(c, EDGE, 64, 63, 575, 63)
         {"select": select, "help": help_page, "about": about}[g.mode](g, c)
         panel(c, *BACK, STEEL, "#61839d")
         txt(c, "ESC  Kembali", BACK.centerx, BACK.y + 5, 13, WHITE, True)
         return
     panel(c, 33, 12, 223, 19, INK, EDGE)
-    txt(c, "9.0  /  NUSANTARA EXPRESS", 145, 15, 12, MINT, True)
+    txt(c, "10.0  /  GLOBAL EXPRESS", 145, 15, 12, MINT, True)
     for x in (59, 232):
         box(c, INK, x, 141, 11, 190)
         box(c, "#a26249", x + 2, 142, 6, 190)
@@ -185,7 +185,7 @@ def help_page(g, c):
         for j, (key, desc) in enumerate(keys):
             txt(c, key, x + 10, y + 32 + j * 20, 12, MINT)
             txt(c, desc, x + 74, y + 32 + j * 20, 12, WHITE, False, False)
-    txt(c, "A Akademi   H Armada   F Titipan   I Mode teknis", 64, 304, 13, WHITE)
+    txt(c, "Tab Peta    A Akademi    H Armada    F Titipan", 64, 304, 13, WHITE)
 
 
 def about(g, c):
@@ -200,11 +200,11 @@ def about(g, c):
     txt(c, "Roufiel Hadi", 145, 230, 18, WHITE, True)
     txt(c, "Pengembang", 145, 250, 12, MINT, True)
     txt(c, "Informatika • POLBAN", 145, 266, 12, MINT, True)
-    txt(c, "Nusantara Express", 248, 76, 22, GOLD)
+    txt(c, "Global Express", 248, 76, 22, GOLD)
     txt(c, "Pengiriman logistik dengan drone", 249, 104, 13, MINT)
     for j, s in enumerate(
         (
-            "Muat peti dan kirim ke kapal di 12",
+            "Muat peti dan kirim ke kapal di 30",
             "pelabuhan. Antisipasi angin, burung dan",
             "ombak agar paket mendarat di zona hijau.",
         )

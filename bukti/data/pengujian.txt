@@ -1,3 +1,5 @@
+test_asia (test_atlas.AtlasTests.test_asia) ... ok
+test_map (test_atlas.AtlasTests.test_map) ... ok
 test_animasi (test_delivery.DeliveryTests.test_animasi) ... ok
 test_auto_kampanye (test_delivery.DeliveryTests.test_auto_kampanye) ... ok
 test_baterai (test_delivery.DeliveryTests.test_baterai) ... ok
@@ -59,6 +61,13 @@ test_profil_uav (test_game.Tests.test_profil_uav) ... ok
 test_rekor (test_game.Tests.test_rekor) ... ok
 test_skenario_terulang (test_game.Tests.test_skenario_terulang) ... ok
 test_sudut_dek (test_game.Tests.test_sudut_dek) ... ok
+test_company (test_global.GlobalTests.test_company) ... ok
+test_maps (test_global.GlobalTests.test_maps) ... ok
+test_mouse (test_global.GlobalTests.test_mouse) ... ok
+test_plan (test_global.GlobalTests.test_plan) ... ok
+test_rk45 (test_global.GlobalTests.test_rk45) ... ok
+test_telemetry (test_global.GlobalTests.test_telemetry) ... ok
+test_worker (test_global.GlobalTests.test_worker) ... ok
 test_academy (test_nine.Nine.test_academy) ... ok
 test_convergence (test_nine.Nine.test_convergence) ... ok
 test_exit (test_nine.Nine.test_exit) ... ok
@@ -106,6 +115,6 @@ test_rintangan (test_voyage.VoyageTests.test_rintangan) ... ok
 test_simpan (test_voyage.VoyageTests.test_simpan) ... ok
 
 ----------------------------------------------------------------------
-Ran 106 tests in 116.964s
+Ran 115 tests in 129.162s
 
 OK

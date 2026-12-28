@@ -1,4 +1,4 @@
-# Laporan • Lintas Selat 9.0 — Nusantara Express
+# Laporan • Lintas Selat 10.0 — Global Express
 
 Proyek individu. [Panduan dan demo](../README.md)
 
@@ -6,7 +6,7 @@ Proyek individu. [Panduan dan demo](../README.md)
 
 ### 1.1 Tujuan dan alur permainan
 
-Pemain mengirim 2–4 peti per level ke kapal bergerak. Semua peti harus tiba di dek tujuan, di dalam radius, dengan energi di bawah batas dan daya tersisa. Pemain kalah jika kesempatan tersisa lebih sedikit daripada jumlah peti yang belum diterima.
+Di 30 pelabuhan, pemain mengirim 2–4 peti per level ke kapal bergerak. Semua peti harus tiba di dek tujuan, di dalam radius, dengan energi di bawah batas dan daya tersisa. Pemain kalah jika kesempatan tersisa lebih sedikit daripada jumlah peti yang belum diterima.
 
 Batas energi obat 0,8 kg di Tanjung Priok adalah 71,2 J. Dalam uji alat, jatuh bebas menghasilkan 102,39 J, parasut 16,40 J dan winch 9,55 J. Memilih alat yang tepat sama pentingnya dengan membidik pusat dek.
 
@@ -22,7 +22,7 @@ Di dermaga tekan V, kemudian G untuk membandingkan biaya Euler dan RK4. Gunakan 
 
 Papan kayu dan peta rute mengikuti gaya gim kasual klasik. Truk bergerak di jalan dermaga. Kru menandai penerimaan peti. Pemain dapat mengejar tiga bintang pada tiap pengiriman.
 
-Pilot memperoleh bonus pada 117 dari 117 skenario terpisah dengan mencoba laju 9–14 m/s dan memilih alat sesuai titipan. Hasil ini menunjukkan ada strategi yang berhasil untuk tiap kiriman. Peluang pemain pemula belum diukur.
+Pilot memperoleh bonus pada 117 dari 117 skenario Indonesia terpisah dengan mencoba laju 9–14 m/s dan memilih alat sesuai titipan. Hasil ini menunjukkan ada strategi yang berhasil untuk tiap kiriman. Peluang pemain pemula belum diukur.
 
 ## 2. Pemetaan implementasi numerik
 
@@ -51,15 +51,15 @@ Pilot otomatis menggunakan benih 41. Pengujian ini mengukur ketercapaian misi. T
 
 ### Model, implementasi, dan verifikasi per topik
 
-Potongan kode berikut berasal dari kode versi 9.0. Berkas bukti/data menyimpan hasil uji bawaan. Uji tambahan tersedia di tests/test_nine.py dan uji_kontrak.py.
+Potongan kode berikut berasal dari kode versi 10.0. Berkas bukti/data menyimpan hasil uji bawaan. Uji tambahan tersedia di tests/test_nine.py dan uji_kontrak.py.
 
-### 2.1   Nusantara Express
+### 2.1   Global Express
 
-Tekan A di menu untuk memilih latihan manifest, ketinggian, pembidikan, kabel, angin atau komputer. Di peta, H memilih Nuri, Walet atau Elang untuk level baru. Kapasitas dasarnya 100, 92 dan 115 unit. Walet merespons perubahan vertikal lebih cepat. Elang menyimpan lebih banyak daya.
+Dari menu, A membuka enam latihan. Tab di peta beralih antara Indonesia, Asia, Eropa, Amerika, Afrika dan Australia. H memilih drone. L membuka kantor untuk membeli armada atau cabang. Tamatkan final wilayah untuk sertifikasi.
 
 Di komputer, I mengubah tampilan pilot menjadi teknis. Pilihan metode dan langkah mengubah perkiraan lepas. Kontak fisik tetap memakai RK4 dengan h = 0,005 s. Pada Easy 01, Euler dengan parasut memberi 6,245 s untuk h = 0,20 s dan 6,330 s untuk h = 0,025 s.
 
-Penerbangan yang dibatalkan memakai satu kesempatan dan biaya pulang. Mengurangi bantuan setelah paket jatuh tidak menambah skor. Final malam menguji cadangan baterai. Final badai memberi bonus presisi.
+O memeriksa empat tinggi dan tiga laju. Z menambah galat sensor dan waktu reaksi pada uji angin. Sisa pulang mengurangi daya setelah terbang sebesar 6 unit. Spline kubik menggeser dek pada level 19–30.
 
 ## 3   /   Modul 3   ·   Biseksi
 
@@ -299,7 +299,7 @@ Untuk terbang datar tanpa angin atau percepatan, laju konsumsi P = 1,48 + 0,013v
 
 Setiap sublangkah Game.pilot memakai dua laju mendatar. Pada penerbangan biasa, tanjakan, kendali, hembusan dan kerusakan juga memengaruhi beban. Uji terkontrol ini menonaktifkan hembusan.
 
-lintas/gameplay.py   /   baris 408–412
+lintas/gameplay.py   /   baris 417–421
 
 ```python
 draw = d * (power(u) + power(v)) / 2 * (1 + 0.3 * wear)
@@ -402,6 +402,8 @@ Teluk Pagi, Euler h = 0,02 s, H = 16 m, r = 2,625 s, V = 10 m/s, benih 42.
 
 Pada benih ini B lebih dekat ke acuan. Memperbesar N menekan varians, tetapi satu realisasi dapat menyimpang. Sampel tambahan tidak mengubah fisika peti yang sedang jatuh.
 
+Di lab, RK45 adaptif menguji gerak mendatar 2 s tanpa kanopi. Untuk 30 muatan pertama Easy, galat maksimum terhadap solusi eksak 8,17 × 10⁻⁹ m. Ini menguji integrator pada hambatan linear saja.
+
 ### 4.2.3   Konvergensi dan ekstrapolasi Richardson
 
 Untuk gerak horizontal selama 2 s dengan kecepatan awal 10 m/s dan angin 2 m/s, solusi eksak hambatan linear memberi 17,187198 m. Euler pada h = 0,05 s memberi 17,241130 m. Separuh langkah menghasilkan 17,214087 m. Galat turun dari 0,053931 ke 0,026889 m dengan biaya 40 menjadi 80 evaluasi.
@@ -440,6 +442,8 @@ Easy Tanjung Priok, 3 s, v = 9 m/s, Weather() tanpa hembusan, kondisi drone 100%
 
 Tambahan 0,4 kg menghabiskan 0,6 unit lagi dalam tiga detik. Dengan hembusan bawaan, daya.csv memberi 8,804 dan 9,404 unit. Perbedaan kecil itu berasal dari angin depan.
 
+Uji navigasi. Pada 29 dari 30 kiriman awal Easy, terbang lurus 16 m pada 9 m/s berisiko tabrakan. Pencarian kisi memberi kandidat pada 26 pelabuhan. Di Singapura, 21 m dan 13 m/s lolos pemeriksaan jalur. Lihat navigasi100.csv dari uji_global.py.
+
 ### 4.2.4   Ketidakpastian peluang saat badai
 
 Di Tanjung Priok, pilih Storm, parasut, tinggi 16 m, kecepatan 9 m/s dan RK4 dengan h = 0,05 s. Pertahankan waktu lepas nominal. Sampel angin seragam di sekitar nilai dasar dengan rentang ±3,5 m/s. Gunakan benih 41, 73 dan 109 secara terpisah.
@@ -454,15 +458,15 @@ Dengan z = 1,96 dan a = z²/n, batas interval adalah [p + a/2 ± z√(p(1 − p)
 
 Gambar 1. Level 00. Pilih peti obat di dermaga Tanjung Priok.
 
-![Simulasi](../bukti/gambar/komputer5.png)
+![Simulasi](../bukti/gambar/pilot10.png)
 
-Gambar 2. Mode pilot membandingkan alat, sisa daya dan jumlah keberhasilan dari 32 sampel.
+Gambar 2. Singapura. Uji dek 32/32 masih disertai peringatan burung pada 1,7 s.
 
 Pada 32 sukses dari 32 uji, batas bawah Wilson 95% sekitar 89%. Keberhasilan berikutnya masih belum pasti.
 
 ## 4.3 Bukti simulasi   /   Laboratorium dan misi SAR
 
-![Simulasi](../bukti/gambar/lab6.png)
+![Simulasi](../bukti/gambar/lab10.png)
 
 Gambar 3. G membuka grafik biaya. Skala galat 0–1 m. Garis hijau menandai toleransi.
 
@@ -498,7 +502,7 @@ Gambar 9. Konvoi Tanjung Perak berpindah formasi setelah detik ketiga. Pilih kap
 
 ![Simulasi](../bukti/gambar/tamat3.png)
 
-Gambar 10. Layar kemenangan setelah pilot menyelesaikan level terakhir Hard.
+Gambar 10. Layar kemenangan setelah pilot menyelesaikan final Indonesia Hard.
 
 ## 4.3 Hasil simulasi   /   Dua kondisi akhir
 
@@ -512,19 +516,19 @@ Pada kiriman pertama, pilot beralih dari Bima ke Aruna setelah lepas landas. Pak
 
 | Kontrak | Level selesai | Peti diterima | Simpangan radial maksimum |
 | --- | --- | --- | --- |
-| Economy | 36/36 | 117/117 | 0,5962 m |
-| Express | 36/36 | 117/117 | 0,5106 m |
-| Medical | 36/36 | 117/117 | 0,1508 m |
-| Storm | 36/36 | 117/117 | 0,5962 m |
-| Precision | 36/36 | 117/117 | 0,6331 m |
+| Economy | 90/90 | 289/289 | 0,5962 m |
+| Express | 90/90 | 289/289 | 0,5106 m |
+| Medical | 90/90 | 289/289 | 0,1516 m |
+| Storm | 90/90 | 289/289 | 0,6310 m |
+| Precision | 90/90 | 289/289 | 0,6331 m |
 
-Pengujian di bawah memakai pilot 20 Hz, laju awal 9 m/s dan benih 41. Pilot memilih kapal pesanan, memakai winch untuk Medical dan alat bawaan untuk kontrak lain. Setiap kontrak mencakup 36 level.
+Pengujian tabel memakai pilot 20 Hz, laju awal 9 m/s dan benih 41. Pilot memilih kapal pesanan, memakai winch untuk Medical dan alat bawaan untuk kontrak lain. Setiap kontrak mencakup 90 level di enam wilayah.
 
-### Keluaran simulasi dari kontrak60.csv
+### Keluaran simulasi dari kontrak_global100.csv
 
-180/180 kombinasi selesai     585/585 kiriman diterima     106/106 tes lulus
+450/450 kombinasi selesai     1.445/1.445 kiriman diterima     115/115 tes lulus
 
-Untuk semua 117 pasangan, waktu lepas Express dan Precision berbeda dari Economy. Pada kiriman pertama Tanjung Priok, Express menggeser titik temu 3 m. Waktu lepas berubah dari 6,336 ke 5,986 s. Hasil pilot otomatis belum mengukur kesulitan bagi manusia.
+Untuk 117 pasangan Indonesia, waktu lepas Express dan Precision berbeda dari Economy. Pada kiriman pertama Tanjung Priok, Express menggeser titik temu 3 m. Waktu lepas berubah dari 6,336 ke 5,986 s. Hasil pilot otomatis belum mengukur kesulitan bagi manusia.
 
 ## 5. Kesimpulan dan berkas pengumpulan
 
@@ -532,7 +536,9 @@ Untuk semua 117 pasangan, waktu lepas Express dan Precision berbeda dari Economy
 
 Di Teluk Pagi, Euler dengan h = 0,5 s memprediksi peti meleset sedangkan RK4 pada h yang sama memprediksi masuk. Kontak terperinci menghasilkan selisih 1,112 m. Perubahan prediksi memengaruhi keputusan pemain meskipun waktu lepas yang identik menghasilkan kontak yang sama.
 
-Pada 585 pengiriman, langkah RK4 terbesar yang memenuhi kedua syarat adalah 0,20 s pada 34 kasus, 0,10 s pada 396 kasus, 0,05 s pada 141 kasus dan 0,025 s pada 14 kasus. Pemain perlu mempertimbangkan galat dan jumlah evaluasi.
+Pada 1.445 pengiriman, langkah RK4 terbesar yang memenuhi kedua syarat adalah 0,20 s pada 113 kasus, 0,10 s pada 892 kasus, 0,05 s pada 398 kasus dan 0,025 s pada 42 kasus. Pemain perlu mempertimbangkan galat dan jumlah evaluasi.
+
+Peta mengadaptasi Natural Earth, Land 1:50m, domain publik. Relief, cuaca dan sensor bersifat sintetis. Regresi mengalibrasi angin dan Kalman menyaring laju kapal untuk tampilan instrumen.
 
 ### Eksperimen tambahan   /   Laju kabel
 
@@ -548,8 +554,8 @@ Proyek dikerjakan secara individu.
 
 ### 5.3 Berkas dan cara mengulang percobaan
 
-Paket game memuat game.py, lintas/, tests/, requirements.txt, README.md, aset dan bukti/. Di Windows jalankan dist/LintasSelat.exe atau gunakan Python 3.13 dan Pygame 2.6.1. Sumber versi ini tersedia di github.com/RoufielHadi/lintas-selat untuk versi 9.0.
+Paket game memuat game.py, lintas/, tests/, requirements.txt, README.md, aset dan bukti/. Di Windows jalankan dist/LintasSelat.exe atau gunakan Python 3.13 dan Pygame 2.6.1. Sumber versi ini tersedia di github.com/RoufielHadi/lintas-selat untuk versi 10.0.
 
-Jalankan python uji.py dan python uji_kontrak.py dari folder game. Cocokkan hasil dengan bukti/data/pengujian.txt dan kontrak60.csv. Bandingkan solver60.csv dengan trapesium.csv untuk melihat biaya evaluasi dan konsumsi daya.
+Jalankan python uji.py dan python uji_kontrak.py --global dari folder game. Cocokkan hasil dengan bukti/data/pengujian.txt dan kontrak_global100.csv. Bandingkan solver60.csv dengan trapesium.csv untuk melihat biaya evaluasi dan konsumsi daya.
 
 Rujukan model dan pengujian   /   Morales (2011), doi.org/10.1139/p11-121. Sikorski (1982), doi.org/10.1007/BF01459080. Yang dkk. (2026), doi.org/10.1088/1361-6404/ae8c8d.

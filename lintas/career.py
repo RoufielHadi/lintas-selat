@@ -11,6 +11,8 @@ from .delivery import BADGES, UPGRADES
 def init(g):
     g.airframe = 0
     g.engineer = False
+    g.multi = False
+    g.no_flat = False
     g.daily = 0
     g.daily_best = {}
     g.unique = set()
@@ -32,6 +34,9 @@ def init(g):
     g.fullscreen = False
     g.assist = 2
     g.pilot_auto = False
+    g.branches = 0
+    g.owned = 1
+    g.receipt = 0
     g.credits = 0
     g.gear = set()
     g.badges = set()
@@ -49,6 +54,8 @@ def init(g):
             "medals",
             "credits",
             "airframe",
+            "branches",
+            "owned",
             "record_run",
             "effects",
             "ambient",
@@ -99,6 +106,8 @@ def persist(g):
                 "seed",
                 "checkpoints",
                 "airframe",
+                "branches",
+                "owned",
                 "record_run",
                 "delivered",
                 "medals",
@@ -208,7 +217,15 @@ def finish_leg(g, hit):
             award(g, 4)
         if all(f"{d}-{i}" in g.stars for d in (1, 2, 3) for i in range(12)):
             award(g, 5)
-        g.credits += PAY[g.contract]
+        # Nilai kontrak standar tetap. Cabang memberi komisi untuk kiriman bersih.
+        local = g.branches & (1 << voyage.region(g.mission.index))
+        bonus = 0
+        if local:
+            bonus = 20 + int(g.battery / 10) + 10 * int(not g.errors)
+        if g.airframe and g.owned & (1 << g.airframe):
+            bonus += 15
+        g.receipt = max(0, PAY[g.contract] + bonus - 5 * g.swaps - 10 * g.errors)
+        g.credits += g.receipt
         if g.endless:
             g.round += 1
             g.record_run = max(g.record_run, g.round)
@@ -231,6 +248,18 @@ PRICES = (150, 200, 250, 300, 175, 225, 275)
 
 
 def options(g):
+    if g.overlay == "company":
+        r = voyage.region(g.cursor)
+        offices = g.branches.bit_count()
+        cert = sum(1 for i in voyage.ENDS if any(f"{d}-{i}" in g.stars for d in (1, 2, 3)))
+        return [
+            f"Cabang {voyage.REGIONS[r]}   " + ("Aktif" if g.branches & (1 << r) else "250 koin"),
+            "Walet    " + ("Milik sendiri" if g.owned & 2 else "Beli 180 koin"),
+            "Elang    " + ("Milik sendiri" if g.owned & 4 else "Beli 240 koin"),
+            f"Reputasi {sum(g.stars.values())}/270    Cabang {offices}/6",
+            f"Sertifikasi wilayah    {cert}/6",
+            "Kembali",
+        ]
     if g.overlay == "pause":
         return ["Lanjut", "Ulang level", "Pengaturan", "Ke peta", "Menu utama"]
     if g.overlay == "exit":
@@ -294,6 +323,16 @@ def menu_key(g, k):
             g.board(g.choice)
         elif i:
             restart(g)
+    elif n == "company" and i < 5:
+        if i > 2:
+            return
+        field = "branches" if not i else "owned"
+        bit = 1 << (voyage.region(g.cursor) if not i else i)
+        price = (250, 180, 240)[i]
+        if not getattr(g, field) & bit and g.credits >= price:
+            setattr(g, field, getattr(g, field) | bit)
+            g.credits -= price
+            persist(g)
     elif n == "shop" and i < 7:
         name = UPGRADES[i]
         if name not in g.gear and g.credits >= PRICES[i]:

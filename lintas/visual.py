@@ -6,9 +6,8 @@ import pygame as pg
 
 from .art import DECK, GOLD, INK, MINT, RED, WHITE, box, drone, line, panel, sea, txt
 from .career import options
-from .delivery import BONUS, GOALS, TITLES, canopy, heading
-from .menus import EDGE, MODES, PALE, STEEL
-from .voyage import CELLS, GO, SKY, Mission
+from .delivery import BONUS, canopy, heading
+from .menus import PALE, STEEL
 
 SWATCH = (WHITE, "#48cfff", "#cc8c50", "#8ce287", "#8e95b3", GOLD, "#ff7745")
 
@@ -57,6 +56,7 @@ def overlay(g, c):
     c.blit(shade, (0, 0))
     n = g.overlay
     title = {
+        "company": f"Global Express  /  {g.credits} koin",
         "shop": f"Bengkel   /   {g.credits} koin",
         "settings": "Pengaturan",
         "badges": "Pencapaian",
@@ -72,6 +72,15 @@ def overlay(g, c):
         panel(c, 138, 66 + gap * i, 364, gap - 3, GOLD if active else STEEL)
         txt(c, row, 151, 69 + gap * i, 14, INK if active else WHITE)
     hint = "ESC Kembali     Panah pilih   Enter ubah"
+    if n == "company":
+        hint = (
+            "Komisi lokal +20, hemat daya dan tanpa gagal",
+            "Drone milik sendiri memberi +15 per level",
+            "Drone milik sendiri memberi +15 per level",
+            "Reputasi dari bintang terbaik",
+            "Tamatkan final setiap wilayah",
+            "Esc  Peta",
+        )[g.tab]
     if n == "shop" and g.tab < 7:
         hint = BONUS[g.tab] + "    /    Enter beli"
     if n == "exit":
@@ -91,128 +100,16 @@ def overlay(g, c):
             "Kirim saat badai",
             "Sisa daya di atas 65%",
             "Satu level tanpa gagal",
-            "Tamatkan 36 level",
+            "Tamatkan 36 level Indonesia",
             "Buka Tab pada hasil Simulation",
         )[g.tab]
     txt(c, hint, 320, 319, 12, MINT, True)
 
 
 def map_screen(g, c, star):
-    m = Mission(g.choice, g.cursor)
-    c.fill("#10233d")
-    for j in range(24):
-        line(c, "#193552", j * 32, 0, j * 32, 360)
-        line(c, "#193552", 0, j * 24, 640, j * 24)
-    from .dispatch import rank
+    from .atlas import map_screen as draw_chart
 
-    txt(
-        c,
-        f"{rank(g)}  •  {len(g.unique)} unik   •   {g.medals} medali",
-        21,
-        40,
-        12,
-        PALE,
-    )
-    txt(c, "Nusantara", 20, 10, 22, GOLD)
-    txt(c, MODES[g.choice].upper(), 165, 16, 14, MINT)
-    star(c, 338, 23, GOLD)
-    txt(
-        c,
-        f"{sum(g.stars.get(f'{g.choice}-{k}', 0) for k in range(12))}/36    {g.credits} koin    Seed {g.seed}",
-        355,
-        15,
-        13,
-    )
-    from .express import fleet
-
-    fleet(g, c)
-    islands = [
-        [(48, 62), (85, 72), (144, 135), (157, 168), (139, 172), (91, 125)],
-        [(136, 178), (208, 185), (246, 201), (185, 200)],
-        [(184, 91), (219, 80), (253, 58), (263, 101), (242, 156), (190, 140), (172, 113)],
-        [
-            (293, 160),
-            (282, 114),
-            (300, 90),
-            (340, 80),
-            (324, 100),
-            (306, 105),
-            (306, 124),
-            (333, 117),
-            (319, 138),
-            (338, 158),
-            (319, 160),
-            (302, 140),
-        ],
-        [
-            (454, 106),
-            (476, 99),
-            (501, 124),
-            (547, 112),
-            (610, 133),
-            (611, 195),
-            (563, 174),
-            (531, 150),
-            (496, 149),
-            (472, 126),
-        ],
-        [(338, 215), (375, 200), (379, 213), (345, 225)],
-    ]
-    for k in range(7):
-        x = 245 + 17 * k
-        islands.append([(x, 198), (x + 11, 196 + k % 2 * 6), (x + 15, 204), (x + 4, 206)])
-    for k in range(14):
-        x = 358 + k * 31 % 88
-        y = 81 + k * 53 % 94
-        islands.append([(x, y), (x + 9, y - 4), (x + 6, y + 10), (x + 1, y + 9)])
-    for shape in islands:
-        for d, col in [(4, "#17627a"), (1, "#68b99f"), (-2, "#337e79")]:
-            pg.draw.polygon(c, col, [(x, y + d) for x, y in shape])
-    for i, (left, right) in enumerate(zip(CELLS, CELLS[1:])):
-        a, b = pg.Vector2(left.center), pg.Vector2(right.center)
-        length = (b - a).length()
-        for j in range(18, int(length) - 15, 7):
-            pt = a.lerp(b, j / length)
-            box(c, GOLD if g.unlocked(i + 1) else "#597891", pt.x, pt.y, 3, 2)
-    for i, cell in enumerate(CELLS):
-        x, y = cell.center
-        active = i == g.cursor
-        done = f"{g.choice}-{i}" in g.stars
-        color = GOLD if active else MINT if done else WHITE if g.unlocked(i) else "#587390"
-        if active:
-            pg.draw.circle(c, GOLD, (x, y), 16 + int(2 * sin(5 * g.clock)), 1)
-        pg.draw.circle(c, INK, (x, y), 13)
-        pg.draw.circle(c, color, (x, y), 10)
-        txt(c, str(i + 1), x, y - 7, 13, INK, True)
-    panel(c, 15, 230, 610, 89)
-    txt(c, f"{g.cursor + 1:02}   {m.port[0]}", 28, 238, 17, GOLD)
-    rep = sum(g.stars.values())
-    txt(c, f"Reputasi {rep}/108", 301, 239, 13, MINT)
-    txt(c, f"{TITLES[g.cursor]}   /   {SKY[m.sky]}   /   {m.total} peti", 28, 263, 13, MINT)
-    txt(c, GOALS[g.cursor], 28, 286, 13)
-    for j in range(3):
-        star(c, 505 + j * 22, 248, GOLD if g.stars.get(m.code, 0) > j else EDGE)
-    ok = g.unlocked(g.cursor)
-    panel(c, *GO, GOLD if ok else STEEL)
-    label = "Lanjut" if m.code in g.checkpoints else "Mulai"
-    txt(
-        c,
-        "Enter  " + label if ok else f"Kunci  {g.cursor:02}",
-        GO.centerx,
-        GO.y + 9,
-        14,
-        INK if ok else WHITE,
-        True,
-    )
-    txt(
-        c,
-        "Esc Balik  B Bengkel   Y Trofi   N Seed   E Survival   O Opsi   D Harian",
-        320,
-        331,
-        12,
-        PALE,
-        True,
-    )
+    draw_chart(g, c, star)
 
 
 def vessel(g, c, x, y, t, pitch, ship=0):

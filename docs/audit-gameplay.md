@@ -1,4 +1,10 @@
-# Uji 9.0
+# Uji 10.0
+
+115 tes lokal mencakup pembelian dan pemulihan profil, masukan mouse Akademi, peta, pergantian tampilan saat simulasi latar, spline, sensor dan RK45. Empat pemeriksaan EXE mencakup profil, Asia, seluruh peta dan penerbangan pembuka.
+
+[Kontrak global](../bukti/data/kontrak_global100.csv) mencatat 450 kemenangan dan 1.445 penerimaan pada 20 Hz, benih 41. [Navigasi](../bukti/data/navigasi100.csv) memeriksa kiriman pertama Easy. Terdapat konflik pada 29 rencana awal dan 26 kandidat bebas konflik dari 30 pencarian. Empat pencarian tanpa kandidat hanya menyatakan keterbatasan kisi dan alat awal. Belum ada pengukuran tingkat kesulitan dengan pemain manusia.
+
+## Pengujian Indonesia sejak 9.0
 
 [Regresi Nusantara Express](../tests/test_nine.py) mencakup perubahan bantuan setelah pelepasan, pembatalan penerbangan sebelum dan sesudah pelepasan, kapal pesanan, pertukaran titipan, servis, armada, kesesuaian prediksi Euler, interval Wilson, konvergensi, enam latihan dan motor di Balikpapan.
 
