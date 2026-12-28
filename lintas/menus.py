@@ -83,20 +83,22 @@ def menu(g, c):
         headings = {"select": "Pilih Misi", "help": "How to Play", "about": "About"}
         box(c, MINT, 64, 36, 4, 18)
         txt(c, headings[g.mode], 78, 30, 23)
-        txt(c, "LINTAS SELAT   /   8.0", 422, 37, 12, MINT)
+        txt(c, "LINTAS SELAT   /   9.0", 422, 37, 12, MINT)
         line(c, EDGE, 64, 63, 575, 63)
         {"select": select, "help": help_page, "about": about}[g.mode](g, c)
         panel(c, *BACK, STEEL, "#61839d")
         txt(c, "ESC  Kembali", BACK.centerx, BACK.y + 5, 13, WHITE, True)
         return
     panel(c, 33, 12, 223, 19, INK, EDGE)
-    txt(c, "8.0   /   DRONE DELIVERY", 145, 15, 12, MINT, True)
+    txt(c, "9.0  /  NUSANTARA EXPRESS", 145, 15, 12, MINT, True)
     for x in (59, 232):
         box(c, INK, x, 141, 11, 190)
         box(c, "#a26249", x + 2, 142, 6, 190)
     title(c, 34, 35)
-    wharf.sign(c, pg.Rect(307, 273, 298, 40), False)
-    txt(c, "T   •   Latihan di dermaga", 456, 284, 15, MINT, True)
+    wharf.sign(c, pg.Rect(307, 273, 167, 40), False)
+    wharf.sign(c, pg.Rect(480, 273, 125, 40), False)
+    txt(c, "T  Latihan dasar", 390, 284, 14, MINT, True)
+    txt(c, "A  Akademi", 542, 284, 14, GOLD, True)
     for i, (label, rect) in enumerate(zip(MENU, MAIN_RECTS)):
         focus = g.cursor == i
         wharf.sign(c, rect, focus)
@@ -183,7 +185,7 @@ def help_page(g, c):
         for j, (key, desc) in enumerate(keys):
             txt(c, key, x + 10, y + 32 + j * 20, 12, MINT)
             txt(c, desc, x + 74, y + 32 + j * 20, 12, WHITE, False, False)
-    txt(c, "U Urutan   W Winch   F Titipan   M Pulang", 64, 304, 13, WHITE)
+    txt(c, "A Akademi   H Armada   F Titipan   I Mode teknis", 64, 304, 13, WHITE)
 
 
 def about(g, c):
@@ -198,7 +200,7 @@ def about(g, c):
     txt(c, "Roufiel Hadi", 145, 230, 18, WHITE, True)
     txt(c, "Pengembang", 145, 250, 12, MINT, True)
     txt(c, "Informatika • POLBAN", 145, 266, 12, MINT, True)
-    txt(c, "Lintas Selat", 248, 76, 22, GOLD)
+    txt(c, "Nusantara Express", 248, 76, 22, GOLD)
     txt(c, "Pengiriman logistik dengan drone", 249, 104, 13, MINT)
     for j, s in enumerate(
         (

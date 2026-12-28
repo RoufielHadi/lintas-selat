@@ -149,9 +149,18 @@ def refresh(g):
             g.forecasts.pop(next(iter(g.forecasts)))
         g.forecasts[key] = ([estimate(g, i, n=g.samples_n) for i in range(3)], {})
     g.forecast, cache = g.forecasts[key]
-    if g.rig not in cache:
-        cache[g.rig] = estimate(g, g.rig, "Euler", 0.08, n=1)
-    g.euler = cache[g.rig]
+    step = STEPS[g.step_index]
+    active = (g.solver, step)
+    if active not in cache:
+        cache[active] = [estimate(g, i, g.solver, step, n=g.samples_n) for i in range(3)]
+    g.active = cache[active]
+    other = "Euler" if g.solver == "RK4" else "RK4"
+    compare = (other, step, g.rig)
+    if compare not in cache:
+        cache[compare] = estimate(g, g.rig, other, step, n=1)
+    g.euler, g.rk = (
+        (cache[compare], g.active[g.rig]) if other == "Euler" else (g.active[g.rig], cache[compare])
+    )
 
 
 def remember(g):
@@ -242,11 +251,15 @@ def key(g, k):
     if g.console == "cost":
         if k in (pg.K_ESCAPE, pg.K_g, pg.K_RETURN, pg.K_v):
             g.console = "plan"
+            refresh(g)
         elif k == pg.K_m:
             g.solver = "Euler" if g.solver == "RK4" else "RK4"
+            refresh(g)
             cost_curve(g)
         elif k == pg.K_h:
             g.step_index = (g.step_index + 1) % len(STEPS)
+            refresh(g)
+            cost_curve(g)
         return
     if g.console == "practice":
         if k in (pg.K_ESCAPE, pg.K_v):
@@ -286,6 +299,9 @@ def key(g, k):
             elif k in (pg.K_UP, pg.K_DOWN):
                 g.replay_speed = max(0.25, min(2, g.replay_speed * (2 if k == pg.K_UP else 0.5)))
             return
+        if k == pg.K_i:
+            g.engineer = not g.engineer
+            return
         if k == pg.K_g:
             if g.pending:
                 refresh(g)
@@ -305,9 +321,11 @@ def key(g, k):
             g.samples_n = 64 if g.samples_n == 32 else 32
         elif k == pg.K_m:
             g.solver = "Euler" if g.solver == "RK4" else "RK4"
+            g.pending = 0.14
             return
         elif k == pg.K_h:
             g.step_index = (g.step_index + 1) % len(STEPS)
+            g.pending = 0.14
             return
         else:
             return
@@ -338,7 +356,7 @@ def cost_curve(g):
     a = copy(g)
     a.target = g.order_ship
     a.live = replace(g.cfg, speed=g.plan_v, altitude=g.plan_h, climb=0)
-    a.elapsed = g.forecast[g.rig]["t"]
+    a.elapsed = g.active[g.rig]["t"]
     a.x = g.plan_v * a.elapsed
     ops.evaluate(a, STEPS, sim.trace(a, h=0.005))
     g.preview = a.step_errors, a.costs, a.budget, a.epsilon
@@ -359,6 +377,9 @@ def draw(g, c):
             12,
             PALE,
         )
+        from math import log10
+
+        points = []
         for i, h in enumerate(STEPS):
             y = 122 + 34 * i
             if g.step_index == i:
@@ -369,7 +390,13 @@ def draw(g, c):
             box(c, color, 231, y + 5, min(225, 225 * err[i]), 7)
             line(c, MINT, 231 + 225 * eps, y, 231 + 225 * eps, y + 17)
             txt(c, f"{cost[i]} / {cap}", 480, y, 14, color)
-        txt(c, "Medali +15   Pilih h terbesar yang lolos dan kirim dengan aman.", 22, 263, 13, MINT)
+            points.append((551 + i * 21, 135 + min(96, max(0, -log10(max(err[i], 1e-8)) * 12))))
+        for a, b in zip(points, points[1:]):
+            line(c, MINT, *a, *b, 2)
+        for x, y in points:
+            box(c, GOLD, x - 2, y - 2, 5, 5)
+        txt(c, "log galat", 550, 95, 12, MINT)
+        txt(c, "Medali +15   Pilih h terbesar yang lolos. Lepas manual.", 22, 263, 13, MINT)
         txt(
             c,
             "Garis hijau = toleransi. Batang dibatasi 1 m. Gunakan angka untuk galat kecil.",
@@ -413,10 +440,15 @@ def draw(g, c):
     if g.pending:
         txt(c, "Menghitung ulang lintasan dan sampel angin...", 26, 168, 15, GOLD)
         return
-    xs = (26, 152, 233, 321, 401, 480)
+    if not g.engineer:
+        from .express import dashboard
+
+        dashboard(g, c)
+        return
+    xs = (26, 152, 233, 321, 401, 465)
     for x, s in zip(xs, ("Alat", "Lepas", "Turun", "Energi", "Daya", "Peluang")):
         txt(c, s, x, 127, 12, PALE)
-    for i, r in enumerate(g.forecast):
+    for i, r in enumerate(g.active):
         y = 147 + 26 * i
         if i == g.rig:
             box(c, "#184254", 17, y - 3, 605, 25)
@@ -428,18 +460,18 @@ def draw(g, c):
                 f"{r['duration']:.2f} s",
                 f"{r['energy']:.0f} J",
                 f"{r['draw']:.1f}",
-                f"{100 * r['success']:.0f}%",
+                f"{round(g.samples_n * r['success'])}/{g.samples_n}",
             ),
         ):
             txt(c, s, x, y, 13, MINT if i == g.rig else WHITE)
         box(c, STEEL, 531, y + 4, 75, 6)
         box(c, MINT if r["success"] >= 0.5 else GOLD, 531, y + 4, 75 * r["success"], 6)
-    r = g.forecast[g.rig]
+    r = g.active[g.rig]
     span = r["span"]
     panel(c, 16, 225, 608, 58)
     msg = f"Zona posisi   {span[0]:.2f} – {span[1]:.2f} s" if span else "Zona di luar jangkauan"
     txt(c, msg, 26, 233, 13, MINT if r["safe"] else RED)
-    txt(c, f"Newton    Euler {g.euler['t']:.2f} s    RK4 {r['t']:.2f} s", 307, 233, 13, GOLD)
+    txt(c, f"Newton    Euler {g.euler['t']:.2f} s    RK4 {g.rk['t']:.2f} s", 307, 233, 13, GOLD)
     txt(
         c,
         (
@@ -458,6 +490,7 @@ def draw(g, c):
         PALE if r["safe"] else RED,
     )
     controls.draw(g, c)
+    txt(c, "I  Mode pilot", 505, 321, 13, MINT)
     txt(
         c,
         f"{g.solver}   h {STEPS[g.step_index]:g} s   Galat < {ops.tolerance(g):.4f} m   Maks {(480, 320, 520, 900, 720)[g.contract]} evaluasi",

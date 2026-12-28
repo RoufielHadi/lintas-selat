@@ -17,6 +17,10 @@ def briefing(g):
         return f"Survival  {g.round + 1}    Servis tersisa {g.kits}"
     if g.daily:
         return "Harian   " + date.fromordinal(g.daily).isoformat()
+    if g.mission.index == 5:
+        return "Final I • ≥15, 0 gagal +40"
+    if g.mission.index == 11:
+        return "Final II • radius 0,5 m  +50"
     return (
         "Prioritas obat"
         if g.contract == 2
@@ -69,7 +73,13 @@ def evaluate(g, steps, reference):
         ),
         None,
     )
-    g.medal = g.best_step == g.step_index
+    g.medal = g.best_step == g.step_index and not getattr(g, "used_auto", False)
+
+
+def daily_goal(g):
+    return ("Radius ≤0,50 m", "Utuh, tanpa tabrakan", "Energi < 20 J")[
+        (g.daily + g.mission.index + g.leg) % 3
+    ]
 
 
 def bonus(g, hit):
@@ -79,11 +89,25 @@ def bonus(g, hit):
         return
     g.perfect = g.perfect + 1 if g.quality == "Sempurna" and not g.passed else 0
     g.bonus = 15 * max(0, g.perfect - 1) + 15 * int(g.medal)
+    if g.daily and not g.used_auto:
+        goal = (g.daily + g.mission.index + g.leg - 1) % 3
+        g.daily_bonus = (
+            g.radial <= 0.50,
+            g.quality in ("Utuh", "Sempurna") and not g.passed,
+            g.flight.energy < 20,
+        )[goal]
+        if g.daily_bonus:
+            g.bonus += 45
     g.extra_done = g.special and fulfilled(g)
     if g.extra_done:
         g.bonus += 35
     if g.tug_clear:
         g.bonus += 10
+    if not g.used_auto and g.leg == g.mission.total:
+        if g.mission.index == 5 and g.battery >= 15 and not g.errors:
+            g.bonus += 40
+        if g.mission.index == 11 and g.radial <= 0.5 and not g.passed:
+            g.bonus += 50
     if g.contract == 4:
         g.bonus += 30 if g.radial <= 0.15 else 10 if g.radial <= 0.45 else 0
     if g.contract == 1 and g.flight_seconds <= 6.6 * g.leg:

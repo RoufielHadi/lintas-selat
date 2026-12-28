@@ -1,4 +1,4 @@
-# Proposal • Lintas Selat 8.0
+# Proposal • Lintas Selat 9.0 — Nusantara Express
 
 Proyek individu. [Panduan dan demo](../README.md)
 
@@ -56,6 +56,10 @@ Pengayaan dari empat modul tambahan
 | 10 | Optimasi Newton | Saran waktu lepas membantu membidik. | Roufiel Hadi |
 | 5 | Trapesium majemuk | Pemakaian daya menentukan kebutuhan servis. | Roufiel Hadi |
 
+![Simulasi](../bukti/gambar/titipan8.png)
+
+Gambar 1. Pratinjau Nusantara Express. Pengiriman di Tanjung Priok memperoleh tiga bintang.
+
 ### 3.1 Model numerik untuk tiap topik
 
 Gunakan meter, sekon dan kilogram. Pada Simulation dasar, H = 16 m, V = 10 m/s, k = 0,2 s⁻¹ dan w = 0. Sumbu x positif ke kanan. Rute dan cuaca disederhanakan untuk permainan.
@@ -84,13 +88,15 @@ Minimalkan J(r) = d(r)² dengan d = Vr + x(T) − S(r + T). Pada ruas berkecepat
 
 Untuk terbang datar tanpa angin atau percepatan, laju konsumsi P = 1,48 + 0,013v² + 0,5m unit/s. v adalah laju dalam m/s dan m massa peti dalam kg. Hitung E ≈ Σ Δt(Pᵢ + Pᵢ₊₁)/2.
 
-### Penerapan pada kampanye 8.0
+### Penerapan pada kampanye 9.0
 
 Di komputer penerbangan, pemain membandingkan biaya Euler dan RK4 terhadap acuan RK4 dengan h = 0,005 s. Satu langkah Euler memerlukan satu evaluasi turunan dan RK4 memerlukan empat. Pilih langkah terbesar yang memenuhi ambang galat dan anggaran kontrak.
 
 Level 00 mengenalkan muat dan lepas pada angin 0 dan +2 m/s. Uji perubahan laju kabel 3,5 ke 5,5 m/s pada tinggi tetap 16 m. Catat durasi, energi benturan dan jarak. Pemain dapat memilih urutan dua pengiriman konvoi.
 
 Uji indikator dengan margin 0,10 m pada 20, 30, 60 dan 120 Hz. Pertahankan benih dan alat. Catat penerimaan di dek. Uji terpisah mencakup tujuh jenis titipan dengan bonus 35 poin.
+
+Akademi Pilot menyediakan enam latihan. Bandingkan galat terhadap solusi analitik dan ulangi simulasi badai pada tiga benih dengan 128 hingga 1.024 sampel. Catat interval Wilson 95%.
 
 ## 4. Rencana pengujian dan percobaan
 

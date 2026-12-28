@@ -166,8 +166,12 @@ def obstacles(g, c, screen):
                 line(c, INK, x - 7, k, x - 3, k - 3, 2)
             box(c, RED if int(g.clock * 3) % 2 else WHITE, x - 8, y - 5, 6, 4)
             line(c, INK, x - 10, y, x + 19, y, 4)
-            line(c, INK, x + 14, y, x + 14, y + 15)
-            box(c, RED, x + 6, y + 15, 16, 10)
+            reach = x + 6 + 10 * sin(g.elapsed * 1.7)
+            drop = 18 + 6 * sin(g.elapsed * 2.5)
+            line(c, INK, reach, y, reach, y + drop)
+            box(c, RED, reach - 8, y + drop, 16, 10)
+            for j in range(4):
+                box(c, GOLD, reach - 7 + 4 * j, y + drop + 1, 1, 8)
         elif kind == "M":
             box(c, INK, x - 4, y, 9, 255 - y)
             for a in range(y, 250, 12):
@@ -202,6 +206,9 @@ def dock(g, c):
         txt(c, f"{SKY[g.sky]}    {order(g)}    Angin {g.wind:+.1f} m/s", 29, 49, 13, PALE)
         txt(c, f"KIRIMAN  {g.leg + 1}/{g.mission.total}", 484, 25, 14, MINT)
         txt(c, dispatch.CONTRACTS[g.contract], 485, 49, 12, GOLD)
+        if g.daily:
+            panel(c, 14, 83, 333, 25)
+            txt(c, "Bonus harian +45   " + ops.daily_goal(g), 23, 88, 13, GOLD)
     box(c, INK, 0, 230, 343, 17)
     for i in range(14):
         box(c, "#bf7651", i * 25, 230, 24, 5)
@@ -222,6 +229,7 @@ def dock(g, c):
         y += 48 * max(0, 1 - t * 3)
 
     drone(c, x, y, g.clock, False, 2)
+    box(c, (GOLD, MINT, RED)[g.airframe], x - 14, y - 38, 28, 8)
     if g.mode != "return":
         a = t if g.mode == "load" else 0
         px = 90 + 154 * min(1, a * 1.6)
@@ -393,6 +401,9 @@ def campaign_view(g, c, scene, comparison):
                 msg = "Risiko rusak!"
             if g.mission.index == 0 and g.leg == 1 and g.x < 20:
                 msg = "+10   Naik ke 19 m atau rem" if g.elapsed < 2.85 else "Jalur tunda bebas"
+            if g.special and g.mission.index == 5 and g.rotors[0] <= 72:
+                panel(c, 450, 61, 178, 23)
+                txt(c, f"Rotor kiri {g.rotors[0]}% • Servis", 455, 66, 12, GOLD)
             if g.special and not g.instruments:
                 panel(c, 391, 35, 242, 23)
                 txt(c, ops.REQUESTS[ops.order_request(g)], 397, 39, 11, GOLD)
@@ -415,6 +426,8 @@ def campaign_view(g, c, scene, comparison):
             txt(c, f"{CARGO[g.cargo]}   →   {g.ship_name}", 25, 284, 15, GOLD)
             box(c, STEEL, 25, 308, 585, 5)
             box(c, MINT, 25, 308, 585 * (g.elapsed - g.release) / g.flight.t, 5)
+            if g.rig == 2:
+                txt(c, f"Beban kabel ~{g.flight.peak_tension():.1f} N maks.", 340, 284, 13, MINT)
             controls.draw(g, c)
         else:
             done = g.mode in ("win", "lose")
@@ -486,6 +499,10 @@ def campaign_view(g, c, scene, comparison):
                 rating = 3 if g.quality == "Sempurna" else 2 if g.quality == "Utuh" else 1
                 for i in range(3):
                     star(c, 269 + i * 23, 295, GOLD if i < rating else EDGE)
+            if g.hit and g.daily_bonus:
+                note = "Bonus harian +45"
+            if g.hit and g.used_auto:
+                note = "Diterima • otomatis" if not g.extra_done else "Titipan +35 • auto"
             txt(c, note, 25, 286, 15, MINT if g.hit else RED)
             if g.hit:
                 txt(c, f"+{g.bonus} bonus  •  Sempurna ×{g.perfect}", 350, 287, 13, GOLD)

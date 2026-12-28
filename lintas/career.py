@@ -9,6 +9,8 @@ from .delivery import BADGES, UPGRADES
 
 
 def init(g):
+    g.airframe = 0
+    g.engineer = False
     g.daily = 0
     g.daily_best = {}
     g.unique = set()
@@ -46,6 +48,7 @@ def init(g):
             "delivered",
             "medals",
             "credits",
+            "airframe",
             "record_run",
             "effects",
             "ambient",
@@ -61,6 +64,7 @@ def init(g):
                 setattr(g, k, data[k])
         for name in ("volume", "effects", "ambient", "music"):
             setattr(g, name, min(10, getattr(g, name)))
+        g.airframe = min(g.airframe, 2)
         g.assist = min(g.assist, 2)
         if isinstance(data.get("daily_best"), dict):
             g.daily_best = {k: v for k, v in data["daily_best"].items() if type(v) is int}
@@ -94,6 +98,7 @@ def persist(g):
                 "credits",
                 "seed",
                 "checkpoints",
+                "airframe",
                 "record_run",
                 "delivered",
                 "medals",
@@ -125,6 +130,26 @@ FIELDS = (
 )
 
 
+def reserve(g):
+    """Simpan biaya pembatalan. Penyelesaian normal mengganti cadangan ini."""
+    if g.daily or g.endless or g.lesson or getattr(g, "training", False):
+        return
+    from copy import copy
+
+    a = copy(g)
+    a.left -= int(g.mode == "run")
+    a.errors += 1
+    a.perfect = a.streak = 0
+    cost = min(6, a.battery)
+    a.spent += cost
+    a.battery -= cost
+    if a.left < a.mission.total - a.leg:
+        a.mode = "lose"
+    checkpoint(a)
+    if not a.saved:
+        g.saved = False
+
+
 def checkpoint(g):
     if g.endless or g.daily:
         return
@@ -133,6 +158,7 @@ def checkpoint(g):
     else:
         g.checkpoints[g.mission.code] = dict(
             {f: getattr(g, f) for f in FIELDS},
+            airframe=g.airframe,
             reverse_route=g.reverse_route,
             perfect=g.perfect,
             contract=g.contract,
@@ -168,7 +194,7 @@ def score_leg(g, hit):
         if g.battery > 65:
             award(g, 3)
         g.score += (
-            10 * (2 - g.assist) * int(not g.pilot_auto)
+            10 * (2 - max(g.assist, g.max_assist)) * int(not (g.pilot_auto or g.used_auto))
             + 10 * (g.quality == "Sempurna")
             - 15 * (g.quality == "Tergores")
         )
@@ -252,6 +278,8 @@ def menu_key(g, k):
     i = g.tab
     if n != "settings" and k in (pg.K_LEFT, pg.K_RIGHT):
         return
+    if g.mode in ("run", "drop") and ((n == "pause" and i in (3, 4)) or (n == "exit" and i)):
+        reserve(g)
     if n == "pause":
         overlay(g, [None, "restart", "settings", None, None][i])
         if i == 3:

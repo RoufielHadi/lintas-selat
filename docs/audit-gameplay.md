@@ -1,3 +1,9 @@
+# Uji 9.0
+
+[Regresi Nusantara Express](../tests/test_nine.py) mencakup perubahan bantuan setelah pelepasan, pembatalan penerbangan sebelum dan sesudah pelepasan, kapal pesanan, pertukaran titipan, servis, armada, kesesuaian prediksi Euler, interval Wilson, konvergensi, enam latihan dan motor di Balikpapan.
+
+Jalankan `python uji.py`, `python uji_nusantara.py`, `python uji_indikator.py`, `python uji_titipan.py` dan `python uji_kontrak.py`. [Log](../bukti/data/pengujian.txt) dan tabel dalam bukti/data mencerminkan pengujian saat ini. Nomor pada nama berkas lama dipertahankan agar tautan tetap berlaku.
+
 # Uji rilis 8.0
 
 [Sepuluh uji regresi](../tests/test_eight.py) memeriksa jalan truk, kapal tunda, batas tombol, perencanaan, titipan, indikator, servo dan perbaikan drone. Uji Hard juga mensimulasikan respons tertunda 0,45 detik.

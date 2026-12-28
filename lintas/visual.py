@@ -75,7 +75,13 @@ def overlay(g, c):
     if n == "shop" and g.tab < 7:
         hint = BONUS[g.tab] + "    /    Enter beli"
     if n == "exit":
-        hint = "Hanya kiriman yang selesai tersimpan."
+        hint = (
+            "Batal terbang memakai satu kesempatan."
+            if g.mode in ("run", "drop")
+            else "Progres terakhir tetap tersimpan."
+        )
+    if n == "pause" and g.tab in (3, 4) and g.mode in ("run", "drop"):
+        hint = "Batal terbang memakai satu kesempatan."
     if n == "restart":
         hint = "Progres level ini akan dihapus."
     if n == "badges" and g.tab < 7:
@@ -101,7 +107,7 @@ def map_screen(g, c, star):
 
     txt(
         c,
-        f"{rank(g)}   /   {g.delivered} total   /   {len(g.unique)} unik   /   {g.medals} medali",
+        f"{rank(g)}  •  {len(g.unique)} unik   •   {g.medals} medali",
         21,
         40,
         12,
@@ -117,6 +123,9 @@ def map_screen(g, c, star):
         15,
         13,
     )
+    from .express import fleet
+
+    fleet(g, c)
     islands = [
         [(48, 62), (85, 72), (144, 135), (157, 168), (139, 172), (91, 125)],
         [(136, 178), (208, 185), (246, 201), (185, 200)],
@@ -177,6 +186,8 @@ def map_screen(g, c, star):
         txt(c, str(i + 1), x, y - 7, 13, INK, True)
     panel(c, 15, 230, 610, 89)
     txt(c, f"{g.cursor + 1:02}   {m.port[0]}", 28, 238, 17, GOLD)
+    rep = sum(g.stars.values())
+    txt(c, f"Reputasi {rep}/108", 301, 239, 13, MINT)
     txt(c, f"{TITLES[g.cursor]}   /   {SKY[m.sky]}   /   {m.total} peti", 28, 263, 13, MINT)
     txt(c, GOALS[g.cursor], 28, 286, 13)
     for j in range(3):
@@ -261,6 +272,17 @@ def vessel(g, c, x, y, t, pitch, ship=0):
     for side in (-1, 1):
         box(s, WHITE if int(g.clock * 4) % 2 else GOLD, 76 + (w + 3) * side, 51, 3, 5)
     if g.visual:
+        # Petugas dek, lampu lambung dan tangga menuju kabin.
+        crew = 48 + round(4 * sin(g.clock * 1.5 + ship))
+        box(s, INK, crew - 2, 48, 5, 8)
+        box(s, GOLD, crew - 2, 46, 5, 3)
+        box(s, RED, crew - 1, 50, 3, 4)
+        line(s, WHITE, crew + 2, 51, crew + 4, 49 + round(2 * sin(g.clock * 4)))
+        for j in range(4):
+            box(s, PALE, 39, 48 + j * 2, 4, 1)
+        if g.level == 1:
+            for j in range(4):
+                box(s, GOLD, 16 + 6 * j, 43, 2, 2)
         for j in range(6):
             box(s, WHITE, 12 + j * 6, 51, 3, 1)
             box(s, GOLD, 12 + j * 22, 69, 4, 1)
@@ -445,6 +467,10 @@ def flight_scene(g, c, landscape, obstacles):
     sea(c, g.level, g.clock, camera * 6)
     landscape(g, c, camera)
     if g.visual:
+        from .express import glints
+
+        glints(g, c, camera)
+    if g.visual:
         if g.level == 1:
             q = pg.Surface((640, 276), pg.SRCALPHA)
             q.fill((9, 11, 44, 65))
@@ -531,6 +557,13 @@ def flight_scene(g, c, landscape, obstacles):
     if not g.crash or y < 254:
         body = pg.Surface((84, 72), pg.SRCALPHA)
         drone(body, 42, 36, g.rotor_phase, False, health=g.rotors)
+        box(body, (GOLD, MINT, RED)[g.airframe], 35, 17, 14, 4)
+        if g.visual:
+            pg.draw.ellipse(c, "#14526a", (round(x) - 20, 260, 41, 4))
+            for side in (-1, 1):
+                box(body, MINT if side > 0 else RED, 41 + 21 * side, 17, 3, 2)
+            if int(g.clock * 4) % 4 == 0:
+                box(body, WHITE, 40, 14, 4, 2)
         if min(g.rotors) < 85 and g.visual:
             for j in range(7):
                 age = (g.clock + j / 7) % 1

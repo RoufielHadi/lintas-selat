@@ -310,6 +310,13 @@ class Audio:
         self.sfx["chain"] = sound(0.56, lambda t: 0.18 * impact(t % 0.11) * exp(-4 * t))
         self.sfx["brake"] = sound(0.21, lambda t: impact(t) * exp(-15 * t))
         self.sfx["accept"] = sound(0.39, lambda t: impact(t % 0.19) * exp(-9 * (t % 0.19)) * 0.55)
+        self.sfx["radio_open"] = sound(
+            0.21, lambda t: 0.25 * noise() * exp(-16 * t) + 0.13 * sin(tau * 816 * t) * exp(-22 * t)
+        )
+        self.sfx["reel"] = sound(0.44, lambda t: impact(t % 0.073) * exp(-6 * t) * 0.4)
+        self.sfx["wake"] = sound(
+            1.25, lambda t: (0.25 * noise() + 0.15 * sin(180 * t)) * sin(2.51 * t) ** 2
+        )
         self.motor = extra.pop("motor", self.motor)
         self.loops = {
             key: extra.pop(key) for key in ("ocean", "rain", "storm", "winch") if key in extra
@@ -390,7 +397,13 @@ class Audio:
         self.bg.set_volume(
             music
             * (0.25 if self.custom_music else 1)
-            * (0.08 if pg.time.get_ticks() < self.duck else 0.23 if flying else 0.52)
+            * (
+                0.08
+                if pg.time.get_ticks() < self.duck or (flying and getattr(g, "battery", 100) < 20)
+                else 0.23
+                if flying
+                else 0.52
+            )
             if active
             else 0
         )
@@ -461,6 +474,12 @@ class Audio:
             if g.mode == "win" and getattr(g, "fx", 0) > 1.55:
                 once("horn", ambient * 0.31, 0.28)
         if at_sea and active:
+            if g.mode == "ready":
+                once("radio_open", fx * 0.42, -0.18)
+            if g.mode == "drop" and g.rig == 2:
+                once("reel", fx * 0.6, 0.2)
+            if g.mode == "run" and getattr(g, "x", 0) > 28:
+                once("wake", ambient * 0.65, 0.60)
             port = getattr(g.mission, "index", 0)
             period = 8 + port % 5
             mark = (port, int(clock // period))

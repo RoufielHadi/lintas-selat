@@ -59,6 +59,16 @@ test_profil_uav (test_game.Tests.test_profil_uav) ... ok
 test_rekor (test_game.Tests.test_rekor) ... ok
 test_skenario_terulang (test_game.Tests.test_skenario_terulang) ... ok
 test_sudut_dek (test_game.Tests.test_sudut_dek) ... ok
+test_academy (test_nine.Nine.test_academy) ... ok
+test_convergence (test_nine.Nine.test_convergence) ... ok
+test_exit (test_nine.Nine.test_exit) ... ok
+test_hangar (test_nine.Nine.test_hangar) ... ok
+test_motor (test_nine.Nine.test_motor) ... ok
+test_score (test_nine.Nine.test_score) ... ok
+test_service (test_nine.Nine.test_service) ... ok
+test_solver (test_nine.Nine.test_solver) ... ok
+test_target (test_nine.Nine.test_target) ... ok
+test_wilson (test_nine.Nine.test_wilson) ... ok
 test_choice (test_seven.Seven.test_choice) ... ok
 test_heading (test_seven.Seven.test_heading) ... ok
 test_hud (test_seven.Seven.test_hud) ... ok
@@ -96,6 +106,6 @@ test_rintangan (test_voyage.VoyageTests.test_rintangan) ... ok
 test_simpan (test_voyage.VoyageTests.test_simpan) ... ok
 
 ----------------------------------------------------------------------
-Ran 96 tests in 173.629s
+Ran 106 tests in 116.964s
 
 OK

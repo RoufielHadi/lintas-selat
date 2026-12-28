@@ -187,7 +187,9 @@ class Voyage:
             self.locked = True
         self.hp = 100
         self.level_score = 0
-        self.capacity = 125 if "Baterai" in self.gear else 100
+        if self.daily or self.endless:
+            self.airframe = 0
+        self.capacity = (100, 92, 115)[self.airframe] + 25 * ("Baterai" in self.gear)
         self.battery = self.capacity
         self.spent = self.flight_seconds = self.swaps = 0
         self.score = self.leg = self.errors = self.streak = 0
@@ -209,6 +211,10 @@ class Voyage:
         ):
             for f in career.FIELDS:
                 setattr(self, f, cp[f])
+            if cp.get("airframe") in (0, 1, 2):
+                self.airframe = int(cp["airframe"])
+                self.capacity = (100, 92, 115)[self.airframe] + 25 * ("Baterai" in self.gear)
+            self.battery = min(self.capacity, self.battery)
             self.reverse_route = cp.get("reverse_route") is True
             self.perfect = cp.get("perfect", 0) if type(cp.get("perfect")) is int else 0
             self.contract = cp.get("contract", 0) if cp.get("contract") in range(5) else 0
@@ -229,7 +235,9 @@ class Voyage:
         self.pending = 0
         self.scanned = False
         self.bonus = 0
+        self.daily_bonus = False
         self.special = self.extra_done = False
+        self.max_assist, self.used_auto = self.assist, self.pilot_auto
         self.tug_clear = None
         self.instruments = False
         self.payout = 4.5
@@ -266,12 +274,12 @@ class Voyage:
             self.rig = 2
         self.convoy = m.index in (3, 6, 11)
         self.order_ship = (m.index + order) % 2 if self.convoy else 0
-        self.target = 0
+        self.target = self.order_ship
         self.ship_name = ("Aruna", "Bima")[self.order_ship]
         self.base_deadline = self.deadline
         self.base_weather = self.weather
         dispatch.configure(self)
-        self.lane_z = 0.0
+        self.lane_z = 6.0 * self.target
         self.inertia = 0.0
         self.plan_h, self.plan_v = 16, 9
         self.medal = False
@@ -302,7 +310,10 @@ class Voyage:
     def voyage_key(self, k):
         enter = k in (pg.K_RETURN, pg.K_KP_ENTER)
         if self.mode == "board":
-            if k == pg.K_b:
+            if k == pg.K_h:
+                self.airframe = (self.airframe + 1) % 3
+                career.persist(self)
+            elif k == pg.K_b:
                 career.overlay(self, "shop")
             elif k == pg.K_y:
                 career.overlay(self, "badges")
@@ -373,7 +384,10 @@ class Voyage:
             self.special = not self.special
         elif k == pg.K_u and self.mode == "dock" and self.convoy and not self.locked:
             self.reverse_route = not self.reverse_route
+            active, rate, v, h = self.special, self.payout, self.plan_v, self.plan_h
             self.dock()
+            self.special, self.payout, self.plan_v, self.plan_h = active, rate, v, h
+            self.cfg = self.live = replace(self.live, speed=v, altitude=h)
             self.target = self.order_ship
             self.lane_z = 6 * self.target
         elif k == pg.K_w and self.mode in ("dock", "ready") and self.rig == 2:
@@ -386,14 +400,14 @@ class Voyage:
                 self.lane_z = 6.0 * self.target
         elif self.mode == "dock":
             if k == pg.K_b:
+                if self.battery >= self.capacity and self.hp == 100 and min(self.rotors) == 100:
+                    self.warning_text = "Baterai penuh dan rotor sehat."
+                    self.warning = 1.5
+                    return
                 if self.endless:
                     if self.kits <= 0:
                         self.warning_text = "Servis habis. R ulangi atau Esc ke peta."
                         self.warning = 2
-                        return
-                    if self.battery >= self.capacity and self.hp == 100 and min(self.rotors) == 100:
-                        self.warning_text = "Baterai penuh dan rotor sehat."
-                        self.warning = 1.5
                         return
                     self.kits -= 1
                 self.mode = "charge"
@@ -485,6 +499,8 @@ class Voyage:
     def voyage_mouse(self, x, y, click):
         from . import controls
 
+        if click and self.console == "plan" and 485 <= x <= 625 and 317 <= y <= 349:
+            return self.voyage_key(pg.K_i)
         if click and controls.click(self, x, y):
             return
         if self.console:
@@ -520,6 +536,8 @@ class Voyage:
                 return self.voyage_key(pg.K_LEFT if x < 34 else pg.K_RIGHT)
             return
         if self.mode == "board":
+            if click and x >= 355 and 31 <= y <= 57:
+                return self.voyage_key(pg.K_h)
             for i, r in enumerate(CELLS):
                 if r.collidepoint(x, y):
                     self.cursor = i
@@ -598,6 +616,8 @@ class Voyage:
         while dt > 1e-9:
             d = min(dt, 1 / 30)
             dt -= d
+            self.max_assist = max(self.max_assist, self.assist)
+            self.used_auto |= self.pilot_auto
             dispatch.remember(self)
             delta = self.prediction.offset(self.route, self.elapsed)
             if self.x >= self.gate and abs(delta) < 7:
@@ -612,7 +632,14 @@ class Voyage:
             self.elapsed += d
             self.flight_seconds += d
             self.lane_z += max(-5 * d, min(5 * d, 6 * self.target - self.lane_z))
+            # Pada final malam, satu motor melemah di tengah lintasan bonus.
+            if self.special and self.mission.index == 5 and self.x >= 23 and self.rotors[0] > 72:
+                self.rotors[0] = 72
+                self.warning_text = "Motor kiri 72%"
+                self.warning = 1.4
             self.pilot(d)
+            if self.save and int(self.elapsed) != int(self.elapsed - d):
+                career.reserve(self)
             if (
                 self.mission.index == 0
                 and self.leg == 1

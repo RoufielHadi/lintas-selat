@@ -1,6 +1,6 @@
-# Lintas Selat 8.0 — Rute Nusantara
+# Lintas Selat 9.0 — Rute Nusantara
 
-Panduan eksperimen dan permainan versi 8.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
+Panduan eksperimen dan permainan versi 9.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
 
 ## Latihan dan pilihan rute
 
@@ -51,7 +51,7 @@ Di dermaga, V membuka Flight Computer. Pemain memilih kontrak sebelum lepas land
 
 Pangkat Cadet berubah menjadi Junior Pilot, Cargo Pilot, Senior Pilot dan Maritime Specialist setelah 10, 30, 60 dan 100 pengiriman sukses. Master of Nusantara diperoleh sesudah menuntaskan seluruh 36 level. Profil 4.x tetap terbaca. Penghitung kiriman baru dimulai dari nol bila data lama tidak memuat jumlah tersebut.
 
-Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memilih Euler atau RK4 dan **H** untuk mengubah langkah. G kembali ke komputer dan Enter menerapkan pilihan. Dengan bantuan lengkap, tahan Tab saat terbang. Penanda emas menunjukkan prediksi yang dipilih. Lintasan bantuan dan perhitungan kontak tetap terpisah. Medali memberi 15 poin untuk kiriman berhasil dengan langkah terbesar yang memenuhi toleransi dan anggaran evaluasi. Uji ulang bila manuver mengubah kondisi pelepasan.
+Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memilih Euler atau RK4 dan **H** untuk mengubah langkah. G kembali ke komputer dan Enter menerapkan pilihan. Dengan bantuan lengkap, tekan Tab saat terbang. Penanda emas menunjukkan prediksi yang dipilih. Lintasan bantuan dan perhitungan kontak tetap terpisah. Medali memberi 15 poin untuk kiriman manual yang berhasil dengan langkah terbesar yang memenuhi toleransi dan anggaran evaluasi. Uji ulang bila manuver mengubah kondisi pelepasan.
 
 ## Aturan dan progres
 
@@ -70,7 +70,7 @@ Sesudah misi, V menampilkan lintasan atau alasan gagal sebelum pelepasan. P menj
 - **Q di Labuan Bajo** memindai sekoci saat drone berada pada jarak 9–35 m dari dermaga. Antar kit SAR untuk bonus 30 poin.
 - **Konvoi** bermanuver di Bitung dan Tanjung Perak setelah tiga detik. Pilih lajur pesanan dengan T. Final memberi tambahan 20 poin untuk kiriman tanpa benturan.
 - **Express** menggeser dek 3 m mendekat dan mengurangi tenggat 0,5 s. Bonus 25 jika waktu terbang hingga lepas ditambah servis tidak melebihi 6,6 s per kiriman secara kumulatif. **Medical** dan Benoa memberi bonus 20 bila peti utuh atau sempurna tiba dalam 10 detik. **Precision** menggerakkan sasaran, dengan bonus 30 untuk radius 0,15 m dan 10 untuk radius 0,45 m di luar pusat.
-- Kombo sempurna menambah 15 poin per mata rantai sejak kiriman kedua. Total karier mencakup pengulangan. Penghitung unik mencatat nomor kiriman kampanye yang berhasil sejak versi 8.0.
+- Kombo sempurna menambah 15 poin per mata rantai sejak kiriman kedua. Total karier mencakup pengulangan. Penghitung unik mencatat nomor kiriman kampanye yang berhasil sejak versi 9.0.
 
 Saat pulang manual, keluar ke peta tetap memotong biaya perjalanan penuh (maksimal 9 unit) dan mempertahankan kerusakan yang sudah terjadi.
 
@@ -95,3 +95,17 @@ Tekan **F** saat siap di dermaga untuk mengambil atau membatalkan titipan yang t
 | Badai | Menghindari tabrakan dan mendarat dalam radius 0,60 m |
 | SAR | Memindai sekoci dengan Q dan memakai winch |
 | Obat | Tiba dalam 10 detik dengan mutu Utuh atau Sempurna |
+
+## Armada dan kontrak Nusantara Express
+
+| Drone | Daya awal | Percepatan vertikal relatif |
+| --- | --- | --- |
+| Nuri | 100 | 100% |
+| Walet | 92 | 122% |
+| Elang | 115 | 84% |
+
+H di peta memilih drone untuk misi baru. Peningkatan baterai memberi 25 unit. Harian dan Survival memakai Nuri. Reputasi adalah jumlah bintang terbaik dari 36 level, maksimum 108. Hadiah harian tambahan 45 poin berganti antara presisi 0,50 m, paket utuh tanpa tabrakan dan energi di bawah 20 J sesuai tanggal, pelabuhan dan urutan kiriman.
+
+Kirim manual untuk mengejar bonus akhir. Level 6 memberi 40 poin bila semua kiriman berhasil tanpa kegagalan dan daya tersisa ≥15 unit. Pada level 12, kiriman terakhir dengan radius ≤0,50 m tanpa tabrakan memberi 50 poin. Titipan aktif di level 6 menurunkan kesehatan motor kiri menjadi 72% setelah 23 m. Angka ini parameter permainan.
+
+Mematikan bantuan setelah terbang tidak menghapus riwayat bantuan. Pelepasan otomatis meniadakan bonus kendali manual, medali numerik serta bonus final dan harian khusus. Saat keluar di tengah penerbangan, satu upaya dan daya pulang hingga 6 unit dibebankan. Berkas simpan diperbarui saat mulai, setiap detik simulasi, saat pelepasan dan saat hasil diterima.

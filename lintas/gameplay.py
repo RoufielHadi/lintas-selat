@@ -6,7 +6,7 @@ from random import Random
 
 import pygame as pg
 
-from . import career, delivery, dispatch
+from . import career, delivery, dispatch, express
 from .menus import BACK, MAIN_RECTS, MODE_RECTS, MODES, PAGES, SOUND
 from .model import (
     RADIUS,
@@ -30,6 +30,8 @@ class Game(Voyage):
     def __init__(self, save=False):
         self.rotor_phase = 0.0
         self.lesson = 0
+        self.academy = False
+        self.course = 0
         self.save = save
         career.init(self)
         self.mission = None
@@ -121,7 +123,9 @@ class Game(Voyage):
         self.prepare()
 
     def steer(self, horizontal, vertical):
-        self.throttle, self.lift = (0, 0) if self.lesson else (horizontal, vertical)
+        self.throttle, self.lift = (
+            (0, 0) if self.lesson and not self.academy else (horizontal, vertical)
+        )
 
     def launch(self):
         self.mode = "run"
@@ -132,8 +136,11 @@ class Game(Voyage):
 
         # Input dan gambar pertama diproses sebelum pembaruan fisika berikutnya.
         if self.mission:
+            self.max_assist = self.assist
+            self.used_auto = self.pilot_auto
             self.predict_campaign()
             dispatch.remember(self)
+            career.reserve(self)
 
     def predict_campaign(self):
         self.prediction = delivery.trace(self, h=0.04 if "Navigasi" in self.gear else 0.08)
@@ -151,12 +158,31 @@ class Game(Voyage):
     def key(self, k):
         from . import lesson
 
+        if self.academy:
+            return express.key(self, k)
+        if self.mode == "academy":
+            if k == pg.K_ESCAPE:
+                self.mode = "menu"
+            elif k in (pg.K_RETURN, pg.K_SPACE):
+                express.train(self)
+            elif k in (pg.K_LEFT, pg.K_RIGHT, pg.K_UP, pg.K_DOWN):
+                self.course = (
+                    self.course + {pg.K_LEFT: -1, pg.K_RIGHT: 1, pg.K_UP: -2, pg.K_DOWN: 2}[k]
+                ) % 6
+            return
+        if not self.overlay and self.mode == "menu" and k == pg.K_a:
+            self.mode = "academy"
+            return
         if self.lesson and k not in (pg.K_F11, pg.K_s):
             return lesson.key(self, k)
         if not self.overlay and self.mode in ("menu", "select") and k == pg.K_t:
             return lesson.start(self)
         if self.overlay:
-            return career.menu_key(self, k)
+            career.menu_key(self, k)
+            if self.mission and self.mode == "run":
+                self.max_assist = max(self.max_assist, self.assist)
+                self.used_auto |= self.pilot_auto
+            return
         if k == pg.K_F11:
             self.fullscreen = not self.fullscreen
             return
@@ -251,6 +277,35 @@ class Game(Voyage):
     def mouse(self, x, y, click):
         from . import lesson
 
+        if self.mode == "academy":
+            for i in range(6):
+                if pg.Rect(62 + 263 * (i % 2), 103 + 46 * (i // 2), 251, 39).collidepoint(x, y):
+                    self.course = i
+                    if click:
+                        express.train(self)
+            return
+        if self.academy:
+            if click and not self.console and 34 <= y <= 57 and 8 <= x <= 321:
+                self.key(pg.K_ESCAPE)
+            elif self.console:
+                self.voyage_mouse(x, y, click)
+                if self.console == "cost":
+                    self.visited = True
+            elif click and self.course == 5 and not self.passed_course and 238 <= y <= 346:
+                self.key(pg.K_v)
+            elif click and not self.passed_course and self.course == 0 and self.mode == "dock":
+                lesson.mouse(self, x, y, click)
+            elif click and y > 277:
+                self.key(pg.K_RETURN if self.passed_course else pg.K_SPACE)
+            return
+        if (
+            click
+            and not self.overlay
+            and self.mode == "menu"
+            and 480 <= x < 605
+            and 273 <= y <= 313
+        ):
+            return self.key(pg.K_a)
         if self.lesson:
             return lesson.mouse(self, x, y, click)
         if (
@@ -258,7 +313,7 @@ class Game(Voyage):
             and click
             and (
                 self.mode == "menu"
-                and 307 <= x <= 605
+                and 307 <= x < 474
                 and 273 <= y <= 313
                 or self.mode == "select"
                 and 64 <= x <= 284
@@ -321,7 +376,7 @@ class Game(Voyage):
             self.x += (v + u) * d / 2
             climb = self.live.climb
             acc, rate = (14, 4.5) if self.mission else (8, 3)
-            acc *= 1 - 0.4 * wear
+            acc *= (1 - 0.4 * wear) * ((1, 1.22, 0.84)[self.airframe] if self.mission else 1)
             climb += max(-acc * d, min(acc * d, rate * self.lift - climb))
             h = max(10, min(24, self.live.altitude + d * climb))
             if h in (10, 24):
@@ -362,6 +417,13 @@ class Game(Voyage):
             self.prediction = simulate(self.live, self.wind, self.weather, self.elapsed, self.x)
 
     def update(self, dt):
+        if self.mode == "academy":
+            self.clock += dt
+            return
+        if self.academy:
+            express.progress(self)
+            if self.passed_course:
+                return
         if self.paused:
             return
         if self.console:
@@ -461,13 +523,18 @@ class Game(Voyage):
         return probability(self.flight.offset(self.route, self.elapsed), self.samples)
 
     def draw(self, c):
+        if self.mode == "academy":
+            return express.academy(self, c)
         if self.console:
             return dispatch.draw(self, c)
         draw(self, c)
         if self.lesson:
             from . import lesson
 
-            lesson.draw(self, c)
+            if self.academy:
+                express.coach(self, c)
+            else:
+                lesson.draw(self, c)
         if self.overlay:
             from .visual import overlay
 

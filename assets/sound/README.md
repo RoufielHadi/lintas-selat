@@ -1,4 +1,4 @@
-# Audio Lintas Selat 8.0
+# Audio Lintas Selat 9.0
 
 Mixer stereo mengatur volume efek, lingkungan, musik dan master. Efek bawaan dibuat dalam kode, termasuk rotor berbeban, servo, kait, benturan, air, peringatan, hujan, guntur dan klakson. Rekaman suasana pelabuhan eksternal tidak disertakan. Jika memiliki rekaman sendiri, simpan sebagai ocean.wav untuk loop latar.
 
@@ -47,3 +47,5 @@ Rekaman detail.wav atau music-14s-e94627ae39b0.wav memiliki rancangan 14 detik. 
 | 13–14 | chart.wav | Buka atau tutup grafik |
 
 Isyarat bidik hanya sekali per penerbangan ketika bantuan aktif dan auto lepas mati. Prediksi mempertimbangkan jarak dua sumbu, daya winch, energi kontak, jalur dan kapal tujuan. Jeda dan mute membisukan efek.
+
+Versi 9.0 menambahkan bunyi radio saat siap, gesekan gulungan kabel dan buih ketika kapal mendekat. Musik merendah saat daya kritis. Efek memakai sintesis lokal. Tidak ada rekaman radio manusia atau musik baru yang disertakan.

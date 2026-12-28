@@ -10,13 +10,13 @@ TITLES = (
     "Peti rapuh",
     "Dua kapal",
     "Pencarian SAR",
-    "Operasi malam",
+    "Final I • Terminal malam",
     "Konvoi",
     "Badai",
     "Baterai terbatas",
     "Presisi",
     "Lintasan jauh",
-    "Operasi akhir",
+    "Final II • Badai selat",
 )
 GOALS = (
     "Kirim ke dek hijau",
@@ -34,7 +34,7 @@ GOALS = (
 )
 UPGRADES = ("Baterai", "Motor", "Stabilizer", "Navigasi", "Pengait", "Parasut", "Rangka")
 BONUS = (
-    "Kapasitas +25%",
+    "Kapasitas +25 unit",
     "Akselerasi +25%",
     "Hembusan -30%",
     "Prediksi lebih teliti",
@@ -91,6 +91,15 @@ class Path:
         j = min(len(self.states) - 2, max(0, int(t / self.h)))
         f = min(1, max(0, t / self.h - j))
         return tuple(a + f * (b - a) for a, b in zip(self.states[j], self.states[j + 1]))
+
+    def peak_tension(self):
+        """Estimasi gaya kabel dari percepatan diskret tanpa hambatan udara."""
+        if len(self.states[0]) < 7:
+            return 0.0
+        return self.config.mass * max(
+            hypot((b[2] - a[2]) / self.h, 9.81 + (b[3] - a[3]) / self.h, (b[5] - a[5]) / self.h)
+            for a, b in zip(self.states, self.states[1:])
+        )
 
     def point(self, t):
         return self.sample(min(self.t, t))[:2]
@@ -270,6 +279,9 @@ def launch_load(g):
     if g.rig == 2:
         g.battery = max(0, g.battery - 2 * g.flight.t)
         g.spent += 2 * g.flight.t
+    from .career import reserve
+
+    reserve(g)
 
 
 def limit(g):
