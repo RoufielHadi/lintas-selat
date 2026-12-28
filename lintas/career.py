@@ -11,10 +11,16 @@ from .delivery import BADGES, UPGRADES
 def init(g):
     g.airframe = 0
     g.engineer = False
+    g.presets = {}
+    g.zoom = False
+    g.strategy = 0
+    g.route_tab = False
+    g.resume_pause = False
     g.multi = False
     g.no_flat = False
     g.daily = 0
     g.daily_best = {}
+    g.rescued = set()
     g.unique = set()
     g.kits = 3
     g.solver = "RK4"
@@ -75,9 +81,20 @@ def init(g):
         g.assist = min(g.assist, 2)
         if isinstance(data.get("daily_best"), dict):
             g.daily_best = {k: v for k, v in data["daily_best"].items() if type(v) is int}
-        for k in ("gear", "badges", "unique"):
+        for k in ("gear", "badges", "unique", "rescued"):
             if isinstance(data.get(k), list):
                 setattr(g, k, set(a for a in data[k] if isinstance(a, str)))
+        if isinstance(data.get("presets"), dict):
+            for key, val in data["presets"].items():
+                if (
+                    isinstance(val, list)
+                    and len(val) == 3
+                    and all(type(x) is int for x in val)
+                    and 10 <= val[0] <= 24
+                    and 7 <= val[1] <= 14
+                    and 0 <= val[2] <= 2
+                ):
+                    g.presets[key] = val
         if isinstance(data.get("checkpoints"), dict):
             g.checkpoints = data["checkpoints"]
     except (OSError, ValueError):
@@ -104,6 +121,7 @@ def persist(g):
                 "pilot_auto",
                 "credits",
                 "seed",
+                "presets",
                 "checkpoints",
                 "airframe",
                 "branches",
@@ -116,7 +134,13 @@ def persist(g):
         }
         tmp.write_text(
             json.dumps(
-                dict(data, unique=sorted(g.unique), gear=sorted(g.gear), badges=sorted(g.badges))
+                dict(
+                    data,
+                    rescued=sorted(g.rescued),
+                    unique=sorted(g.unique),
+                    gear=sorted(g.gear),
+                    badges=sorted(g.badges),
+                )
             ),
             "utf8",
         )
@@ -165,6 +189,7 @@ def checkpoint(g):
     if g.mode in ("win", "lose"):
         g.checkpoints.pop(g.mission.code, None)
     else:
+        g.checkpoints.pop(g.mission.code, None)
         g.checkpoints[g.mission.code] = dict(
             {f: getattr(g, f) for f in FIELDS},
             airframe=g.airframe,
@@ -239,6 +264,8 @@ def finish_leg(g, hit):
 
 
 def overlay(g, name):
+    if name == "restart":
+        g.resume_pause = g.overlay == "pause"
     g.overlay = name
     g.tab = 0
     g.paused = name is not None
@@ -297,7 +324,12 @@ def restart(g):
 def menu_key(g, k):
     n = g.overlay
     if k in (pg.K_ESCAPE, pg.K_p):
-        overlay(g, "pause" if n == "settings" and g.mission else None)
+        overlay(
+            g,
+            "pause"
+            if (n == "settings" and g.mission) or (n == "restart" and g.resume_pause)
+            else None,
+        )
         return
     if k in (pg.K_UP, pg.K_DOWN):
         g.tab = (g.tab + (1 if k == pg.K_DOWN else -1)) % len(options(g))
@@ -318,7 +350,7 @@ def menu_key(g, k):
             g.mode = "menu"
             g.cursor = 0
     elif n in ("exit", "restart"):
-        overlay(g, None)
+        overlay(g, "pause" if not i and n == "restart" and g.resume_pause else None)
         if i and n == "exit":
             g.board(g.choice)
         elif i:
@@ -358,7 +390,12 @@ def menu_key(g, k):
             setattr(g, field, (getattr(g, field) + delta) % 11)
         persist(g)
     else:
-        overlay(g, "pause" if n == "settings" and g.mission else None)
+        overlay(
+            g,
+            "pause"
+            if (n == "settings" and g.mission) or (n == "restart" and g.resume_pause)
+            else None,
+        )
 
 
 def return_tick(g, dt):

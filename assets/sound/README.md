@@ -1,6 +1,6 @@
-# Audio Lintas Selat 10.0
+# Audio Lintas Selat 11.0
 
-Kanal motor bergeser mengikuti posisi horizontal. Volume laut mengikuti angin dan cuaca. Musik panjang opsional tidak disertakan.
+Gim memakai derau ombak tersaring 12 detik saat ocean.wav tidak tersedia. Kanal motor bergeser mengikuti posisi horizontal dan bergetar saat rotor rusak. Volume laut mengikuti angin dan cuaca. Musik panjang opsional tidak disertakan.
 
 Mixer stereo mengatur volume efek, lingkungan, musik dan master. Efek bawaan dibuat dalam kode, termasuk rotor berbeban, servo, kait, benturan, air, peringatan, hujan, guntur dan klakson. Rekaman suasana pelabuhan eksternal tidak disertakan. Jika memiliki rekaman sendiri, simpan sebagai ocean.wav untuk loop latar.
 

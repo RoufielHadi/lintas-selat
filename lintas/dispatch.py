@@ -5,6 +5,7 @@ from copy import copy, deepcopy
 from dataclasses import replace
 from math import hypot
 from random import Random
+from threading import Event, local
 
 import pygame as pg
 
@@ -53,7 +54,7 @@ def configure(g, *, suggest=True):
     )
 
 
-def estimate(g, rig, method="RK4", step=0.08, n=32, *, sample_seed=None):
+def estimate(g, rig, method="RK4", step=0.08, n=32, *, sample_seed=None, validate=False):
     """Penerbangan nominal datar. Sampel angin identik untuk setiap alat."""
     a = copy(g)
     a.rig = rig
@@ -99,59 +100,89 @@ def estimate(g, rig, method="RK4", step=0.08, n=32, *, sample_seed=None):
     span = (edge(lo), edge(hi)) if margin(t) <= 0 else None
     dx, p = trial(t, True)
 
-    def cost(q):
-        power = sum(sim.power(v, a.live.mass, a.wind + b) for b in breezes) / len(breezes)
-        return t * power * (1.27 if a.mission.index == 8 else 1) * (1 + 0.003 * (100 - a.hp)) + (
-            2 * q.t if rig == 2 else 0
+    def power_until(when):
+        return (
+            when
+            * sum(
+                sim.power(v, a.live.mass, a.wind + a.weather.breeze(when * (j + 0.5) / 32))
+                for j in range(32)
+            )
+            / 32
+            * (1.27 if a.mission.index == 8 else 1)
+            * (1 + 0.003 * (100 - a.hp))
         )
 
-    breezes = [a.weather.breeze(t * (i + 0.5) / 32) for i in range(32)]
-    draw = cost(p)
-    rng = Random(g.seed_leg if sample_seed is None else sample_seed)
-    spread = (0.8, 1.8, 3.5)[a.sky]
-    hits = 0
-    sensors = Random((g.seed_leg if sample_seed is None else sample_seed) + 134)
-    for _ in range(n):
-        a.wind = g.wind + rng.uniform(-spread, spread)
-        # Galat posisi drone dan jitter tombol. Bandingkan dengan sampel sama antaralat.
-        when = t
-        if getattr(g, "multi", False):
-            when += sensors.uniform(-0.065, 0.065)
-            a.wind += sensors.gauss(0, 0.15)
-            a.elapsed = when
-            a.x = v * when + sensors.gauss(0, 0.16)
-            q = sim.trace(a, method, step, True)
-            err = q.offset(a.route, when)
-        else:
-            err, q = trial(t, True)
-        hits += int(
+    def accepted(q, when, base):
+        return (
             q.ship_id == a.order_ship
             and q.surface == "Dek"
-            and hypot(err, q.lateral) <= a.radius
+            and hypot(q.offset(a.route, when), q.lateral) <= a.radius
             and q.energy < sim.limit(a)
-            and cost(q) < g.battery
+            and base + (2 * q.t if rig == 2 else 0) < g.battery
             and lo <= when <= hi
             and not a.restricted()
         )
+
+    base = power_until(t)
+    nominal = sim.trace(a, "RK4", 0.005, True) if validate else p
+    safe = bool(span and accepted(nominal, t, base))
+    draw = base + (2 * nominal.t if rig == 2 else 0)
+    seed = g.seed_leg if sample_seed is None else sample_seed
+    rng = Random(seed)
+    sensors = Random(seed + 134)
+    spread = (0.8, 1.8, 3.5)[a.sky]
+    hits = predicted = 0
+    for _ in range(n):
+        check_cancel()
+        a.wind = g.wind + rng.uniform(-spread, spread)
+        when = t
+        a.x = v * t
+        if getattr(g, "multi", False):
+            when += sensors.uniform(-0.065, 0.065)
+            a.wind += sensors.gauss(0, 0.15)
+            a.x = v * when + sensors.gauss(0, 0.16)
+        a.elapsed = when
+        base = power_until(when)
+        q = sim.trace(a, method, step, True)
+        predicted += int(accepted(q, when, base))
+        if validate:
+            q = sim.trace(a, "RK4", 0.005, True)
+        hits += int(accepted(q, when, base))
     return dict(
+        predicted=predicted / n,
         t=t,
         span=span,
-        energy=p.energy,
+        energy=nominal.energy,
         draw=draw,
         distance=p.distance,
         duration=p.t,
         success=hits / n,
         offset=dx,
-        safe=bool(
-            span
-            and p.ship_id == a.order_ship
-            and p.surface == "Dek"
-            and hypot(dx, p.lateral) <= a.radius
-            and p.energy < sim.limit(a)
-            and draw < g.battery
-            and not a.restricted()
-        ),
+        safe=safe,
     )
+
+
+_context = local()
+
+
+class Superseded(Exception):
+    pass
+
+
+def check_cancel():
+    flag = getattr(_context, "flag", None)
+    if flag and flag.is_set():
+        raise Superseded
+
+
+def background(a, flag, search):
+    _context.flag = flag
+    try:
+        return calculate(a, search)
+    except Superseded:
+        return None
+    finally:
+        _context.flag = None
 
 
 _worker = ThreadPoolExecutor(max_workers=1)
@@ -159,8 +190,10 @@ _worker = ThreadPoolExecutor(max_workers=1)
 
 def cancel(g):
     if getattr(g, "forecast_job", None):
+        g.stop_job.set()
         g.forecast_job.cancel()
         g.forecast_job = None
+        g.stop_job = None
 
 
 def poll(g):
@@ -168,7 +201,13 @@ def poll(g):
     if job and job.done():
         a = job.result()
         g.forecast_job = None
+        g.stop_job = None
+        if a is None:
+            return
         for field in (
+            "plan_h",
+            "plan_v",
+            "no_flat",
             "active",
             "euler",
             "rk",
@@ -181,18 +220,24 @@ def poll(g):
                 setattr(g, field, getattr(a, field))
 
 
-def refresh(g):
+def refresh(g, search=False):
     g.pending = 0
     cancel(g)
     if getattr(g, "interactive", False):
         a = copy(g)
         a.forecasts = {k: dict(v) for k, v in g.forecasts.items()}
-        g.forecast_job = _worker.submit(calculate, a)
+        g.stop_job = Event()
+        g.forecast_job = _worker.submit(background, a, g.stop_job, search)
     else:
-        calculate(g)
+        calculate(g, search)
 
 
-def calculate(g):
+def calculate(g, search=False):
+    if search:
+        pair = navigation.optimize(g)
+        g.no_flat = pair is None
+        if pair:
+            g.plan_h, g.plan_v = pair
     key = (g.payout, g.contract, g.plan_v, g.plan_h, g.samples_n, g.battery, g.multi, g.hp)
     if key not in g.forecasts:
         if len(g.forecasts) >= 16:
@@ -203,7 +248,9 @@ def calculate(g):
     step = STEPS[g.step_index]
     active = (g.solver, step)
     if active not in cache:
-        cache[active] = [estimate(g, i, g.solver, step, n=g.samples_n) for i in range(3)]
+        cache[active] = [
+            estimate(g, i, g.solver, step, n=g.samples_n, validate=True) for i in range(3)
+        ]
     g.active = cache[active]
     other = "Euler" if g.solver == "RK4" else "RK4"
     compare = (other, step, g.rig)
@@ -224,6 +271,7 @@ def remember(g):
     if g.tape and g.elapsed - g.tape[-1].elapsed < 0.09:
         return
     frame = copy(g)
+    frame.stop_job = None
     frame.tape = []
     frame.rotors = g.rotors.copy()
     frame.passed = g.passed.copy()
@@ -337,6 +385,17 @@ def key(g, k):
                     g.multi,
                 ) = g.prior_plan
                 configure(g, suggest=False)
+            if (
+                k == pg.K_RETURN
+                and g.console == "plan"
+                and g.airframe
+                and g.owned & (1 << g.airframe)
+                and not g.lesson
+            ):
+                from .career import persist
+
+                g.presets[f"{g.airframe}-{g.mission.code}-{g.cargo}"] = [g.plan_h, g.plan_v, g.rig]
+                persist(g)
             cancel(g)
             g.console = ""
             if g.mode in ("ready", "dock"):
@@ -361,17 +420,22 @@ def key(g, k):
                 g.replay_speed = max(0.25, min(2, g.replay_speed * (2 if k == pg.K_UP else 0.5)))
             return
         if k == pg.K_o:
-            pair = navigation.optimize(g)
-            g.no_flat = pair is None
-            if pair:
-                g.plan_h, g.plan_v = pair
-            refresh(g)
+            refresh(g, True)
+            return
+        if k == pg.K_b:
+            g.strategy = (g.strategy + 1) % 3
+            g.route_tab = True
+            g.no_flat = False
+            return
+        if k == pg.K_r:
+            g.route_tab = not g.route_tab
             return
         if k == pg.K_z:
             g.multi = not g.multi
             refresh(g)
             return
         if k == pg.K_i:
+            g.route_tab = False
             g.engineer = not g.engineer
             return
         if k == pg.K_g:
@@ -392,14 +456,17 @@ def key(g, k):
             g.samples_n = 64 if g.samples_n == 32 else 32
         elif k == pg.K_m:
             g.solver = "Euler" if g.solver == "RK4" else "RK4"
+            cancel(g)
             g.pending = 0.14
             return
         elif k == pg.K_h:
             g.step_index = (g.step_index + 1) % len(STEPS)
+            cancel(g)
             g.pending = 0.14
             return
         else:
             return
+        cancel(g)
         g.pending = 0.14
         return
     if k == pg.K_v and g.mode in ("dock", "ready"):
@@ -414,6 +481,7 @@ def key(g, k):
             g.multi,
         )
         g.console = "plan"
+        g.route_tab = False
         g.no_flat = False
         refresh(g)
     elif k == pg.K_v and g.mode in ("result", "win", "lose"):
@@ -445,13 +513,15 @@ def cost_curve(g):
 
 
 def draw(g, c):
-    if getattr(g, "forecast_job", None) or g.pending and g.console == "plan":
+    if getattr(g, "forecast_job", None) or (g.pending and g.console == "plan"):
         heading(c, "KOMPUTER   /   SIMULASI", g)
         txt(c, f"Menghitung {g.samples_n} sampel per alat …", 26, 168, 15, GOLD)
         controls.draw(g, c)
         return
     if g.console == "cost":
         heading(c, "LAB   /   ANGGARAN KOMPUTASI", g)
+        if g.academy and g.course == 5 and g.seen_engineer:
+            g.visited = True
         err, cost, cap, eps = g.preview
         txt(
             c, f"{g.solver}   /   {sim.METHODS[g.rig]}   /   target < {eps:.5f} m", 23, 59, 16, GOLD
@@ -527,6 +597,8 @@ def draw(g, c):
     if g.pending:
         txt(c, "Menghitung ulang lintasan dan sampel angin...", 26, 168, 15, GOLD)
         return
+    if g.route_tab:
+        return navigation.route_view(g, c)
     if not g.engineer:
         from .express import dashboard
 
@@ -679,7 +751,11 @@ def replay(g, c):
 def warning(c, g):
     msg, reserve, risk = navigation.advice(g)
     if getattr(g, "no_flat", False):
-        msg = "Tanpa solusi datar • manuver"
+        msg = (
+            "R • "
+            + " lalu ".join("12 m" if k == "K" else "19 m" for k in g.hazards)
+            + " / ubah alat"
+        )
     txt(c, msg, 23, 256, 12, RED if risk else MINT)
     txt(
         c,

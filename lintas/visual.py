@@ -56,7 +56,7 @@ def overlay(g, c):
     c.blit(shade, (0, 0))
     n = g.overlay
     title = {
-        "company": f"Global Express  /  {g.credits} koin",
+        "company": f"Hanggar   /   {g.credits} koin",
         "shop": f"Bengkel   /   {g.credits} koin",
         "settings": "Pengaturan",
         "badges": "Pencapaian",
@@ -258,8 +258,18 @@ def splash(c, x, y, t, energy=80):
 def outcome(g, c, x, y):
     t = g.fx
     if g.flight.surface == "Laut":
-        if t < 1.45:
-            crate(c, x, y + sin(t * 12) * 2 + max(0, t - 0.7) * 28, g.cargo)
+        if g.cargo in (3, 5):
+            if t < 2.2:
+                crate(c, x + t * g.wind * 2, y + sin(t * 7) * 2 + max(0, t - 1.7) * 11, g.cargo)
+        elif t < 1.45:
+            crate(
+                c,
+                x,
+                y
+                + sin(t * 12) * 2
+                + max(0, t - (0.26 if g.cargo == 2 else 0.7)) * (43 if g.cargo == 2 else 28),
+                g.cargo,
+            )
         splash(c, x, y + 5, t, g.flight.energy)
         for delay in (0, 0.2, 0.46):
             a = t - delay
@@ -311,7 +321,7 @@ def outcome(g, c, x, y):
         box(c, GOLD, u - 3, y - 10, 6, 5)
         for side in (-1, 1):
             box(c, WHITE, u + side * 2, y + 2, 2, 3 + sin(20 * t) * side)
-        drift = -16 * b
+        drift = -16 * b + (1 - b) * sin(t * 6) * min(5, g.flight.energy / 10)
         if t > 0.7:
             y -= 3
     if t < 1.5 or not g.hit:
@@ -393,10 +403,21 @@ def flight_scene(g, c, landscape, obstacles):
             if g.level == 1:
                 box(c, GOLD, u, 253 + 10 * sin(j * 4), 2, 1)
     if g.airlock and t < g.airlock + 1:
-        u = round(600 - 150 * t)
+        u = round(300 - 165 * (t - g.airlock))
         box(c, INK, u, 98, 32, 10)
         box(c, RED, u + 27, 101, 31, 3)
-        line(c, WHITE, u - 10, 94, u + 45, 94, 2)
+        arm = round(28 * sin(41 * g.clock))
+        line(c, WHITE, u + 16 - arm, 94, u + 16 + arm, 94, 2)
+        box(c, INK, u + 14, 94, 3, 5)
+        box(c, "#8ad9e6", u + 2, 99, 9, 6)
+        box(c, WHITE, u + 14, 101, 9, 3)
+        box(c, WHITE, u + 17, 98, 3, 9)
+        line(c, INK, u + 4, 111, u + 28, 111, 2)
+        for offset in (7, 23):
+            box(c, INK, u + offset, 107, 2, 5)
+        line(c, WHITE, u + 55, 102 + 5 * sin(32 * g.clock), u + 55, 102 - 5 * sin(32 * g.clock), 2)
+        if int(g.clock * 5) % 2:
+            box(c, RED, u + 24, 96, 3, 2)
     for ship in [1, 0] if g.convoy else [0]:
         cx, cz, _ = station(g, ship, t)
         pitch = g.weather.attitude(t + 0.73 * ship)[0]
@@ -504,7 +525,7 @@ def flight_scene(g, c, landscape, obstacles):
             if g.rig == 1:
                 f = canopy(elapsed)
                 w = round((21 if "Parasut" in g.gear else 17) * f)
-                lean = round(f * (1.1 * g.wind + 2 * sin(elapsed * 6)))
+                lean = round(f * (1.1 * (g.wind + g.weather.breeze(t)) + 2 * sin(elapsed * 6)))
                 for side in (-1, 1):
                     line(c, WHITE, u, v - 4, u + lean + side * w, v - 4 - 22 * f)
                 for j in range(-w, w + 1):

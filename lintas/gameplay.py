@@ -6,7 +6,7 @@ from random import Random
 
 import pygame as pg
 
-from . import career, delivery, dispatch, express
+from . import career, delivery, dispatch, express, horizon
 from .menus import BACK, MAIN_RECTS, MODE_RECTS, MODES, PAGES, SOUND
 from .model import (
     RADIUS,
@@ -158,6 +158,17 @@ class Game(Voyage):
     def key(self, k):
         from . import lesson
 
+        if self.mode in ("world", "rescue") and k not in (pg.K_s, pg.K_F11):
+            return horizon.key(self, k)
+        if not self.overlay and self.mode in ("menu", "board"):
+            if k == pg.K_w:
+                return horizon.enter(self)
+            if self.mode == "board" and k == pg.K_r and self.unlocked(self.cursor):
+                return horizon.begin(self, self.cursor)
+            if self.mode == "menu" and k == pg.K_c and horizon.latest(self):
+                d, i = horizon.latest(self)
+                self.board(d)
+                return self.begin(i)
         if self.academy:
             return express.key(self, k)
         if self.mode == "academy":
@@ -277,6 +288,15 @@ class Game(Voyage):
     def mouse(self, x, y, click):
         from . import lesson
 
+        if self.mode in ("world", "rescue"):
+            return horizon.mouse(self, x, y, click)
+        if click and not self.overlay:
+            if self.mode == "menu" and 237 <= y <= 268 and 307 <= x < 605:
+                return self.key(pg.K_w if x < 475 else pg.K_c)
+            if self.mode == "board" and (self.zoom or (243 <= x < 349 and 34 <= y <= 55)):
+                return self.key(pg.K_z)
+            if self.mode == "board" and 9 <= y < 31 and 473 <= x <= 630:
+                return self.key(pg.K_r if x >= 550 else pg.K_w)
         if self.mode == "academy":
             if click and 295 <= y <= 330:
                 return self.key(pg.K_ESCAPE)
@@ -291,8 +311,8 @@ class Game(Voyage):
                 self.key(pg.K_ESCAPE)
             elif self.console:
                 self.voyage_mouse(x, y, click)
-                if self.console == "cost":
-                    self.visited = True
+                if self.console == "plan" and self.engineer:
+                    self.seen_engineer = True
             elif click and self.course == 5 and not self.passed_course and 238 <= y <= 346:
                 self.key(pg.K_v)
             elif click and not self.passed_course and self.course == 0 and self.mode == "dock":
@@ -301,10 +321,11 @@ class Game(Voyage):
                 if self.passed_course or self.mode in ("win", "lose", "result"):
                     self.key(pg.K_RETURN)
                 elif self.course == 3:
-                    self.key(pg.K_c if x < 170 else pg.K_w)
-                elif self.course in (1, 4) and x < 232:
+                    if 314 <= y < 345 and (20 <= x < 164 or 175 <= x < 346):
+                        self.key(pg.K_c if x < 170 else pg.K_w)
+                elif self.course in (1, 4) and 314 <= y < 345 and (20 <= x < 116 or 126 <= x < 222):
                     self.aim_height = 19.3 if x < 122 else 12.7
-                elif self.course in (2, 4):
+                elif self.course in (2, 4) and 236 <= x < 350 and 314 <= y < 345:
                     self.key(pg.K_SPACE)
             return
         if (
@@ -426,6 +447,12 @@ class Game(Voyage):
             self.prediction = simulate(self.live, self.wind, self.weather, self.elapsed, self.x)
 
     def update(self, dt):
+        if self.mode == "world":
+            self.clock += dt
+            return
+        if self.mode == "rescue":
+            held = pg.key.get_pressed()
+            return horizon.step(self, dt, int(held[pg.K_RIGHT]) - int(held[pg.K_LEFT]))
         if self.mode == "academy":
             self.clock += dt
             return
@@ -536,6 +563,8 @@ class Game(Voyage):
         return probability(self.flight.offset(self.route, self.elapsed), self.samples)
 
     def draw(self, c):
+        if self.mode in ("world", "rescue"):
+            return horizon.draw(self, c)
         if self.mode == "academy":
             return express.academy(self, c)
         if self.console:

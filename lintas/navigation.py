@@ -8,7 +8,7 @@ from random import Random
 def maneuver(t):
     # Spline kubik alami, simpul tiap 4 s, simpangan dalam meter.
     # Kurvatur di simpul memecahkan sistem tridiagonal berskala h=4.
-    if t <= 0 or t >= 16:
+    if t < 0 or t >= 16:
         return 0.0, 0.0
     y = (0.0, 0.28, 0.0, -0.28, 0.0)
     m = (0.0, -0.0525, 0.0, 0.0525, 0.0)
@@ -75,10 +75,17 @@ def optimize(g):
             a.plan_h, a.plan_v = h, v
             r = estimate(a, g.rig, "RK4", 0.08, n=4)
             if r["safe"] and r["draw"] + 6 < g.battery:
-                choices.append((-r["success"], r["draw"], h, v))
+                width = r["span"][1] - r["span"][0]
+                # Penalti ketidakpastian reaksi dua sisi pada pelepasan.
+                metric = (
+                    (-(min(width, 0.6) + 0.65 * r["success"]), r["draw"]),
+                    (r["draw"], -r["success"], -width),
+                    (r["t"] + r["duration"], -r["success"], r["draw"]),
+                )[g.strategy]
+                choices.append((metric, h, v))
     if not choices:
         return None
-    return min(choices)[2:]
+    return min(choices)[1:]
 
 
 def telemetry(seed, wind, ship_v):
@@ -103,6 +110,12 @@ def telemetry(seed, wind, ship_v):
 
 def adaptive(speed, wind, k, duration, tol=1e-7):
     """Dormand–Prince RK5(4). Gerak horizontal linear tanpa kanopi."""
+    x, _, n = integrate(speed, lambda t, v: k * (wind - v), duration, tol)
+    return x, n
+
+
+def integrate(speed, acceleration, duration, tol=1e-7):
+    """Langkah adaptif untuk posisi dan laju satu sumbu."""
     rows = (
         (1 / 5,),
         (3 / 40, 9 / 40),
@@ -115,7 +128,7 @@ def adaptive(speed, wind, k, duration, tol=1e-7):
     t, x, v, h, n = 0.0, 0.0, speed, 0.2, 0
     while t < duration - 1e-12:
         h = min(h, duration - t)
-        stages = [(v, k * (wind - v))]
+        stages = [(v, acceleration(t, v))]
 
         def advance(b):
             return tuple(
@@ -124,7 +137,7 @@ def adaptive(speed, wind, k, duration, tol=1e-7):
 
         for row in rows:
             u, w = advance(row)
-            stages.append((w, k * (wind - w)))
+            stages.append((w, acceleration(t + sum(row) * h, w)))
         a, b = advance(low)
         err = hypot(a - u, b - w)
         n += 7
@@ -133,4 +146,61 @@ def adaptive(speed, wind, k, duration, tol=1e-7):
         if n > 7000:
             raise ValueError("Toleransi terlalu kecil")
         h *= min(3, max(0.2, 0.9 * (tol / max(err, 1e-18)) ** 0.2))
-    return x, n
+    return x, v, n
+
+
+def sense(g):
+    """Telemetri sintetis 5 Hz, Kalman skalar dan perataan angin."""
+    from .delivery import station
+
+    g.sensor_tick += 1
+    t = g.sensor_tick / 5
+    rng = Random(g.seed_leg * 101 + g.sensor_tick)
+    if g.target != g.sensor_track:
+        g.sensor_var = 1
+        g.sensor_track = g.target
+    g.sensor_var += 0.012
+    gain = g.sensor_var / (g.sensor_var + 0.04)
+    g.raw_v = station(g, g.target, t)[2] + rng.gauss(0, 0.2)
+    g.sensor_v += gain * (g.raw_v - g.sensor_v)
+    g.sensor_var *= 1 - gain
+    breeze = g.wind + g.weather.breeze(t)
+    raw = 1.04 * breeze + 0.18 + rng.gauss(0, 0.3)
+    g.sensor_wind += 0.35 * ((raw - 0.18) / 1.04 - g.sensor_wind)
+
+
+def route_view(g, c):
+    from . import controls
+    from .art import GOLD, MINT, RED, WHITE, box, line, panel, txt
+
+    panel(c, 16, 124, 608, 155)
+    strategy = ("Aman", "Hemat", "Cepat")[g.strategy]
+    txt(c, f"B   {strategy}    /    O   Cari jalur", 29, 135, 15, GOLD)
+    txt(
+        c,
+        "Tanpa jalur datar" if g.no_flat else "Penampang rute",
+        605 - 145,
+        135,
+        13,
+        RED if g.no_flat else MINT,
+    )
+    y = 243 - 4 * (g.plan_h - 8)
+    line(c, MINT, 37, y, 595, y, 2)
+    line(c, WHITE, 37, 244, 600, 244)
+    hits = conflicts(g, g.plan_h, g.plan_v)
+    hints = []
+    for i, k in enumerate(g.hazards):
+        u = 37 + int(7 * (17 + 23 * i + g.shift[i]))
+        col = RED if any(h[0] == k for h in hits) else GOLD
+        if k == "K":
+            box(c, col, u, 164, 5, 55)
+        elif k == "M":
+            box(c, col, u, 203, 5, 41)
+        else:
+            box(c, col, u - 5, 204, 14, 15)
+        note = {"B": "Burung • 19 m", "K": "Kabel • 12 m", "M": "Tiang • 19 m"}[k]
+        txt(c, note, u, 167, 12, WHITE, True)
+        hints.append(f"{(17 + 23 * i + g.shift[i]) / g.plan_v:.1f}s " + note)
+    txt(c, "  →  ".join(hints) or "Koridor tanpa rintangan", 30, 251, 12, WHITE)
+    controls.draw(g, c)
+    txt(c, "R  Pilot      B  Tujuan      O  Optimasi      I  Teknik", 25, 324, 13, MINT)

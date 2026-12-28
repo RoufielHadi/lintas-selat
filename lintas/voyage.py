@@ -290,6 +290,7 @@ class Voyage:
         self.round = 0
         self.choice = difficulty
         self.mission = None
+        self.zoom = False
         self.mode = "board"
         self.paused = False
         self.select_region(abroad)
@@ -411,6 +412,10 @@ class Voyage:
         self.lane_z = 6.0 * self.target
         self.inertia = 0.0
         self.plan_h, self.plan_v = 16, 9
+        preset = self.presets.get(f"{self.airframe}-{m.code}-{self.cargo}")
+        if preset and self.airframe and self.owned & (1 << self.airframe):
+            self.plan_h, self.plan_v, self.rig = preset
+            self.cfg = replace(self.cfg, speed=self.plan_v, altitude=self.plan_h)
         self.medal = False
         self.tape = []
         self.ghost = None
@@ -430,6 +435,9 @@ class Voyage:
         rng = Random(self.seed_leg)
         self.shift = [rng.uniform(-0.65, 0.65) for _ in self.hazards]
         self.airlock = (1.7 + rng.uniform(0, 0.5)) if m.index in (6, 11, 17, 20, 23, 26, 29) else 0
+        self.sensor_tick = 0
+        self.sensor_var = 0.04 / 12
+        self.sensor_track = self.target
         self.turbulence = 0
         self.focus = 0
         self.fx = 0
@@ -440,7 +448,9 @@ class Voyage:
     def voyage_key(self, k):
         enter = k in (pg.K_RETURN, pg.K_KP_ENTER)
         if self.mode == "board":
-            if k == pg.K_TAB:
+            if k == pg.K_z:
+                self.zoom = not self.zoom
+            elif k == pg.K_TAB:
                 self.select_region((region(self.cursor) + 1) % len(REGIONS))
             elif k == pg.K_PAGEUP:
                 self.select_region((region(self.cursor) - 1) % len(REGIONS))
@@ -469,9 +479,12 @@ class Voyage:
             elif k in (pg.K_LEFT, pg.K_RIGHT, pg.K_UP, pg.K_DOWN):
                 section = group(self.cursor)
                 base, size = section.start, len(section)
-                change = {pg.K_LEFT: -1, pg.K_RIGHT: 1, pg.K_UP: -size // 2, pg.K_DOWN: size // 2}[
-                    k
-                ]
+                change = {
+                    pg.K_LEFT: -1,
+                    pg.K_RIGHT: 1,
+                    pg.K_UP: -(size // 2),
+                    pg.K_DOWN: size // 2,
+                }[k]
                 self.cursor = base + (self.cursor - base + change) % size
             elif (enter or k == pg.K_SPACE) and self.unlocked(self.cursor):
                 self.begin(self.cursor)
@@ -638,6 +651,12 @@ class Voyage:
     def voyage_mouse(self, x, y, click):
         from . import controls
 
+        if click and self.console == "plan" and 318 <= y < 350 and 18 <= x < 113:
+            return self.voyage_key(pg.K_r)
+        if click and self.console == "plan" and self.route_tab and 128 <= y <= 159:
+            return self.voyage_key(pg.K_b if x < 134 else pg.K_o)
+        if click and self.console == "plan" and self.route_tab and 160 <= y < 278:
+            return
         if click and self.console == "plan" and 250 <= y < 279 and x > 432:
             return self.voyage_key(pg.K_z if x < 531 else pg.K_o)
         if click and self.console == "plan" and 485 <= x <= 625 and 317 <= y <= 349:
@@ -782,6 +801,10 @@ class Voyage:
                 self.warning_text = "Motor kiri 72%"
                 self.warning = 1.4
             self.pilot(d)
+            if self.elapsed >= (self.sensor_tick + 1) * 0.2:
+                from .navigation import sense
+
+                sense(self)
             if self.save and int(self.elapsed) != int(self.elapsed - d):
                 career.reserve(self)
             if (

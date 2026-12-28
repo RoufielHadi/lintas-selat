@@ -149,6 +149,7 @@ class Nine(unittest.TestCase):
             if i == 5:
                 for k in [pg.K_v, pg.K_i, pg.K_g, pg.K_g, pg.K_RETURN]:
                     g.key(k)
+                    g.draw(pg.Surface((640, 360)))
             g.update(0.1)
             self.assertTrue(g.hit, i)
             g.draw(pg.Surface((640, 360)))

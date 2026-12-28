@@ -22,6 +22,20 @@ def main():
         ok = game.mode == "about" and portrait() is not None
         pg.quit()
         raise SystemExit(0 if ok else 1)
+    if "--check-horizon" in sys.argv:
+        g = Game()
+        screen = pg.Surface((640, 360))
+        for key in (pg.K_w, pg.K_RETURN, pg.K_r):
+            g.key(key)
+            g.draw(screen)
+        for _ in range(500):
+            g.key(pg.K_SPACE)
+            g.update(0.04)
+            if g.state == "clear":
+                break
+        g.draw(screen)
+        pg.quit()
+        raise SystemExit(0 if g.mode == "rescue" and g.state == "clear" else 1)
     if "--check-global" in sys.argv:
         from lintas.voyage import STARTS
 
@@ -87,7 +101,7 @@ def main():
     )
     window = pg.display.set_mode((width, width * 9 // 16))
     canvas = pg.Surface((640, 360))
-    pg.display.set_caption("Lintas Selat 10.0 — Global Express")
+    pg.display.set_caption("Lintas Selat 11.0 — Beyond the Horizon")
     clock = pg.time.Clock()
     game = Game(save=True)
     game.interactive = True

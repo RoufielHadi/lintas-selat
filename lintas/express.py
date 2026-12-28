@@ -1,4 +1,4 @@
-"""Global Express: akademi, armada dan instrumen pilot."""
+"""Beyond the Horizon: akademi, armada dan instrumen pilot."""
 
 from math import sin, sqrt
 
@@ -39,7 +39,7 @@ def dashboard(g, c):
     txt(c, "Alat", 28, 125, 12)
     txt(c, "Lepas", 223, 125, 12)
     txt(c, "Sisa daya", 338, 125, 12)
-    txt(c, "Uji dek", 472, 125, 12)
+    txt(c, "Model / validasi", 449, 125, 12)
     for i, r in enumerate(rows):
         y = 144 + i * 26
         col = MINT if r["safe"] else RED
@@ -63,7 +63,14 @@ def dashboard(g, c):
         )
         txt(c, f"{r['t']:.2f} s", 223, y + 4, 13, WHITE)
         txt(c, f"{max(0, g.battery - r['draw']):.1f}", 340, y + 4, 13, col)
-        txt(c, f"{round(r['success'] * g.samples_n)} / {g.samples_n}", 474, y + 4, 13, WHITE)
+        txt(
+            c,
+            f"{round(r['predicted'] * g.samples_n)} → {round(r['success'] * g.samples_n)}/{g.samples_n}",
+            444,
+            y + 4,
+            13,
+            WHITE,
+        )
         box(c, "#385568", 543, y + 10, 66, 4)
         box(c, col, 543, y + 10, 66 * r["success"], 4)
     r = rows[g.rig]
@@ -80,7 +87,19 @@ def dashboard(g, c):
 
     warning(c, g)
     controls.draw(g, c)
-    txt(c, "Uji dek mengasumsikan drone lolos rintangan.", 22, 323, 12)
+    txt(
+        c,
+        "R   Rute     "
+        + (
+            "Selisih tinggi • kurangi langkah"
+            if abs(r["predicted"] - r["success"]) > 0.15
+            else "Validasi dek setelah rintangan"
+        ),
+        22,
+        323,
+        12,
+        GOLD if abs(r["predicted"] - r["success"]) > 0.15 else WHITE,
+    )
     txt(c, "I   Mode teknis", 495, 323, 13, MINT)
 
 
@@ -88,7 +107,7 @@ def academy(g, c):
     sea(c, 2, g.clock, 0)
     panel(c, 37, 18, 566, 324, INK, "#be9452")
     txt(c, "AKADEMI PILOT", 64, 37, 22, GOLD)
-    txt(c, "Global Express   /   Enam latihan mandiri", 64, 68, 13, MINT)
+    txt(c, "Beyond the Horizon   /   Enam latihan mandiri", 64, 68, 13, MINT)
     drone(c, 534, 79, g.clock, False, 2)
     for i, (title, _) in enumerate(LESSONS):
         controls.button(
@@ -110,6 +129,7 @@ def train(g):
     g.course = n
     g.academy = True
     g.aim_height = None
+    g.seen_engineer = False
     g.visited = False
     g.passed_course = False
     g.lesson = 2
@@ -143,8 +163,8 @@ def key(g, k):
         return
     if n == 5 and (g.console or k == pg.K_v):
         g.voyage_key(k)
-        if g.console == "cost":
-            g.visited = True
+        if g.console == "plan" and g.engineer:
+            g.seen_engineer = True
         return
     if (
         (n == 0 and k in (pg.K_LEFT, pg.K_RIGHT, pg.K_RETURN, pg.K_SPACE))

@@ -428,9 +428,22 @@ def campaign_view(g, c, scene, comparison):
                 txt(c, f"Skor {g.score}   Rangka {g.hp}%   Sisa {g.left}", 393, 40, 12)
                 txt(c, f"{g.solver}   Emas = prediksi   Putih = bantu", 393, 58, 11, GOLD)
             ready = bool(g.assist and aim_ready(g))
-            txt(c, "Lepas sekarang" if ready else msg, 20, 282, 14, RED if g.warning else MINT)
+            if blocked and not g.restricted() and g.x < g.gate and g.target == g.order_ship:
+                idx = int(g.x >= 21 and len(g.hazards) > 1)
+                kind = g.hazards[idx]
+                hx, _ = g.hazard(idx)
+                msg = ("↓ 12 m" if kind == "K" else "↑ 19 m") + f"    {max(0, hx - g.x):.0f} m"
+            txt(c, "◎   LEPAS" if ready else msg, 20, 282, 14, RED if g.warning else MINT)
+            if blocked and g.x < g.gate:
+                for j, k in enumerate(g.hazards):
+                    pos, _ = g.hazard(j)
+                    marker = 27 + int(pos / g.gate * 390)
+                    box(c, GOLD if g.x <= pos else MINT, marker - 2, 302, 4, 15)
+                box(c, WHITE, 27 + 390 * g.x / g.gate, 302, 3, 15)
             txt(c, f"{g.live.speed:.1f} m/s", 359, 283, 12, WHITE)
-            if g.assist and not (blocked and g.mission.index == 7 and g.elapsed % 4 < 0.65):
+            if blocked and g.x < g.gate:
+                pass
+            elif g.assist and not (blocked and g.mission.index == 7 and g.elapsed % 4 < 0.65):
                 box(c, EDGE, 21, 307, 405, 6)
                 half = round(31 * delivery.aim_radius(g))
                 box(c, MINT if ready else PALE, 223 - half, 304, 2 * half, 12)
@@ -490,6 +503,15 @@ def campaign_view(g, c, scene, comparison):
                     13,
                     MINT,
                     True,
+                )
+            if not done and not g.hit:
+                txt(
+                    c,
+                    f"Sisa {g.left}   •   Daya {g.battery:.0f}   •   Pulang −{g.return_cost:.0f}",
+                    319,
+                    286,
+                    12,
+                    GOLD,
                 )
             if g.release is None and g.zone_entry is not None:
                 end_zone = g.zone_exit or g.elapsed

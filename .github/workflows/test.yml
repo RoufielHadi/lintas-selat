@@ -20,6 +20,7 @@ jobs:
       - run: python uji_nusantara.py
       - run: python uji_global.py
       - run: python game.py --check-global
+      - run: python game.py --check-horizon
       - if: github.event_name == 'workflow_dispatch'
         run: |
           python uji_kontrak.py --global

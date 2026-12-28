@@ -39,7 +39,13 @@ def movement(g, ship, t):
     if g.mission.index >= 18:
         from .navigation import maneuver
 
+        scale = (0.65, 1.1, 1.35, 0.8, 0.55, 1.2, 1.05, 0.9, 1.5, 0.75, 1.25, 1.4)[
+            g.mission.index - 18
+        ]
         x, v = maneuver(t)
+        direction = -1 if ship else 1
+        x *= scale * direction
+        v *= scale * direction
     if g.contract == 1:
         x -= 3.0
     if g.contract == 4:

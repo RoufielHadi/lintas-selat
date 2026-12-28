@@ -1,6 +1,6 @@
-# Lintas Selat 10.0 — Global Express
+# Lintas Selat 11.0 — Beyond the Horizon
 
-Panduan eksperimen dan permainan versi 10.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
+Panduan eksperimen dan permainan versi 11.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
 
 ## Latihan dan pilihan rute
 
@@ -96,7 +96,7 @@ Tekan **F** saat siap di dermaga untuk mengambil atau membatalkan titipan yang t
 | SAR | Memindai sekoci dengan Q dan memakai winch |
 | Obat | Tiba dalam 10 detik dengan mutu Utuh atau Sempurna |
 
-## Armada dan kontrak Global Express
+## Armada dan kontrak Beyond the Horizon
 
 | Drone | Daya awal | Percepatan vertikal relatif |
 | --- | --- | --- |

@@ -1,8 +1,16 @@
-# Uji 10.0
+# Uji 11.0
 
-115 tes lokal mencakup pembelian dan pemulihan profil, masukan mouse Akademi, peta, pergantian tampilan saat simulasi latar, spline, sensor dan RK45. Empat pemeriksaan EXE mencakup profil, Asia, seluruh peta dan penerbangan pembuka.
+122 tes lokal mencakup pembelian dan pemulihan profil, masukan mouse Akademi, peta, pergantian tampilan saat simulasi latar, spline, sensor dan RK45. Lima pemeriksaan EXE mencakup profil, Asia, seluruh peta, penerbangan pembuka dan operasi.
 
 [Kontrak global](../bukti/data/kontrak_global100.csv) mencatat 450 kemenangan dan 1.445 penerimaan pada 20 Hz, benih 41. [Navigasi](../bukti/data/navigasi100.csv) memeriksa kiriman pertama Easy. Terdapat konflik pada 29 rencana awal dan 26 kandidat bebas konflik dari 30 pencarian. Empat pencarian tanpa kandidat hanya menyatakan keterbatasan kisi dan alat awal. Belum ada pengukuran tingkat kesulitan dengan pemain manusia.
+
+## Temuan yang diuji ulang
+
+Pada Precision Easy 01, 12 m, 13 m/s dan parasut, Euler h=0,20 menghasilkan 31/32 pada model dan 9/32 saat divalidasi. Pada h=0,025 hasilnya 27/32 dan 25/32. [Empat pasangan](../bukti/data/validasi110.csv) juga mencakup RK4. Perbedaan kini tampak di dasbor.
+
+Di Tanjung Priok, Aman memilih 12 m, 9 m/s, jendela 0,345 s dan biaya 18,61 unit. Hemat memilih 16 m, 13 m/s, jendela 0,234 s dan biaya 16,26 unit. Cepat memilih 12 m dan 13 m/s. Pada [seluruh kandidat awal Easy](../bukti/data/strategi110.csv), Aman selalu memilih 9 m/s, Hemat dan Cepat selalu 13 m/s. Masih perlu pengujian keseimbangan pada muatan lanjutan.
+
+[Operasi Hard](../bukti/data/operasi110.csv) mencatat satu percobaan per pelabuhan. Pilot menekan Spasi setiap 0,32 s pada 25 Hz. Uji final memberikan enam sertifikat ke profil sementara untuk memeriksa tiga tahap tanpa mengubah data pemain.
 
 ## Pengujian Indonesia sejak 9.0
 
@@ -50,7 +58,7 @@ Pada 36 kasus Easy (12 pelabuhan × 3 alat), prakiraan 32 sampel dikelompokkan p
 | 60 hingga <80% | 5 | 69,38% | 72,97% |
 | 80 hingga 100% | 21 | 99,55% | 99,22% |
 
-Kiriman pertama Economy, benih pembanding ditambah 10.000, waktu lepas tetap untuk masing-masing alat. Beberapa kelompok hanya berisi satu atau dua kasus. Hasil [kalibrasi](../bukti/data/kalibrasi51.csv) belum mengukur tingkat sukses pemain manusia atau operasi lapangan.
+Kiriman pertama Economy, benih pembanding ditambah 11.000, waktu lepas tetap untuk masing-masing alat. Beberapa kelompok hanya berisi satu atau dua kasus. Hasil [kalibrasi](../bukti/data/kalibrasi51.csv) belum mengukur tingkat sukses pemain manusia atau operasi lapangan.
 
 ## Regresi
 

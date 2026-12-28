@@ -267,6 +267,24 @@ class Audio:
         self.weather_mark = None
         self.duck = 0
         extra = external_fx()
+        # Ombak non-musikal: dua lapisan derau tersaring dan amplop pasang.
+        if "ocean" not in extra:
+            foam = Random(116)
+            low = mid = 0.0
+
+            def surf(t):
+                nonlocal low, mid
+                z = foam.uniform(-1, 1)
+                low += 0.021 * (z - low)
+                mid += 0.19 * (z - mid)
+                pulse = 0.5 + 0.5 * sin(tau * t / 4 + 0.6 * sin(tau * t / 12))
+                return (
+                    (low * 2 + mid * 0.35 + z * 0.08 * pulse)
+                    * (0.36 + 0.6 * pulse)
+                    * min(1, t * 24, (12 - t) * 24)
+                )
+
+            extra["ocean"] = sound(12, surf)
         self.external_servo = "winch" in extra
         extra.setdefault(
             "winch",
@@ -443,7 +461,18 @@ class Audio:
             pan = max(-0.55, min(0.55, (getattr(g, "x", 0) - 32) / 72))
             if g.mode == "return":
                 pan = -pan
-            self.rotor_channel.set_volume(1 - max(0, pan), 1 + min(0, pan))
+            rotors = getattr(g, "rotors", [100] * 4)
+            wobble = (100 - min(rotors)) * 0.003 * (1 + sin(31 * getattr(g, "clock", 0)))
+            self.rotor_channel.set_volume(
+                (1 - max(0, pan)) * (1 - wobble), (1 + min(0, pan)) * (1 - wobble * 0.65)
+            )
+        if g.mode == "rescue":
+            levels["ocean"] = 0.24
+            levels["winch"] = 0.32 if g.hold > 0 else 0
+            levels["rain"] = 0.22 if g.op == "Badai" or g.stage > 1 else 0
+            self.motor.set_volume(
+                fx * (0.23 + 0.001 * abs(g.rv)) if active and g.state == "fly" else 0
+            )
         if sky == 2:
             levels["rain"] = 0.12
         clock = getattr(g, "clock", 0)

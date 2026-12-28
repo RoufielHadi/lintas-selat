@@ -68,6 +68,13 @@ test_plan (test_global.GlobalTests.test_plan) ... ok
 test_rk45 (test_global.GlobalTests.test_rk45) ... ok
 test_telemetry (test_global.GlobalTests.test_telemetry) ... ok
 test_worker (test_global.GlobalTests.test_worker) ... ok
+test_async (test_horizon.Horizon.test_async) ... ok
+test_atlas (test_horizon.Horizon.test_atlas) ... ok
+test_audio (test_horizon.Horizon.test_audio) ... ok
+test_course (test_horizon.Horizon.test_course) ... ok
+test_navigation (test_horizon.Horizon.test_navigation) ... ok
+test_precision (test_horizon.Horizon.test_precision) ... ok
+test_zoom_and_preset (test_horizon.Horizon.test_zoom_and_preset) ... ok
 test_academy (test_nine.Nine.test_academy) ... ok
 test_convergence (test_nine.Nine.test_convergence) ... ok
 test_exit (test_nine.Nine.test_exit) ... ok
@@ -115,6 +122,6 @@ test_rintangan (test_voyage.VoyageTests.test_rintangan) ... ok
 test_simpan (test_voyage.VoyageTests.test_simpan) ... ok
 
 ----------------------------------------------------------------------
-Ran 115 tests in 129.162s
+Ran 122 tests in 154.803s
 
 OK

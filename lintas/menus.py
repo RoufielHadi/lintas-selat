@@ -83,18 +83,25 @@ def menu(g, c):
         headings = {"select": "Pilih Misi", "help": "How to Play", "about": "About"}
         box(c, MINT, 64, 36, 4, 18)
         txt(c, headings[g.mode], 78, 30, 23)
-        txt(c, "LINTAS SELAT   /   10.0", 422, 37, 12, MINT)
+        txt(c, "LINTAS SELAT   /   11.0", 422, 37, 12, MINT)
         line(c, EDGE, 64, 63, 575, 63)
         {"select": select, "help": help_page, "about": about}[g.mode](g, c)
         panel(c, *BACK, STEEL, "#61839d")
         txt(c, "ESC  Kembali", BACK.centerx, BACK.y + 5, 13, WHITE, True)
         return
     panel(c, 33, 12, 223, 19, INK, EDGE)
-    txt(c, "10.0  /  GLOBAL EXPRESS", 145, 15, 12, MINT, True)
+    txt(c, "11.0  /  BEYOND THE HORIZON", 145, 15, 12, MINT, True)
     for x in (59, 232):
         box(c, INK, x, 141, 11, 190)
         box(c, "#a26249", x + 2, 142, 6, 190)
     title(c, 34, 35)
+    from .horizon import latest
+
+    wharf.sign(c, pg.Rect(307, 237, 167, 31), False)
+    txt(c, "W  Atlas dunia", 390, 244, 14, MINT, True)
+    if latest(g):
+        wharf.sign(c, pg.Rect(480, 237, 125, 31), True)
+        txt(c, "C  Lanjut", 542, 244, 14, INK, True)
     wharf.sign(c, pg.Rect(307, 273, 167, 40), False)
     wharf.sign(c, pg.Rect(480, 273, 125, 40), False)
     txt(c, "T  Latihan dasar", 390, 284, 14, MINT, True)
@@ -104,7 +111,9 @@ def menu(g, c):
         wharf.sign(c, rect, focus)
         color = INK if focus else WHITE
         icon(c, i, rect.x + 18, rect.y + 8, INK if focus else MINT)
-        wharf.lettering(c, label, rect.x + 45, rect.y + 7, color)
+        wharf.lettering(
+            c, ("Main", "Panduan", "Tentang", "Keluar")[i], rect.x + 45, rect.y + 7, color
+        )
         if focus:
             x = rect.right - 23 + int(2 * sin(g.clock * 6))
             for j in range(5):
@@ -185,7 +194,7 @@ def help_page(g, c):
         for j, (key, desc) in enumerate(keys):
             txt(c, key, x + 10, y + 32 + j * 20, 12, MINT)
             txt(c, desc, x + 74, y + 32 + j * 20, 12, WHITE, False, False)
-    txt(c, "Tab Peta    A Akademi    H Armada    F Titipan", 64, 304, 13, WHITE)
+    txt(c, "W Atlas   R Operasi   V Komputer   F Titipan", 64, 304, 13, WHITE)
 
 
 def about(g, c):
@@ -200,7 +209,7 @@ def about(g, c):
     txt(c, "Roufiel Hadi", 145, 230, 18, WHITE, True)
     txt(c, "Pengembang", 145, 250, 12, MINT, True)
     txt(c, "Informatika • POLBAN", 145, 266, 12, MINT, True)
-    txt(c, "Global Express", 248, 76, 22, GOLD)
+    txt(c, "Beyond the Horizon", 248, 76, 22, GOLD)
     txt(c, "Pengiriman logistik dengan drone", 249, 104, 13, MINT)
     for j, s in enumerate(
         (

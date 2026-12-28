@@ -1,4 +1,4 @@
-# Proposal • Lintas Selat 10.0 — Global Express
+# Proposal • Lintas Selat 11.0 — Beyond the Horizon
 
 Proyek individu. [Panduan dan demo](../README.md)
 
@@ -28,7 +28,7 @@ Buat satu game yang menggunakan metode numerik dalam simulasi atau mekaniknya. B
 
 ### 2.1 Tujuan dan alur permainan
 
-Di 30 pelabuhan, pemain mengirim 2–4 peti per level ke kapal bergerak. Semua peti harus tiba di dek tujuan, di dalam radius, dengan energi di bawah batas dan daya tersisa. Pemain kalah jika kesempatan tersisa lebih sedikit daripada jumlah peti yang belum diterima. Batas energi obat 0,8 kg di Tanjung Priok adalah 71,2 J. Dalam uji alat, jatuh bebas menghasilkan 102,39 J, parasut 16,40 J dan winch 9,55 J. Memilih alat yang tepat sama pentingnya dengan membidik pusat dek.
+Pemain mengirim 2–4 peti ke kapal per level di 30 pelabuhan. Ada 90 level dan 30 operasi tambahan. Semua peti harus tiba di dek tujuan, di dalam radius, dengan energi di bawah batas dan daya tersisa. Pemain kalah jika kesempatan tersisa lebih sedikit daripada jumlah peti yang belum diterima. Batas energi obat 0,8 kg di Tanjung Priok adalah 71,2 J. Dalam uji alat, jatuh bebas menghasilkan 102,39 J, parasut 16,40 J dan winch 9,55 J. Memilih alat yang tepat sama pentingnya dengan membidik pusat dek.
 
 ### 2.2 Peran komputasi numerik
 
@@ -56,9 +56,9 @@ Pengayaan dari empat modul tambahan
 | 10 | Optimasi Newton | Saran waktu lepas membantu membidik. | Roufiel Hadi |
 | 5 | Trapesium majemuk | Pemakaian daya menentukan kebutuhan servis. | Roufiel Hadi |
 
-![Simulasi](../bukti/gambar/port10_30.png)
+![Simulasi](../bukti/gambar/sar11.png)
 
-Gambar 1. Sydney, Easy. Turun di bawah kabel, lalu hindari burung sebelum membidik Bima.
+Gambar 1. Global Rescue di Labuan Bajo. Pilot menjaga posisi drone di atas sekoci.
 
 ### 3.1 Model numerik untuk tiap topik
 
@@ -88,7 +88,7 @@ Minimalkan J(r) = d(r)² dengan d = Vr + x(T) − S(r + T). Pada ruas berkecepat
 
 Untuk terbang datar tanpa angin atau percepatan, laju konsumsi P = 1,48 + 0,013v² + 0,5m unit/s. v adalah laju dalam m/s dan m massa peti dalam kg. Hitung E ≈ Σ Δt(Pᵢ + Pᵢ₊₁)/2.
 
-### Penerapan pada kampanye 10.0
+### Penerapan pada kampanye 11.0
 
 Di komputer penerbangan, pemain membandingkan biaya Euler dan RK4 terhadap acuan RK4 dengan h = 0,005 s. Satu langkah Euler memerlukan satu evaluasi turunan dan RK4 memerlukan empat. Pilih langkah terbesar yang memenuhi ambang galat dan anggaran kontrak.
 
@@ -96,7 +96,7 @@ Level 00 mengenalkan muat dan lepas pada angin 0 dan +2 m/s. Uji perubahan laju 
 
 Uji indikator dengan margin 0,10 m pada 20, 30, 60 dan 120 Hz. Pertahankan benih dan alat. Catat penerimaan di dek. Uji terpisah mencakup tujuh jenis titipan dengan bonus 35 poin.
 
-Tab membuka enam wilayah. Uji 30 pelabuhan pada tiga tingkat. Bandingkan risiko dek dengan risiko rintangan dan daya pulang. Periksa RK45 terhadap solusi eksak pada 2 s.
+Di Tanjung Priok, bandingkan prediksi Euler dengan validasi RK4 pada 32 sampel angin identik. Uji ketiga strategi terbang dan 30 operasi RK45. Buka final setelah enam sertifikat wilayah.
 
 ## 4. Rencana pengujian dan percobaan
 

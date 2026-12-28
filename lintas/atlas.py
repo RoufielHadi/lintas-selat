@@ -1,4 +1,4 @@
-"""Peta pesisir pixel, enam wilayah Global Express."""
+"""Peta pesisir pixel, enam wilayah Beyond the Horizon."""
 
 from base64 import b64decode
 from functools import lru_cache
@@ -52,10 +52,11 @@ def map_screen(g, c, star):
     )
     total = sum(g.stars.get(f"{g.choice}-{k}", 0) for k in indices)
     star(c, 360, 18, GOLD)
-    txt(
-        c, f"   {total}/{len(indices) * 3}    {g.credits} koin    Seed {g.seed}", 360, 11, 14, WHITE
-    )
-    txt(c, f"L  Kantor  •  {rank(g)}  •  {g.medals} medali", 15, 38, 12, MINT)
+    txt(c, f"   {total}/{len(indices) * 3}   #{g.seed}", 360, 11, 14, WHITE)
+    txt(c, f"L  Kantor  •  {rank(g)}", 15, 38, 12, MINT)
+    txt(c, "Z  Zoom", 262, 38, 12, GOLD)
+    button(c, pg.Rect(473, 6, 74, 24), "W Atlas", False, 12)
+    button(c, pg.Rect(551, 6, 80, 24), "R Operasi", g.unlocked(g.cursor), 12)
     fleet(g, c)
     c.blit(chart(area), (8, 57))
     # Hanya ruas menuju pelabuhan terpilih, tanpa jaring garis menutupi pulau.
@@ -122,7 +123,9 @@ def map_screen(g, c, star):
         for i in indices:
             label = codes[i - 12]
             x, y = CELLS[i].center
-            txt(c, label, x + 12, y - 7, 12, WHITE)
+            tx = x + 12 if x < 347 else x - 30
+            box(c, INK, tx - 1, y - 7, 17, 13)
+            txt(c, label, tx, y - 7, 12, WHITE)
     else:
         panel(c, 8, 230, 624, 85)
         txt(c, f"{g.cursor + 1:02}  {m.port[0]}", 22, 238, 17, GOLD)
@@ -131,6 +134,17 @@ def map_screen(g, c, star):
         txt(c, "SAMUDRA HINDIA", 40, 200, 12, "#88bfca")
         txt(c, "PASIFIK", 536, 121, 12, "#88bfca")
         txt(c, f"Reputasi {sum(g.stars.values())}/270", 304, 240, 13, MINT)
+    if g.zoom:
+        inset = pg.Rect(0, 0, 99, 65)
+        px, py = port_pixel(g.cursor)
+        inset.center = px - 8, py - 57
+        inset.clamp_ip(chart(area).get_rect())
+        panel(c, 193, 80, 310, 225)
+        c.blit(pg.transform.scale(chart(area).subsurface(inset), (297, 195)), (199, 86))
+        pos = (199 + 3 * (px - 8 - inset.x), 86 + 3 * (py - 57 - inset.y))
+        pg.draw.circle(c, INK, pos, 7)
+        pg.draw.circle(c, GOLD, pos, 5, 2)
+        txt(c, "Z  " + m.port[0] + "  •  3×", 208, 285, 12, WHITE)
     for j in range(3):
         star(c, 515 + 23 * j, 250, GOLD if g.stars.get(m.code, 0) > j else "#506e7d")
     ok = g.unlocked(g.cursor)
@@ -229,8 +243,8 @@ def overseas(c, i, j, x, t):
     def poly(col, *points):
         pg.draw.polygon(c, col, [(x + a, b) for a, b in points])
 
-    if i in (23, 24, 26, 28):
-        peak = 149 if i == 26 else 198 + int(13 * sin(j))
+    if i in (23, 24, 28):
+        peak = 198 + int(13 * sin(j))
         poly(mid, (-26, 256), (19, peak), (89, peak + 2), (142, 256))
         poly("#356273", (3, 256), (32, peak + 9), (47, peak + 8), (31, 241), (80, 217), (132, 256))
     for k in range(6):
@@ -268,6 +282,32 @@ def overseas(c, i, j, x, t):
         box(c, red, u - 10, y, 21, 9)
         for a in range(5):
             box(c, dark, u - 8 + 4 * a, y + 1, 1, 7)
+    if feature and i == 26:
+        poly(
+            "#32566b",
+            (-47, 249),
+            (-6, 218),
+            (9, 179),
+            (15, 150),
+            (94, 151),
+            (104, 167),
+            (126, 209),
+            (168, 249),
+        )
+        for a in range(10):
+            u = 14 + 8 * a
+            poly(
+                "#42687a",
+                (u, 153),
+                (u + 5, 153),
+                (u + 3, 172 + a % 4 * 8),
+                (u - 6, 193 + a % 3 * 7),
+            )
+        poly(
+            "#233f58", (-45, 250), (8, 225), (21, 207), (55, 218), (76, 190), (105, 228), (161, 250)
+        )
+        for a in range(4):
+            box(c, "#91acb7", x + 6 + 17 * a + 9 * sin(t * 0.36), 146 - a % 2 * 3, 31, 3)
     if feature and i in (18, 20, 21, 25, 28):
         y = {18: 190, 20: 185, 21: 145, 25: 183, 28: 201}[i]
         col = mid if i == 21 else cream
