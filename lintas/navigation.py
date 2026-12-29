@@ -62,46 +62,55 @@ def advice(g):
     return msg, reserve, bool(hits or g.target != g.order_ship or not r["safe"] or reserve < 0)
 
 
-def optimize(g):
-    # Pencarian kisi dua variabel untuk alat terpilih. Mode tanpa manuver.
-    from .dispatch import estimate
+STRATEGIES = ("Aman", "Hemat", "Cepat", "Seimbang")
 
-    choices = []
+
+def grid(g):
+    """Semua rute datar yang lolos kontak nominal, pada sampel berpasangan."""
+    from .dispatch import check_cancel, estimate
+
+    choices = {}
     for h in (12, 16, 19, 21):
         for v in (9, 11, 13):
+            check_cancel()
             if conflicts(g, h, v):
                 continue
             a = copy(g)
             a.plan_h, a.plan_v = h, v
-            r = estimate(a, g.rig, "RK4", 0.08, n=4)
-            if r["safe"] and r["draw"] + 6 < g.battery:
-                width = r["span"][1] - r["span"][0]
-                # Penalti ketidakpastian reaksi dua sisi pada pelepasan.
-                metric = (
-                    (-(min(width, 0.6) + 0.65 * r["success"]), r["draw"]),
-                    (r["draw"], -r["success"], -width),
-                    (r["t"] + r["duration"], -r["success"], r["draw"]),
-                )[g.strategy]
-                choices.append((metric, h, v))
+            r = estimate(a, g.rig, "RK4", 0.05, n=32, validate=True)
+            if r["safe"] and r["draw"] + 6 < g.battery and r["success"] > 0:
+                choices[h, v] = r
+    return choices
+
+
+def pick(choices, strategy):
     from .express import wilson
 
-    finalists = []
-    for _, h, v in sorted(choices)[:3]:
-        a = copy(g)
-        a.plan_h, a.plan_v = h, v
-        r = estimate(a, g.rig, "RK4", 0.05, n=32, validate=True)
-        if not r["safe"] or r["draw"] + 6 >= g.battery or not r["success"]:
-            continue
+    def objective(pair):
+        r = choices[pair]
         width = r["span"][1] - r["span"][0]
         lower = wilson(r["success"], 32)[0]
         elapsed = r["t"] + r["duration"]
-        metric = (
-            (-lower, -width, r["draw"]),
-            (r["draw"], -lower, elapsed),
-            (elapsed, -lower, r["draw"]),
-        )[g.strategy]
-        finalists.append((metric, h, v))
-    return min(finalists)[1:] if finalists else None
+        cost = r["draw"]
+        # Skala tetap, termasuk jika hanya satu jalur yang lolos.
+        compromise = (
+            0.45 * (1 - lower)
+            + 0.25 * cost / 50
+            + 0.20 * elapsed / 12
+            + 0.10 * (1 - min(width / 0.5, 1))
+        )
+        return (
+            (-lower, -width, cost),
+            (cost, -lower, elapsed),
+            (elapsed, -lower, cost),
+            (compromise, -lower, cost),
+        )[strategy]
+
+    return min(choices, key=objective, default=None)
+
+
+def optimize(g):
+    return pick(grid(g), g.strategy)
 
 
 def telemetry(seed, wind, ship_v):
@@ -175,16 +184,25 @@ def sense(g):
     if g.target != g.sensor_track:
         g.sensor_var = 1
         g.sensor_track = g.target
-    g.sensor_var += 0.012
-    gain = g.sensor_var / (g.sensor_var + 0.04)
     g.raw_v = station(g, g.target, t)[2] + rng.gauss(0, 0.2)
+    innovation = abs(g.raw_v - g.sensor_v)
+    # Adaptasi hanya dari pengukuran saat ini dan estimasi sebelumnya.
+    g.sensor_q = 0.004 + min(0.08, 0.28 * max(0, innovation - 0.25) ** 2)
+    g.sensor_var += g.sensor_q
+    gain = g.sensor_var / (g.sensor_var + 0.04)
     g.sensor_v += gain * (g.raw_v - g.sensor_v)
     g.sensor_var *= 1 - gain
     breeze = g.wind + g.weather.breeze(t)
     raw = 1.04 * breeze + 0.18 + rng.gauss(0, 0.3)
     g.sensor_wind += 0.35 * ((raw - 0.18) / 1.04 - g.sensor_wind)
     if g.instruments:
-        g.sensor_wait = sensor_plan(g, g.sensor_v)[0]
+        g.sensor_wait, duration = sensor_plan(g, g.sensor_v)
+        g.sensor_margin = (
+            1.96
+            * g.sensor_var**0.5
+            * (g.sensor_wait + duration)
+            / max(0.5, g.live.speed - g.sensor_v)
+        )
 
 
 def sensor_plan(g, velocity):
@@ -205,7 +223,7 @@ def route_view(g, c):
     from .art import GOLD, MINT, RED, WHITE, box, line, panel, txt
 
     panel(c, 16, 124, 608, 155, "#0b302e", "#438778")
-    strategy = ("Aman", "Hemat", "Cepat")[g.strategy]
+    strategy = STRATEGIES[g.strategy]
     txt(c, f"B   {strategy}    /    O   Cari jalur", 29, 135, 15, GOLD)
     txt(
         c,

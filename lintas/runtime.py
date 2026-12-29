@@ -336,6 +336,15 @@ class Audio:
             1.25, lambda t: (0.25 * noise() + 0.15 * sin(180 * t)) * sin(2.51 * t) ** 2
         )
         self.motor = extra.pop("motor", self.motor)
+        # Crossfade ke rekaman rotor yang sama pada 125% laju putar.
+        self.fast_motor = None
+        if isinstance(self.motor, pg.mixer.Sound) and self.motor.get_length() <= 4:
+            raw = self.motor.get_raw()
+            frame = channels * 2
+            stop = (len(raw) // (5 * frame)) * 5 * frame
+            fast = b"".join(raw[j : j + 4 * frame] for j in range(0, stop, 5 * frame))
+            if fast:
+                self.fast_motor = pg.mixer.Sound(buffer=fast)
         self.loops = {
             key: extra.pop(key) for key in ("ocean", "rain", "storm", "winch") if key in extra
         }
@@ -347,6 +356,7 @@ class Audio:
             self.bg,
             self.motor,
             self.thrust,
+            *([self.fast_motor] if self.fast_motor else []),
             *self.loops.values(),
             *[v for k, v in self.servo.items() if k != 4.5],
         ):
@@ -354,6 +364,8 @@ class Audio:
             channel = sound.play(-1)
             if sound is self.motor:
                 self.rotor_channel = channel
+            if sound is self.fast_motor:
+                self.fast_channel = channel
         self.deployed = False
         self.previous = {}
         self.announced = set()
@@ -449,6 +461,17 @@ class Audio:
             flying or g.mode in ("ready", "dock", "load", "charge", "result")
         )
         sky = getattr(g, "sky", g.mission.sky) if at_sea else 0
+        if at_sea and getattr(g, "charter", 0) and 2 < g.elapsed < 8:
+            sky = max(1, sky)
+        if at_sea:
+            from .voyage import region
+
+            area = region(g.mission.index)
+            ambient *= (0.96, 0.84, 0.7, 0.88, 1.0, 0.92)[area] * (
+                0.88 + 0.12 * sin(g.clock * 0.73 + area)
+            )
+            if active and getattr(g, "battery", 100) < 24:
+                ambient *= 0.48
         levels = {
             "winch": 0.42 if g.mission and g.mode == "drop" and g.rig == 2 else 0,
             "ocean": (0.12 + 0.03 * sky + 0.012 * min(5, abs(getattr(g, "wind", 0))))
@@ -481,6 +504,22 @@ class Audio:
             self.motor.set_volume(
                 fx * (0.23 + 0.001 * abs(g.rv)) if active and g.state == "fly" else 0
             )
+        if self.fast_motor:
+            mix = (
+                max(0, min(0.72, 0.05 + load * 0.6 + abs(getattr(g, "rv", 0)) * 0.004))
+                if active and (flying or g.mode == "rescue")
+                else 0
+            )
+            volume = self.motor.get_volume()
+            self.fast_motor.set_volume(volume * mix)
+            self.motor.set_volume(volume * (1 - mix))
+            if self.fast_channel:
+                pan = (
+                    (g.rx - 320) / 440
+                    if g.mode == "rescue"
+                    else max(-0.55, min(0.55, (getattr(g, "x", 0) - 32) / 72))
+                )
+                self.fast_channel.set_volume(1 - max(pan, 0), 1 + min(pan, 0))
         if sky == 2:
             levels["rain"] = 0.12
         clock = g.time if g.mode == "rescue" else getattr(g, "clock", 0)
@@ -541,6 +580,15 @@ class Audio:
             if g.mode == "win" and getattr(g, "fx", 0) > 1.55:
                 once("horn", ambient * 0.31, 0.28)
         if at_sea and active:
+            if g.mode == "run":
+                from .ports import radio
+
+                msg = radio(g)
+                if msg and msg != getattr(self, "last_msg", ""):
+                    play_at("radio_open", fx * 0.32, -0.25)
+                self.last_msg = msg
+                if g.x >= 34:
+                    once("horn", ambient * 0.25, 0.55)
             if g.mode == "ready":
                 once("radio_open", fx * 0.42, -0.18)
             if g.mode == "drop" and g.rig == 2:
@@ -560,6 +608,13 @@ class Audio:
                     else "gull"
                 )
                 play_at(event, ambient * 0.32, 0.52 if mark[1] % 2 else -0.52)
+            if g.mode == "charge":
+                if g.fx >= 0.25:
+                    once("brake", fx * 0.46, -0.25)
+                if g.fx >= (0.60 if getattr(g, "quick", False) else 1.20):
+                    once("chain", fx * 0.46, 0.12)
+                if g.fx >= (0.73 if getattr(g, "quick", False) else 1.46):
+                    once("accept", fx * 0.5, -0.15)
             if g.mode == "load" and getattr(g, "fx", 0) >= getattr(g, "load_time", 1) * 0.62:
                 once("chain", fx * 0.65, 0)
         rate = getattr(g, "payout", 4.5)
@@ -617,6 +672,17 @@ class Audio:
                     k = "crash" if "crash" in self.sfx else "miss"
                 elif self.last == "drop":
                     key = "water" if g.flight.surface == "Laut" else "deck"
+                    if key == "deck":
+                        sound = (
+                            "brake",
+                            "water",
+                            "gantry",
+                            "brake",
+                            "chain",
+                            "radio_open",
+                            "reel",
+                        )[g.cargo]
+                        play_at(sound, fx * 0.25, 0.18)
                     if key in self.sfx:
                         self.sfx[key].set_volume(
                             fx * min(1, 0.43 + getattr(g.flight, "energy", 30) / 95)

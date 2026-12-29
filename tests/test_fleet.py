@@ -103,7 +103,15 @@ class FleetTests(TestCase):
         with patch("lintas.runtime.external_fx", return_value=sounds.copy()):
             audio = Audio()
         g = State(
-            mission=State(sky=1),
+            mission=State(sky=1, index=0),
+            clock=1,
+            charter=0,
+            x=5,
+            temperature=27,
+            battery=85,
+            restricted=lambda: False,
+            ship_name="Aruna",
+            cargo=0,
             live=State(speed=9),
             mode="ready",
             hit=False,

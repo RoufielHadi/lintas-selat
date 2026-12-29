@@ -119,8 +119,10 @@ def dockhand(c, g, a):
 
 
 def telemetry(c, g, t):
+    from . import sunport as ui
+
     for x, w in [(7, 182), (193, 131), (328, 86), (418, 86), (508, 125)]:
-        panel(c, x, 3, w, 26, "#16344b", "#41768a")
+        panel(c, x, 3, w, 26, ui.PINE if x != 7 else ui.TEAL, ui.BRASS)
     txt(c, g.route.name, 15, 9, 13, WHITE)
     txt(c, f"{g.leg}/{g.mission.total}", 151, 9, 13, GOLD)
     wind = g.wind + g.weather.breeze(t)

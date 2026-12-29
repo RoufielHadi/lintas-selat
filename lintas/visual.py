@@ -386,6 +386,9 @@ def outcome(g, c, x, y):
         u = x - 24 + 19 * a - 16 * b
         box(c, INK, u - 3, y - 6, 6, 9)
         box(c, GOLD, u - 3, y - 10, 6, 5)
+        line(c, WHITE, u + 1, y - 4, u + 5, y - 9 + 8 * a, 2)
+        if t > 0.7:
+            line(c, GOLD, u + 2, y - 4, u + 7, y - 3, 2)
         for side in (-1, 1):
             box(c, WHITE, u + side * 2, y + 2, 2, 3 + sin(20 * t) * side)
         drift = -16 * b + (1 - b) * sin(t * 6) * min(5, g.flight.energy / 10)
@@ -405,6 +408,24 @@ def outcome(g, c, x, y):
             )
 
 
+def camera_at(g, elapsed, dx, ship_x, px=None):
+    base = min(dx * 0.76 - 22, ship_x - 17)
+    if px is None:
+        return base
+    # Sambung persis ke kamera terbang, termasuk ketika winch mengambil alih.
+    goal = max(px - 85, min(dx - 45 if g.rig == 2 else base, px - 18))
+    u = min(1, max(0, elapsed / 1.3))
+    return base + (goal - base) * u * u * (3 - 2 * u)
+
+
+def sling(g):
+    return round(
+        3 * sin(4 * g.clock / g.live.mass**0.5) * min(1, abs(g.wind) * 0.2)
+        - g.inertia * 4
+        + g.tilt * 0.16
+    )
+
+
 def flight_scene(g, c, landscape, obstacles):
     follow = min(g.fx, 2.2) if g.mode in ("win", "lose", "result") and g.release is not None else 0
     t = g.elapsed + follow
@@ -420,7 +441,7 @@ def flight_scene(g, c, landscape, obstacles):
 
     elapsed = 0 if g.release is None else g.elapsed - g.release
     dx = g.x + g.live.speed * elapsed
-    camera = min(dx * 0.76 - 22, sx - 17)
+    px = None
     if g.release is not None:
         px, py = g.flight.point(elapsed)
         px += g.x
@@ -432,13 +453,12 @@ def flight_scene(g, c, landscape, obstacles):
             )
         if g.rig == 2:
             dx = g.x + g.flight.sample(min(elapsed, g.flight.t))[6]
-            camera = dx - 45
-        camera = max(px - 85, min(camera, px - 18))
+    camera = camera_at(g, elapsed, dx, sx, px)
 
     def screen(x):
         return round(6 * (x - camera)) + round(26 * lane)
 
-    sea(c, g.level, g.clock, camera * 6)
+    sea(c, g.level, g.clock, camera * 6, port=True)
     landscape(g, c, camera)
     if g.visual:
         from .express import glints
@@ -471,20 +491,20 @@ def flight_scene(g, c, landscape, obstacles):
                 box(c, GOLD, u, 253 + 10 * sin(j * 4), 2, 1)
     if g.airlock and t < g.airlock + 1:
         u = round(300 - 165 * (t - g.airlock))
-        box(c, INK, u, 98, 32, 10)
-        box(c, RED, u + 27, 101, 31, 3)
+        box(c, INK, u, 71, 32, 10)
+        box(c, RED, u + 27, 74, 31, 3)
         arm = round(28 * sin(41 * g.clock))
-        line(c, WHITE, u + 16 - arm, 94, u + 16 + arm, 94, 2)
-        box(c, INK, u + 14, 94, 3, 5)
-        box(c, "#8ad9e6", u + 2, 99, 9, 6)
-        box(c, WHITE, u + 14, 101, 9, 3)
-        box(c, WHITE, u + 17, 98, 3, 9)
-        line(c, INK, u + 4, 111, u + 28, 111, 2)
+        line(c, WHITE, u + 16 - arm, 67, u + 16 + arm, 67, 2)
+        box(c, INK, u + 14, 67, 3, 5)
+        box(c, "#8ad9e6", u + 2, 72, 9, 6)
+        box(c, WHITE, u + 14, 74, 9, 3)
+        box(c, WHITE, u + 17, 71, 3, 9)
+        line(c, INK, u + 4, 84, u + 28, 84, 2)
         for offset in (7, 23):
-            box(c, INK, u + offset, 107, 2, 5)
-        line(c, WHITE, u + 55, 102 + 5 * sin(32 * g.clock), u + 55, 102 - 5 * sin(32 * g.clock), 2)
+            box(c, INK, u + offset, 80, 2, 5)
+        line(c, WHITE, u + 55, 75 + 5 * sin(32 * g.clock), u + 55, 75 - 5 * sin(32 * g.clock), 2)
         if int(g.clock * 5) % 2:
-            box(c, RED, u + 24, 96, 3, 2)
+            box(c, RED, u + 24, 69, 3, 2)
     for ship in [1, 0] if g.convoy else [0]:
         cx, cz, _ = station(g, ship, t)
         pitch = g.weather.attitude(t + 0.73 * ship)[0]
@@ -495,6 +515,18 @@ def flight_scene(g, c, landscape, obstacles):
                 u = project(cx, cz) + sin(g.clock * 3 + j) * 4
                 box(c, "#225471", u - 57 + 5 * j, 256 + j * 2, 112 - 9 * j, 1)
                 box(c, "#d59869", u - 46 + j * 3, 256 + j * 2, 14 - j, 1)
+        if g.visual:
+            for j in range(18):
+                age = (t * 0.73 + j / 18) % 1
+                wx = project(cx, cz) - heading(g, ship, t) * (55 + age * (34 + 18 * abs(g.ship_v)))
+                box(
+                    c,
+                    WHITE if j % 3 else MINT,
+                    wx,
+                    252 - 3 * cz + age * 15 + sin(t * 4 + j) * 2,
+                    8 * (1 - age),
+                    1,
+                )
         vessel(g, c, project(cx, cz), DECK - 6 * elevation(g, ship, t) - 3 * cz, t, pitch, ship)
     if g.ghost and g.mode == "run" and g.assist:
         old, when, z = g.ghost
@@ -503,7 +535,7 @@ def flight_scene(g, c, landscape, obstacles):
             box(c, "#3494e0", project(old.origin + a, z), DECK - 5 - 6 * b - 3 * z, 2, 2)
         panel(c, 412, 64, 176, 21)
         txt(c, f"Lepas lalu {when:.2f} s", 424, 67, 12, WHITE)
-    if g.release is None:
+    if not g.crash or g.fx < 0.35:
         obstacles(g, c, lambda u: project(u, lane))
     x = project(dx, lane)
     y = DECK - 5 - round(6 * g.live.altitude) - 3 * lane
@@ -544,6 +576,18 @@ def flight_scene(g, c, landscape, obstacles):
         drone(body, 42, 36, g.rotor_phase, False, health=g.rotors)
         box(body, (GOLD, MINT, RED)[g.airframe], 35, 17, 14, 4)
         if g.visual:
+            for j in range(14):
+                life = (j / 14 + 1.4 * g.clock) % 1
+                radius = round((11 + life * 29) * (24 - g.live.altitude) / 16)
+                if radius > 3:
+                    box(
+                        c,
+                        PALE if j % 2 else MINT,
+                        x + (-1) ** j * radius,
+                        257 + (j % 3) * 3 + life * 5,
+                        4,
+                        1,
+                    )
             pg.draw.ellipse(c, "#14526a", (round(x) - 20, 260, 41, 4))
             for side in (-1, 1):
                 box(body, MINT if side > 0 else RED, 41 + 21 * side, 17, 3, 2)
@@ -560,13 +604,13 @@ def flight_scene(g, c, landscape, obstacles):
                 )
         for i, health in enumerate(g.rotors):
             if health < 100:
+                sx = 21 + 42 * (i // 2)
+                sy = 13 + 5 * (i % 2)
+                if int(g.clock * 7) % 2:
+                    line(body, GOLD, sx, sy, sx + 4, sy - 3)
                 box(body, RED, 20 + 40 * (i % 2), 20 + 9 * (i // 2), 5, 4)
         if g.release is None:
-            swing = round(
-                3 * sin(4 * g.clock / g.live.mass**0.5) * min(1, abs(g.wind) * 0.2)
-                - g.inertia * 4
-                + g.tilt * 0.16
-            )
+            swing = sling(g)
             for side in (-1, 1):
                 line(body, WHITE, 42 + side * 7, 32, 42 + swing + side * 4, 39)
             crate(body, 42 + swing, 42, g.cargo)
@@ -580,7 +624,7 @@ def flight_scene(g, c, landscape, obstacles):
             box(c, WHITE, project(g.x + a, z), DECK - 5 - 6 * b - 3 * z, 2, 2)
     if g.release is not None:
         z = g.flight.sample(min(elapsed, g.flight.t))[4]
-        u = project(px, z)
+        u = project(px, z) + round(getattr(g, "release_swing", 0) * max(0, 1 - elapsed / 0.22) ** 2)
         v = round(DECK - 5 - 6 * py - 3 * z)
         if g.mode == "drop":
             if g.rig == 2:

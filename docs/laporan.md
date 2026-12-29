@@ -1,4 +1,4 @@
-# Laporan • Lintas Selat 12.0 — Maritime Legends
+# Laporan • Lintas Selat 13.0 — Ports of the World
 
 Proyek individu. [Panduan dan demo](../README.md)
 
@@ -12,7 +12,7 @@ Batas energi obat 0,8 kg di Tanjung Priok adalah 71,2 J. Dalam uji alat, jatuh b
 
 ### 1.2 Cara menjalankan game
 
-Buka dist/LintasSelat.exe pada paket Windows. Untuk kode sumber, jalankan python -m pip install -r requirements.txt lalu python game.py dari folder Tubes. Tekan T untuk Level 00 atau pilih Main → Easy → Tanjung Priok. V membuka komputer, C memilih alat, T memilih kapal dan Enter memuat lalu menerbangkan drone. Tekan Spasi untuk melepas.
+Buka dist/LintasSelat.exe pada paket Windows. Untuk kode sumber, jalankan python -m pip install -r requirements.txt lalu python game.py dari folder Tubes. Tekan T untuk Level 00 atau pilih Main → Easy → Tanjung Priok. V membuka komputer, C memilih alat, T memilih kapal dan Enter memuat lalu menerbangkan drone. Tekan Spasi untuk melepas dan H saat terbang untuk mengatur petunjuk.
 
 ### 1.3 Operasi khusus
 
@@ -51,15 +51,17 @@ Pilot otomatis menggunakan benih 41. Pengujian ini mengukur ketercapaian misi. T
 
 ### Model, implementasi, dan verifikasi per topik
 
-Potongan kode berikut berasal dari kode versi 12.0. Berkas bukti/data menyimpan hasil uji bawaan. Uji tambahan tersedia di tests/test_nine.py dan uji_kontrak.py.
+Potongan kode berikut berasal dari kode versi 13.0. Berkas bukti/data menyimpan hasil uji bawaan. Uji tambahan tersedia di tests/test_nine.py dan uji_kontrak.py.
 
-### 2.1   Maritime Legends
+### 2.1   Ports of the World
 
 A membuka Akademi. Tab mengganti wilayah, Z memperbesar peta, H memilih drone dan L membuka hanggar. Pada armada yang sudah dibeli, Enter di komputer menyimpan setelan untuk rute dan muatan itu.
 
 Di komputer, I mengubah tampilan pilot menjadi teknis. Pilihan metode dan langkah mengubah perkiraan lepas. Kontak fisik tetap memakai RK4 dengan h = 0,005 s. Pada Easy 01, Euler dengan parasut memberi 6,245 s untuk h = 0,20 s dan 6,330 s untuk h = 0,025 s.
 
-F3 memperbesar panel. O menyaring 12 pasangan tinggi dan laju. Maksimal tiga finalis diuji ulang dengan 32 sampel identik. Aman memakai batas bawah Wilson 95%, Hemat memakai daya dan Cepat memakai durasi.
+F3 memperbesar panel. O menyaring 12 pasangan tinggi dan laju. Setiap rute bebas konflik diuji pada 32 sampel yang sama. Seimbang memberi bobot 45% pada risiko, 25% daya, 20% waktu dan 10% lebar jendela.
+
+Sebelum berangkat, tekan N di dermaga untuk mendahulukan obat atau elektronik. Hembusan muncul pada detik 2–8. G mengisi hingga 80% dalam 0,8 s tanpa perbaikan. B memulihkan rotor dan daya dalam 1,6 s.
 
 ## 3   /   Modul 3   ·   Biseksi
 
@@ -73,7 +75,7 @@ Cari akar y(t) = H − (g/k)[t − (1 − exp(−kt))/k]. H adalah tinggi lepas,
 
 Simulation menggunakan T untuk menghitung jarak paket dan posisi kapal pada r + T. Prediksi boleh berbeda dari kontak yang dihitung lebih teliti.
 
-lintas/model.py   /   baris 119–125
+lintas/model.py   /   baris 125–131
 
 ```python
 while (b - a) / 2 > tol:
@@ -120,7 +122,7 @@ Gunakan x′ = v dan v′ = k(w − v). Euler memberi x₁ = x₀ + hv₀ dan v�
 
 Pada Simulation, M mengganti metode dan E mengubah h. Langkah terakhir dipotong agar perbandingan berhenti pada T yang sama.
 
-lintas/model.py   /   baris 144–152
+lintas/model.py   /   baris 150–158
 
 ```python
 a, b = slope(v, 0)
@@ -213,7 +215,7 @@ Ambil N sampel angin seragam pada [−2, 2] m/s. Estimator p̂ = Σ I(|dᵢ| ≤
 
 wind_samples memakai benih 42 agar sampel awal sama. Di Flight Computer, simulasi terpisah juga menguji energi, daya dan permukaan. Nilainya berlaku untuk penerbangan datar sintetis.
 
-lintas/model.py   /   baris 266–267
+lintas/model.py   /   baris 272–273
 
 ```python
 def probability(offset, samples):
@@ -255,7 +257,7 @@ Minimalkan J(r) = d(r)² dengan d = Vr + x(T) − S(r + T). Pada ruas berkecepat
 
 Simulation membatasi kandidat ke tiap ruas yang sah dan memilih nilai J terkecil. Tombol A memakai saran waktu lepas. Pada kampanye, komputer memperkirakan turunan dengan beda pusat.
 
-lintas/model.py   /   baris 238–243
+lintas/model.py   /   baris 244–249
 
 slope = flight.config.speed - u
 delta = flight.offset(route, lo)
@@ -299,14 +301,13 @@ Untuk terbang datar konstan, laju konsumsi P = 1,48 + 0,010v² + 0,00032|v|³ + 
 
 Setiap sublangkah Game.pilot memakai dua laju mendatar. Pada penerbangan biasa, tanjakan, kendali, hembusan dan kerusakan juga memengaruhi beban. Uji terkontrol ini menonaktifkan hembusan.
 
-lintas/gameplay.py   /   baris 436–440
+lintas/gameplay.py   /   baris 443–446
 
 ```python
 draw = d * (power(u) + power(v)) / 2 * (1 + 0.3 * wear)
 if self.mission.index == 8:
     draw *= 1.27
-self.spent += draw
-self.battery = max(0, old - draw)
+from .ports import thermal_step
 ```
 
 ### 3.3 Contoh hitung manual
@@ -414,6 +415,8 @@ R = x(h/2) + [x(h/2) − x(h)] / (2ᵖ − 1). Dengan p = 1 diperoleh 17,187045 
 
 Pada 36 kasus nominal, tiga alat di 12 pelabuhan Easy, selisih jarak maksimum RK4 antara langkah 0,005 dan 0,0025 s sebesar 0,00000953 m. Selisih energi maksimum 0,000146 J. Perbandingan ini menguji kestabilan angka terhadap langkah. Akurasi di lapangan belum diukur.
 
+Suhu motor mengikuti trapesium eksplisit. Pada rotor sehat, laju suhu = 0,83P − 0,075(T − Tₐ). Dari T = Tₐ, P = 4 dan Δt = 0,1 s, kenaikan 0,330755 °C. Di atas 62 °C laju dibatasi. Koefisien ini asumsi permainan.
+
 ## 4. Percobaan parameter dan pembahasan (lanjutan)
 
 Kolom terakhir menjelaskan pengaruh hasil hitung pada permainan. Semua parameter selain yang ditampilkan pada kolom kedua dipertahankan.
@@ -444,7 +447,7 @@ Easy Tanjung Priok, 3 s, v = 9 m/s, Weather() tanpa hembusan, kondisi drone 100%
 
 Tambahan 0,4 kg menghabiskan 0,6 unit lagi dalam tiga detik. Dengan hembusan bawaan, daya.csv memberi 8,804 dan 9,404 unit. Perbedaan kecil itu berasal dari angin depan.
 
-Dari 30 kiriman pembuka Easy, 29 memiliki konflik awal. Dalam 26 kasus ada pilihan datar. Empat lainnya perlu manuver atau setelan lain. Bandingkan ketiga tujuan di strategi120.csv.
+Dari 30 kiriman pembuka Easy, 29 memiliki konflik awal. Dalam 26 kasus ada pilihan datar. Empat lainnya perlu manuver atau setelan lain. Bandingkan empat tujuan di strategi130.csv.
 
 Precision, Priok Easy, benih 41. Parasut 12 m, 13 m/s. Pada 32 sampel angin identik, Euler 0,20 s memberi 31/32 tetapi kontak RK4 0,005 s hanya 9/32. Untuk Euler 0,025 s hasilnya 27/32 dan 25/32. Waktu lepas tiap model dipertahankan saat validasi. Lihat validasi110.csv.
 
@@ -458,9 +461,9 @@ Dengan z = 1,96 dan a = z²/n, batas interval adalah [p + a/2 ± z√(p(1 − p)
 
 ## 4.3 Bukti simulasi   /   Persiapan di dermaga
 
-![Simulasi](../bukti/gambar/muat7.png)
+![Simulasi](../bukti/gambar/prioritas13.png)
 
-Gambar 1. Level 00. Pilih peti obat di dermaga Tanjung Priok.
+Gambar 1. Priok. N mendahulukan obat. G mengisi 80% dan B memulihkan rotor.
 
 ![Simulasi](../bukti/gambar/pilot12.png)
 
@@ -530,7 +533,7 @@ Pengujian tabel memakai pilot 20 Hz, laju awal 9 m/s dan benih 41. Pilot memilih
 
 ### Keluaran simulasi dari kontrak_global100.csv
 
-450/450 kombinasi selesai     1.445/1.445 kiriman diterima     131/131 tes lulus
+450/450 kombinasi selesai     1.445/1.445 kiriman diterima     142/142 tes lulus
 
 Untuk 117 pasangan Indonesia, waktu lepas Express dan Precision berbeda dari Economy. Pada kiriman pertama Tanjung Priok, Express menggeser titik temu 3 m. Waktu lepas berubah dari 6,336 ke 5,986 s. Hasil pilot otomatis belum mengukur kesulitan bagi manusia.
 
@@ -542,11 +545,13 @@ Di Teluk Pagi, Euler dengan h = 0,5 s memprediksi peti meleset sedangkan RK4 pad
 
 Pada 1.445 pengiriman, langkah RK4 terbesar yang memenuhi kedua syarat adalah 0,20 s pada 113 kasus, 0,10 s pada 890 kasus, 0,05 s pada 401 kasus dan 0,025 s pada 41 kasus. Pemain perlu mempertimbangkan galat dan jumlah evaluasi.
 
-Peta memakai Natural Earth 1:50m. Pada 30 rute sintetis, Kalman 5 Hz menurunkan rerata galat laju GPS dari 0,174 ke 0,105 m/s. Galat radial rata-rata turun dari 1,751 ke 1,517 m (sensor120.csv).
+Peta memakai Natural Earth 1:50m. Pada 30 rute sintetis, Kalman adaptif 5 Hz menurunkan rerata galat laju GPS dari 0,174 ke 0,093 m/s. Galat radial rata-rata turun dari 1,751 ke 1,448 m (sensor130.csv).
 
 ### Eksperimen tambahan   /   Laju kabel
 
 Easy 01, obat 0,8 kg, tinggi 16 m dan laju drone 9 m/s. Pada keadaan lepas yang sama, RK4 dengan h = 0,005 s memberi durasi 4,572 s dan energi 5,162 J pada 3,5 m/s. Pada 5,5 m/s durasi turun menjadi 2,984 s dan energi naik menjadi 13,809 J. Kabel cepat menghemat 1,588 s tetapi memperbesar benturan. Uji ini memakai permukaan nominal, bukan pengukuran lapangan. Lihat winch70.csv.
+
+Pilot menuntaskan 180 dari 180 misi prioritas. Pada 36 pelepasan, posisi kamera saat menekan Spasi tetap sama. Lonjakan winch sebelumnya 60,23 piksel. Pada 2.124 sampel aman, gambar drone beserta peti tidak menimpa rintangan. Uji ini terbatas pada pose yang diperiksa.
 
 ### 5.2 Kontribusi anggota
 
@@ -558,8 +563,8 @@ Proyek dikerjakan secara individu.
 
 ### 5.3 Berkas dan cara mengulang percobaan
 
-Paket game memuat game.py, lintas/, tests/, requirements.txt, README.md, aset dan bukti/. Di Windows jalankan dist/LintasSelat.exe atau gunakan Python 3.13 dan Pygame 2.6.1. Sumber versi ini tersedia di github.com/RoufielHadi/lintas-selat untuk versi 12.0.
+Paket game memuat game.py, lintas/, tests/, requirements.txt, README.md, aset dan bukti/. Di Windows jalankan dist/LintasSelat.exe atau gunakan Python 3.13 dan Pygame 2.6.1. Sumber versi ini tersedia di github.com/RoufielHadi/lintas-selat untuk versi 13.0.
 
-Jalankan python uji.py, python uji_operasi.py dan python uji_kontrak.py --global. Cocokkan hasil dengan bukti/data/pengujian.txt dan kontrak_global100.csv. Bandingkan solver60.csv dengan trapesium.csv untuk melihat biaya evaluasi dan konsumsi daya.
+Jalankan python uji.py, python uji_visual.py, python uji_prioritas.py, python uji_operasi.py dan python uji_kontrak.py --global. Cocokkan hasil dengan bukti/data/pengujian.txt dan kontrak_global100.csv. Bandingkan solver60.csv dengan trapesium.csv untuk melihat biaya evaluasi dan konsumsi daya.
 
 Rujukan model dan pengujian   /   Morales (2011), doi.org/10.1139/p11-121. Sikorski (1982), doi.org/10.1007/BF01459080. Yang dkk. (2026), doi.org/10.1088/1361-6404/ae8c8d.

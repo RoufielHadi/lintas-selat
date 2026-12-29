@@ -14,7 +14,7 @@ def run():
     out = Path(__file__).parent / "bukti" / "data" / "navigasi100.csv"
     with (
         out.open("w", newline="", encoding="utf8") as f,
-        (out.parent / "strategi120.csv").open("w", newline="", encoding="utf8") as report,
+        (out.parent / "strategi130.csv").open("w", newline="", encoding="utf8") as report,
     ):
         strategies = csv.writer(report)
         strategies.writerow(
@@ -34,15 +34,16 @@ def run():
             g.multi = False
             h, v = g.plan_h, g.plan_v
             hits = nav.conflicts(g, h, v)
-            pair = nav.optimize(g)
-            for idx, label in enumerate(("Aman", "Hemat", "Cepat")):
+            options = nav.grid(g)
+            pair = nav.pick(options, 0)
+            for idx, label in enumerate(nav.STRATEGIES):
                 g.strategy = idx
-                choice = pair if idx == 0 else nav.optimize(g)
+                choice = nav.pick(options, idx)
                 if not choice:
                     strategies.writerow([port[0], label, "", "", "", "", "", ""])
                     continue
                 g.plan_h, g.plan_v = choice
-                r = dispatch.estimate(g, g.rig, step=0.05, validate=True)
+                r = options[choice]
                 strategies.writerow(
                     [
                         port[0],

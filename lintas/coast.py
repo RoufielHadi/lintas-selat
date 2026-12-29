@@ -97,13 +97,26 @@ def traffic(g, c, camera):
     if not g.visual:
         return
     for j in range(3):
-        x = (j * 240 + round(g.clock * 22) - shift) % 720 - 40
+        # Berhenti di bawah spreader selama tiga detik, lalu bawa peti.
+        t = (g.clock + j * 12) % 36
+        x = round(-40 - shift + min(t, 16.5) * 720 / 33 + max(0, t - 19.5) * 720 / 33)
+        if x < -40:
+            x += 720
+        stop = 16.5 <= t <= 19.5
+        if stop:
+            line(c, "#334454", x + 9, 168, x + 9, 222, 2)
+            box(c, "#ffd059", x - 2, 170, 23, 5)
         y = ROAD
         box(c, "#1a3346", x - 1, y - 1, 31, 2)
         box(c, "#13283e", x, y - 5, 28, 3)
-        box(c, ("#a95441", "#3c687c", "#507d76")[j], x, y - 14, 18, 9)
-        for k in range(4):
-            box(c, "#92a59c", x + 2 + k * 4, y - 13, 1, 7)
+        if t >= 16.5:
+            v = y - 14 - round(43 * max(0, 1 - (t - 16.5) / 2) ** 2)
+            box(c, ("#a95441", "#3c687c", "#507d76")[j], x, v, 18, 9)
+            for k in range(4):
+                box(c, "#92a59c", x + 2 + k * 4, v + 1, 1, 7)
+            if stop:
+                box(c, "#f6bd54", x - 1, v - 4, 20, 3)
+                box(c, "#ee563d", x - 2, y - 6, 3, 3)
         box(c, "#f2b153", x + 19, y - 11, 8, 7)
         box(c, "#223f59", x + 22, y - 10, 5, 3)
         box(c, "#fff0bb", x + 27, y - 6, 2, 2)

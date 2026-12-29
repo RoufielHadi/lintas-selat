@@ -1,6 +1,6 @@
-# Lintas Selat 12.0 — Maritime Legends
+# Lintas Selat 13.0 — Ports of the World
 
-Panduan eksperimen dan permainan versi 12.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
+Panduan eksperimen dan permainan versi 13.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
 
 ## Latihan dan pilihan rute
 
@@ -96,7 +96,7 @@ Tekan **F** saat siap di dermaga untuk mengambil atau membatalkan titipan yang t
 | SAR | Memindai sekoci dengan Q dan memakai winch |
 | Obat | Tiba dalam 10 detik dengan mutu Utuh atau Sempurna |
 
-## Armada dan kontrak Maritime Legends
+## Armada dan kontrak Ports of the World
 
 | Drone | Daya awal | Percepatan vertikal relatif |
 | --- | --- | --- |
@@ -125,3 +125,9 @@ Tab maju satu wilayah, Page Up mundur. Setiap wilayah terbuka dari pelabuhan per
 L membuka kantor. Cabang seharga 250 koin memberi 20 koin ditambah satu per 10 unit baterai tersisa dan 10 bila tanpa kesalahan. Walet seharga 180 dan Elang 240 memberi tambahan 15 saat dipakai setelah dibeli. Potongan sebesar 5 per servis dan 10 per kesalahan. Saldo hadiah paling sedikit nol.
 
 ![Kantor](../bukti/gambar/kantor10.png)
+
+## Misi prioritas dan servis
+
+**N di dermaga** memilih urutan standar, obat dahulu atau elektronik dahulu sebelum misi reguler dimulai. Dua pilihan prioritas membawa hembusan tambahan pada detik 2–8. Tuntaskan tanpa kesalahan untuk bonus 55–80 koin. Perhatikan suhu motor saat mengejar waktu.
+
+**G di dermaga** mengisi sampai 80% dalam 0,8 detik dengan biaya 2 koin dari imbalan. **B** mengisi penuh dan memperbaiki rotor dalam 1,6 detik dengan biaya 5 koin. Saat terbang, **H** mengatur petunjuk. Gunakan radar untuk mengantisipasi rintangan dan **Tab** untuk melihat instrumen.

@@ -216,6 +216,8 @@ def step(g, dt, axis):
                     if g.stage == 3
                     else 35 + 5 * (g.choice - 1) * int(g.clean_run and not assist(g))
                 )
+                if landing and g.clean_run and not assist(g) and abs(g.rel) < 8 and abs(g.tilt) < 5:
+                    g.reward += 15
                 g.credits += g.reward
                 g.rescued.add(code)
                 persist(g)
@@ -250,6 +252,8 @@ def key(g, k):
     elif k in (pg.K_LEFT, pg.K_RIGHT) and not g.paused:
         g.pointer = None
         g.follow = False
+    elif k == pg.K_h and not g.paused and g.state == "fly":
+        g.manual_nav = not getattr(g, "manual_nav", False)
     elif k == pg.K_x and not g.paused and g.state == "fly":
         abort(g)
     elif k == pg.K_p and g.state == "fly":
@@ -347,15 +351,15 @@ def draw(g, c):
         return
     t = g.time
     port = ALL_PORTS[g.site]
-    sea(c, port[2], t, 0)
     from . import sunport as ui
-    from .atlas import skyline
+    from .harbor import port_scene
 
-    backdrop = pg.Surface((640, 260), pg.SRCALPHA)
-    for j in range(7):
-        skyline(backdrop, g.site, j, j * 106 - 18, t)
-    backdrop.set_alpha(145)
-    c.blit(backdrop, (0, 0))
+    sea(c, port[2], t, 0, port=True)
+    port_scene(c, g.site, port[2], t, 0, g.visual)
+    if g.visual:
+        from .ports import daylight
+
+        daylight(c, port[2], t, g.stage)
     x = target(g, t)
     y = 237 + 4 * sin(t * 2)
     storm = g.op in ("Badai", "Hembusan") or g.stage > 1
@@ -401,7 +405,7 @@ def draw(g, c):
         c.blit(mist, (0, 144 + 20 * sin(t)))
     landing = g.op == "Pendaratan"
     h = 102 + g.hold * (y - 100) if landing else 102
-    if g.state == "fly":
+    if g.state == "fly" and (assist(g) or not getattr(g, "manual_nav", False)):
         aim = target(g, t + 0.7)
         for j in range(6):
             box(c, ui.SUN, aim - 1, 162 + 7 * j, 3, 4)
@@ -415,7 +419,7 @@ def draw(g, c):
         line(c, WHITE, g.rx, h, g.rx, v, 2)
         box(c, RED, g.rx - 6, v - 3, 12, 7)
         box(c, WHITE, g.rx - 1, v - 2, 2, 5)
-    panel(c, 8, 7, 624, 37)
+    panel(c, 8, 7, 624, 37, ui.PINE, ui.BRASS)
     txt(c, "Esc  Peta", 20, 18, 13, MINT)
     txt(c, port[0] + "  /  " + g.op, 115, 17, 15, GOLD)
     txt(c, f"{gust(g, t):+.1f} m/s    {max(0, g.limit_time - t):.1f} s", 442, 18, 14)
@@ -436,7 +440,7 @@ def draw(g, c):
     box(c, MINT, 255, 294, 338 * g.hold, 7)
     info = f"Turun {max(0, g.drop_speed) * 100:.0f}%/s" if landing else f"Tegangan {g.tension:.0%}"
     txt(c, f"{g.signal}     Δv {g.rel:+.0f} px/s     {info}", 24, 311, 13, MINT)
-    txt(c, "← → / klik   Kemudi       Spasi   Turun       P   Jeda", 24, 330, 12)
+    txt(c, "← → / klik    Spasi turun    H bidik    P jeda", 24, 330, 12)
     ui.sign(c, pg.Rect(416, 311, 96, 33), "Spasi", g.armed)
     ui.sign(c, pg.Rect(522, 311, 96, 33), "X  Batal", False, 13, "red")
     if g.brief:
@@ -458,7 +462,7 @@ def draw(g, c):
         return
     if g.paused or g.state != "fly":
         final = g.stage == 3 and g.state == "clear"
-        panel(c, 75, 97, 490, 135)
+        panel(c, 75, 97, 490, 135, ui.PINE, ui.BRASS)
         txt(
             c,
             "JEDA"

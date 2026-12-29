@@ -5,6 +5,7 @@ from math import cos, pi, sin
 import pygame as pg
 
 from . import controls, delivery, dispatch, ops, visual
+from . import sunport as ui
 from .art import DECK, GOLD, INK, MINT, RED, WHITE, box, drone, line, panel, sea, txt
 from .delivery import METHODS, aim_ready
 from .menus import EDGE, MODES, PALE, STEEL
@@ -35,19 +36,30 @@ def order(g):
 
 
 def landscape(g, c, camera):
-    m = g.mission
     t = g.clock
-    # Siluet pelabuhan fiktif dengan motif berbeda di setiap lokasi.
+    port_scene(c, g.mission.index, g.level, t, camera, g.visual)
+    if g.visual:
+        from .ports import daylight
+
+        daylight(c, g.level, t, g.leg)
+    weather_scene(g, c, camera)
+
+
+def port_scene(c, index, level, t, camera, visual):
+    from .panorama import details, ridge
+
+    ridge(c, index, level, camera)
     for j in range(7):
-        x = int(j * 115 - camera * 1.2 + 31 * m.index) % 790 - 80
-        y = 214 + (j * 29 + m.index * 11) % 29
-        col = ("#374666", "#473454", "#245269")[g.level]
-        if m.index >= 12:
+        x = int(j * 115 - camera * 1.2 + 31 * index) % 790 - 80
+        y = 214 + (j * 29 + index * 11) % 29
+        col = ("#374666", "#473454", "#245269")[level]
+        if index >= 12:
             from .atlas import skyline
 
-            skyline(c, m.index, j, x, t)
-        elif m.index in (0, 2, 11):
-            if j % 2 or m.index == 11:
+            skyline(c, index, j, x, t)
+        elif index in (0, 2, 11):
+            box(c, col, x, 231, 116, 24)
+            if (j % 2 and index != 2) or (index == 2 and j in (1, 4)) or index == 11:
                 for k in (0, 42):
                     line(c, col, x + k, 254, x + k, 184, 5)
                     line(c, col, x + k, 236, x + 42 - k, 186, 3)
@@ -69,39 +81,39 @@ def landscape(g, c, camera):
                     24,
                     9,
                 )
-                if g.visual:
+                if visual:
                     for rib in range(5):
                         box(c, col, x + k % 3 * 27 + 4 + 4 * rib, 222 - 14 * (k // 3), 1, 7)
-        elif m.index in (3, 8):
-            if m.index == 8:
-                line(c, col, x, 254, x, 169, 5)
-                for k in range(-6, 7):
-                    line(c, col, x, 172, x + 10 * k, 227)
-                box(c, col, x - 58, 227, 116, 5)
-            else:
-                for k in range(4):
-                    h = 16 + ((k + j * 3) * 31) % 62
-                    box(c, col, x + 22 * k, 255 - h, 21, h)
-                    for a in range(0, h - 6, 8):
-                        box(c, GOLD, x + 22 * k + 4, 259 - h + a, 4, 2)
-                        box(c, "#8abfc3", x + 22 * k + 12, 259 - h + a, 4, 2)
-        elif m.index == 5:
+        elif index == 8:
+            continue
+        elif index == 3:
+            for k in range(4):
+                h = 16 + ((k + j * 3) * 31) % 62
+                box(c, col, x + 22 * k, 255 - h, 21, h)
+                for a in range(0, h - 6, 8):
+                    box(c, GOLD, x + 22 * k + 4, 259 - h + a, 4, 2)
+                    box(c, "#8abfc3", x + 22 * k + 12, 259 - h + a, 4, 2)
+        elif index == 5:
             box(c, col, x, y - 8, 76, 263 - y)
             pg.draw.ellipse(c, col, (x, y - 14, 76, 14))
             box(c, col, x + 82, y - 35, 8, 290 - y)
             box(c, RED, x + 82, y - 36, 8, 4)
             line(c, PALE, x + 1, y, x + 74, y)
-        else:
-            h = (22, 18, 34, 25, 49, 34, 85, 26, 47, 62, 16, 23)[m.index] + j * 19 % 29
+        elif index in (1, 7, 10):
+            h = (22, 18, 34, 25, 49, 34, 85, 26, 47, 62, 16, 23)[index] + j * 19 % 29
             pg.draw.polygon(c, col, [(x - 54, 255), (x, 255 - h), (x + 21, 263 - h), (x + 88, 255)])
-            if m.index in (1, 7, 10):
+            if index in (1, 7, 10):
                 line(c, INK, x + 27, 254, x + 31, y - 8, 4)
                 for a in (-1, 1):
                     for b in range(3):
                         line(c, col, x + 31, y - 8, x + 31 + a * (19 - 4 * b), y + 7 - 11 * b, 4)
-            if m.index in (4, 9):
-                box(c, GOLD, x, 239, 3, 2)
-                box(c, WHITE, x + 7, 236, 4, 2)
+
+    if visual:
+        details(c, index, level, t, camera)
+
+
+def weather_scene(g, c, camera):
+    t, m = g.clock, g.mission
     if g.visual:
         from .coast import shoreline
 
@@ -125,43 +137,54 @@ def landscape(g, c, camera):
                 ((i * 91 - t * 12) % 820 - 160, 145 + (i % 3) * 13, 190, 31),
             )
         c.blit(mist, (0, 0))
-    if not g.sky:
+    front = g.charter and 2 < g.elapsed < 8
+    if not g.sky and not front:
         return
     shade = pg.Surface((640, 360), pg.SRCALPHA)
-    shade.fill((12, 30, 61, 49 if g.sky == 1 else 90))
+    shade.fill((12, 30, 61, 49 if g.sky == 1 else 90 if g.sky == 2 else 32))
     c.blit(shade, (0, 0))
     if g.sky == 2 and t % 6 < 0.26:
         for x, y, u, v in [(485, 0, 458, 80), (458, 80, 475, 76), (475, 76, 443, 125)]:
             line(c, "#c4e8ff", x, y, u, v, 3)
-    for j in range(60 if g.sky == 1 else 180):
+    for j in range(60 if g.sky == 1 else 180 if g.sky == 2 else 38):
         x = (j * 73 + t * g.wind * 10) % 650
         y = (j * 53 + t * (120 + 70 * g.sky)) % 360
-        line(c, "#99bfd3", x, y, x + g.wind * 0.5, y + 3 * g.sky)
+        line(c, "#99bfd3", x, y, x + g.wind * 0.5, y + 3 * max(1, g.sky))
+
+
+def obstacle_y(kind, altitude, height, lane):
+    # Acuan tinggi adalah peti. Rotor berada sekitar 32 piksel di atasnya.
+    anchor = DECK - 5 - 6 * height - 3 * lane
+    if kind == "M":
+        return round(anchor + 16)
+    if kind == "K":
+        return round(anchor - 43)
+    return round(anchor - 10 + 23 * max(-1, min(1, (altitude - height) / 1.9)))
 
 
 def obstacles(g, c, screen):
     for i, kind in enumerate(g.hazards):
         u, h = g.hazard(i)
         x = screen(u)
-        y = DECK - 5 - round(6 * h)
-        if g.x > u + 2:
+        if x < -50 or x > 690:
             continue
-        danger = collision(kind, h, g.live.altitude) or (
-            kind == "B" and abs(g.live.altitude - 16) < 2.5
-        )
+        y = obstacle_y(kind, g.live.altitude, h, g.lane_z)
+        danger = collision(kind, h, g.live.altitude)
         tint = RED if danger else MINT
         if kind == "B" and g.mission.index in (6, 9):
-            drone(c, x, y, g.clock, False)
-            box(c, RED if int(g.clock * 6) % 2 else GOLD, x - 16, y - 14, 5, 4)
+            rival = pg.Surface((68, 34), pg.SRCALPHA)
+            drone(rival, 34, 31, g.clock, False)
+            c.blit(pg.transform.scale(rival, (34, 16)), (x - 17, y - 8))
+            box(c, RED, x - 4, y, 8, 3)
         elif kind == "B":
             for j in range(3):
-                a = x + 14 * (j - 1)
-                b = y - 11 + (j % 2) * 5
-                wing = round(6 * sin(g.clock * 12 + j))
+                a = x + 13 * (j - 1)
+                b = y + (j % 2) * 3
+                wing = round(4 * sin(g.clock * 9 + j))
                 for side in (-1, 1):
-                    line(c, WHITE, a, b, a + 9 * side, b - wing, 2)
-                box(c, INK, a - 4, b, 8, 3)
-                box(c, GOLD, a - 6, b, 3, 2)
+                    line(c, WHITE, a, b, a + 8 * side, b - wing, 2)
+                box(c, INK, a - 3, b, 6, 2)
+                box(c, GOLD, a - 5, b, 2, 2)
         elif kind == "M" and g.mission.index in (2, 8, 11):
             box(c, INK, x - 18, 242, 34, 13)
             box(c, GOLD, x - 18, 242, 34, 3)
@@ -183,27 +206,70 @@ def obstacles(g, c, screen):
             box(c, GOLD, x - 6, y - 2, 13, 5)
             box(c, INK, x - 15, 249, 30, 8)
         else:
-            line(c, INK, x, 0, x, 75, 2)
-            box(c, GOLD, x - 5, 71, 10, 6)
-            line(c, INK, x, 75, x, y - 21, 4)
-            for j in range(81, y - 21, 12):
-                box(c, GOLD, x - 2, j, 5, 5)
-            box(c, RED, x - 9, y - 24, 18, 5)
-        y -= 11 if kind == "B" else 20 if kind == "K" else 0
+            line(c, INK, x, 0, x, y - 4, 4)
+            for j in range(30, y - 6, 11):
+                box(c, GOLD, x - 2, j, 5, 4)
+            box(c, INK, x - 10, y - 6, 20, 7)
+            box(c, RED, x - 9, y - 5, 18, 4)
+        if g.release is not None or g.x > u + 1.5:
+            continue
+        # Status hanya menyatakan ruang vertikal pada saat ini.
+        label = ("↓ 12 m" if kind == "K" else "↑ 20 m") if danger else "Ruang OK"
+        top = 34 if x < 225 else 59
+        if x < 225 and g.live.altitude > 22:
+            top = 160
+        if x >= 350 and g.instruments:
+            top = 105
+        panel(c, x - 32, top, 64, 17, ui.PINE if not danger else ui.COCOA, tint)
+        txt(c, label, x, top + 2, 11, tint, True)
         for side in (-1, 1):
             a = x + side * 25
-            line(c, tint, a, y - 13, a, y + 13, 2)
-            line(c, tint, a, y - 13, a - 5 * side, y - 13, 2)
-            line(c, tint, a, y + 13, a - 5 * side, y + 13, 2)
-        panel(c, x - 33, 78, 66, 18, INK, tint)
-        txt(c, ("↓ 12 m" if kind == "K" else "↑ 20 m") if danger else "AMAN", x, 81, 11, tint, True)
+            line(c, tint, a, y - 5, a, y + 5, 2)
+
+
+def service(c, t, g):
+    # Modul lama turun ke rel kiri. Modul pengganti masuk dari kanan.
+    def ease(v):
+        v = max(0, min(1, v))
+        return v * v * (3 - 2 * v)
+
+    x = 244
+    box(c, ui.COCOA, 144, 211, 198, 10)
+    for u in range(146, 341, 9):
+        box(c, ui.BRASS, u, 212, 6, 2)
+    for side, f, ratio in ((-1, t, g.battery / g.capacity), (1, 1 - t, 0.8 if g.quick else 1)):
+        u = x + side * round(79 * ease((f - 0.18) / 0.28))
+        v = round(174 + 26 * ease(f / 0.18))
+        box(c, INK, u - 16, v - 2, 32, 14)
+        box(c, ui.PAPER, u - 14, v, 28, 10)
+        for k in range(5):
+            box(
+                c,
+                (ui.TEAL if side > 0 else ui.CORAL) if k < round(5 * ratio) else ui.COCOA,
+                u - 12 + k * 5,
+                v + 2,
+                4,
+                6,
+            )
+        box(c, ui.BRASS, u - 6, v + 12, 12, max(0, 212 - v - 12))
+    panel(c, 146, 100, 198, 26, ui.PINE, ui.BRASS)
+    txt(
+        c,
+        "Lepas baterai" if t < 0.42 else "Pasang baterai" if t < 0.86 else "Cek rotor",
+        245,
+        106,
+        13,
+        WHITE,
+        True,
+    )
 
 
 def dock(g, c):
-    sea(c, g.level, g.clock, 0)
+    sea(c, g.level, g.clock, 0, port=True)
     landscape(g, c, 0)
     if not g.lesson:
-        panel(c, 14, 12, 612, 64)
+        panel(c, 14, 12, 612, 64, ui.PINE, ui.BRASS)
+        box(c, ui.CORAL, 17, 16, 5, 56)
         txt(
             c, f"{MODES[g.choice]}  /  {g.mission.index + 1:02}    {g.route.name}", 29, 21, 19, GOLD
         )
@@ -211,7 +277,7 @@ def dock(g, c):
         txt(c, f"KIRIMAN  {g.leg + 1}/{g.mission.total}", 484, 25, 14, MINT)
         txt(c, dispatch.CONTRACTS[g.contract], 485, 49, 12, GOLD)
         if g.daily:
-            panel(c, 14, 83, 333, 25)
+            panel(c, 14, 83, 333, 25, ui.PINE, ui.BRASS)
             txt(c, "Bonus harian +45   " + ops.daily_goal(g), 23, 88, 13, GOLD)
     box(c, INK, 0, 230, 343, 17)
     for i in range(14):
@@ -219,20 +285,34 @@ def dock(g, c):
         box(c, "#744553", i * 25, 236, 22, 6)
     for i in range(4):
         box(c, INK, 22 + i * 94, 246, 13, 34)
-    t = min(1, g.fx / (g.load_time if g.mode == "load" else 1.6 if g.mode == "charge" else 1.15))
+    t = min(
+        1,
+        g.fx
+        / (
+            g.load_time
+            if g.mode == "load"
+            else (0.8 if g.quick else 1.6)
+            if g.mode == "charge"
+            else 1.15
+        ),
+    )
     x = 244 + 445 * (1 - t) ** 2 if g.mode == "return" else 244
-    y = 160 + 3 * sin(g.clock * 4)
+    y = 160 if g.mode in ("dock", "charge") else 160 + 3 * sin(g.clock * 4)
     if g.mode == "return":
         y += 48 * max(0, (t - 0.62) / 0.38)
         box(c, INK, 201, 220, 86, 10)
         for k in range(6):
             box(c, MINT, 205 + k * 14, 220, 9, 3)
-    elif g.mode == "dock":
+    elif g.mode in ("dock", "charge"):
         y += 48
     elif g.mode == "load":
         y += 48 * max(0, 1 - t * 3)
 
-    drone(c, x, y, g.clock, False, 2)
+    if g.mode in ("dock", "charge"):
+        for u in (222, 256):
+            box(c, ui.COCOA, u, 203, 12, 19)
+            box(c, ui.SUN, u, 203, 12, 3)
+    drone(c, x, y, 0 if g.mode in ("charge", "dock") else g.clock, False, 2)
     box(c, (GOLD, MINT, RED)[g.airframe], x - 14, y - 38, 28, 8)
     if g.mode != "return":
         a = t if g.mode == "load" else 0
@@ -250,47 +330,75 @@ def dock(g, c):
 
         dockhand(c, g, a)
         visual.crate(c, px, py, g.bin, 3)
-    panel(c, 363, 93, 252, 130)
-    txt(c, ops.briefing(g), 376, 101, 13, MINT)
-    txt(c, f"{CARGO[g.cargo]}   {MASS[g.cargo]} kg", 376, 124, 17, WHITE)
+    if g.mode == "charge":
+        service(c, t, g)
+    from .ports import charter_allowed, premium
+
+    # Formulir muatan. Tempat tombol dan bidang klik mengikuti tata letak dermaga.
+    panel(c, 362, 88, 258, 143, ui.COCOA, ui.COCOA)
+    panel(c, 364, 89, 254, 138, ui.PAPER, ui.BRASS)
+    box(c, ui.PINE, 366, 91, 250, 22)
+    txt(c, ops.briefing(g), 375, 95, 12, ui.PAPER)
+    for i in range(12):
+        box(c, ui.SAND, 373 + i * 20, 144, 13, 1)
+    visual.crate(c, 388, 128, g.cargo, 2)
+    txt(c, f"{CARGO[g.cargo]}   {MASS[g.cargo]} kg", 411, 119, 15, ui.COCOA)
     txt(
         c,
-        f"Cadangan {g.left - g.mission.total + g.leg}    Daya {g.battery:.0f}/{g.capacity}",
-        376,
-        151,
-        13,
-        GOLD,
+        f"Daya {g.battery:.0f}/{g.capacity}   Rotor {min(g.rotors)}%   {g.temperature:.0f}°",
+        375,
+        150,
+        12,
+        ui.PINE,
     )
-    if g.lesson:
-        txt(c, "Peti obat untuk Aruna", 376, 175, 12, PALE)
+    if g.mode == "charge":
+        for j in range(20):
+            box(c, ui.TEAL if j < round(t * 20) else ui.SAND, 377 + 11 * j, 180, 9, 6)
+    elif g.lesson:
+        txt(c, "Peti obat untuk Aruna", 376, 175, 12, ui.PINE)
     else:
-        panel(c, 371, 172, 236, 22, STEEL, GOLD if g.special else EDGE)
+        panel(c, 371, 171, 238, 22, ui.CORAL if g.special else ui.PINE, ui.BRASS)
         txt(
             c,
             "F   "
             + ("Titipan aktif  +35" if g.special else "Titipan " + ops.order_request(g) + "  +35"),
             378,
-            176,
+            175,
             12,
-            GOLD,
+            WHITE,
         )
-    txt(
-        c,
-        f"B Ganti daya (min. {g.minimum_power})"
+    note = (
+        f"Servis   {t:.0%}"
+        if g.mode == "charge"
+        else f"Isi daya dulu • min. {g.minimum_power}"
         if g.battery < g.minimum_power
-        else f"{g.ship_name}   /   {METHODS[g.rig]}",
-        376,
-        196,
-        12,
-        RED if g.battery < g.minimum_power else MINT,
+        else f"{g.ship_name}   /   {METHODS[g.rig]}   /   +{g.left - g.mission.total + g.leg} peti"
     )
-    panel(c, 10, 238, 619, 114)
-    txt(c, "C  " + METHODS[g.rig], 25, 249, 14, GOLD)
-    txt(c, "B  Ganti baterai", 226, 249, 13, WHITE)
-    txt(c, "T  " + ("Aruna", "Bima")[g.target] if g.convoy else "P  Jeda", 453, 249, 13, MINT)
+    txt(c, note, 376, 201, 12, ui.CORAL if g.battery < g.minimum_power else ui.PINE)
+    if g.mode == "dock" and (charter_allowed(g) or g.charter):
+        label = ("N   Pilih prioritas", "Obat dulu", "Elektronik dulu")[g.charter]
+        if g.charter:
+            label = ("N   " if charter_allowed(g) else "") + label + f"  +{premium(g)} bersih"
+        ui.sign(c, pg.Rect(15, 85, 287, 28), label, bool(g.charter), 12)
+        if g.charter:
+            panel(c, 15, 114, 287, 22, ui.PINE, ui.BRASS)
+            txt(c, "Hembusan 2–8 s   •   Bonus tanpa gagal", 23, 118, 11, WHITE)
+    panel(c, 10, 238, 619, 114, ui.PINE, ui.BRASS)
+    if g.mode == "dock":
+        for x, w, msg in (
+            (17, 155, "C   " + METHODS[g.rig]),
+            (177, 135, "B Penuh  −5"),
+            (317, 140, "G 80%  −2"),
+            (462, 156, "T  " + ("Aruna", "Bima")[g.target] if g.convoy else "P  Jeda"),
+        ):
+            ui.sign(c, pg.Rect(x, 243, w, 27), msg, False, 12)
+    else:
+        txt(c, g.route.name, 25, 249, 14, GOLD)
+        txt(c, "Tim dermaga", 226, 249, 13, WHITE)
+        txt(c, "P  Jeda", 453, 249, 13, MINT)
     if g.mode == "dock":
         for j, r in enumerate(BINS):
-            panel(c, *r, GOLD if j == g.bin else STEEL)
+            ui.enamel(c, r, j == g.bin, "sand")
             visual.crate(c, r.centerx, r.centery, j, 2)
         controls.button(c, GO, "Enter  Muat", g.bin == g.cargo, 14)
         txt(
@@ -304,7 +412,7 @@ def dock(g, c):
         if not g.warning:
             txt(c, f"← → {CARGO[g.bin]}", 22, 327, 12)
             txt(c, "V   Komputer", 150, 327, 12)
-            if g.convoy and not g.locked:
+            if g.convoy and not g.locked and not g.charter:
                 txt(c, "U   Tukar urutan", 325, 327, 12, GOLD)
             txt(c, "Esc   Peta", 488, 327, 12)
     else:
@@ -334,6 +442,13 @@ def campaign_view(g, c, scene, comparison):
         dock(g, c)
     else:
         visual.flight_scene(g, c, landscape, obstacles)
+        if g.mode == "run" and g.osd:
+            from .ports import radio
+
+            message = radio(g)
+            if message and not g.instruments and not g.special:
+                panel(c, 388, 34, 245, 23, ui.PINE, ui.BRASS)
+                txt(c, message, 395, 39, 11, WHITE)
         if g.mode == "run" and g.mission.index != 4:
             goal = {
                 1: f"Ekspres {6.6 * (g.leg + 1) - g.flight_seconds:.1f} s",
@@ -343,7 +458,7 @@ def campaign_view(g, c, scene, comparison):
             if g.mission.index == 1 and g.contract == 0:
                 goal = f"Darurat {10 - g.elapsed:.1f} s"
             if goal:
-                panel(c, 228, 36, 156, 21)
+                panel(c, 228, 36, 156, 21, ui.PINE, ui.BRASS)
                 txt(c, goal, 306, 40, 12, GOLD, True)
         if g.pilot_auto:
             txt(c, "AUTO", 32, 80, 13, GOLD)
@@ -365,7 +480,8 @@ def campaign_view(g, c, scene, comparison):
                 GOLD,
                 True,
             )
-        panel(c, 9, 277, 622, 77)
+        panel(c, 9, 277, 622, 77, ui.PINE, ui.BRASS)
+        box(c, ui.PINE, 13, 280, 614, 19)
         if g.mode == "ready":
             txt(
                 c,
@@ -410,22 +526,28 @@ def campaign_view(g, c, scene, comparison):
             if g.mission.index == 0 and g.leg == 1 and g.x < 20:
                 msg = "+10   Naik ke 19 m atau rem" if g.elapsed < 2.85 else "Jalur tunda bebas"
             if g.special and g.mission.index == 5 and g.rotors[0] <= 72:
-                panel(c, 450, 61, 178, 23)
+                panel(c, 450, 61, 178, 23, ui.PINE, ui.BRASS)
                 txt(c, f"Rotor kiri {g.rotors[0]}% • Servis", 455, 66, 12, GOLD)
             if g.special and not g.instruments:
-                panel(c, 391, 35, 242, 23)
+                panel(c, 391, 35, 242, 23, ui.PINE, ui.BRASS)
                 txt(c, ops.REQUESTS[ops.order_request(g)], 397, 39, 11, GOLD)
             if g.instruments:
-                panel(c, 386, 36, 248, 64)
+                panel(c, 386, 36, 248, 64, ui.PINE, ui.BRASS)
                 txt(
                     c,
-                    f"Angin {g.sensor_wind:+.1f}   KF {g.sensor_v:+.2f}   Lepas ~{getattr(g, 'sensor_wait', 0):.1f} s",
+                    f"KF {g.sensor_v:+.2f}   Lepas {g.sensor_wait:.1f} ±{g.sensor_margin:.1f} s",
                     393,
                     77,
                     11,
                     MINT,
                 )
-                txt(c, f"Skor {g.score}   Rangka {g.hp}%   Sisa {g.left}", 393, 40, 12)
+                txt(
+                    c,
+                    f"Rotor {min(g.rotors)}%    {g.temperature:.0f}°C    {g.left} peti",
+                    393,
+                    40,
+                    12,
+                )
                 txt(c, f"{g.solver}   Emas = prediksi   Putih = bantu", 393, 58, 11, GOLD)
             ready = bool(g.assist and aim_ready(g))
             if blocked and not g.restricted() and g.x < g.gate and g.target == g.order_ship:
@@ -433,7 +555,12 @@ def campaign_view(g, c, scene, comparison):
                 kind = g.hazards[idx]
                 hx, _ = g.hazard(idx)
                 msg = ("↓ 12 m" if kind == "K" else "↑ 19 m") + f"    {max(0, hx - g.x):.0f} m"
-            txt(c, "◎   LEPAS" if ready else msg, 20, 282, 14, RED if g.warning else MINT)
+            if g.drop_job:
+                msg = "Kait terbuka"
+                ready = False
+            elif not g.osd and not ready and not g.warning:
+                msg = "H   Tampilkan bantuan"
+            txt(c, "LEPAS" if ready else msg, 20, 282, 14, RED if g.warning else MINT)
             if blocked and g.x < g.gate:
                 for j, k in enumerate(g.hazards):
                     pos, _ = g.hazard(j)
@@ -441,6 +568,10 @@ def campaign_view(g, c, scene, comparison):
                     box(c, GOLD if g.x <= pos else MINT, marker - 2, 302, 4, 15)
                 box(c, WHITE, 27 + 390 * g.x / g.gate, 302, 3, 15)
             txt(c, f"{g.live.speed:.1f} m/s", 359, 283, 12, WHITE)
+            if g.osd:
+                from .ports import radar
+
+                radar(c, g)
             if blocked and g.x < g.gate:
                 pass
             elif g.assist and not (blocked and g.mission.index == 7 and g.elapsed % 4 < 0.65):
@@ -461,7 +592,7 @@ def campaign_view(g, c, scene, comparison):
         else:
             done = g.mode in ("win", "lose")
             if done and g.fx > (1.55 if g.hit else 0.7):
-                panel(c, 132, 96, 376, 124)
+                panel(c, 132, 96, 376, 124, ui.PINE, ui.BRASS)
                 final = g.mission.index in ENDS and not g.endless
                 msg = (
                     (
@@ -561,12 +692,12 @@ def campaign_view(g, c, scene, comparison):
             for left, _, _, label in result_actions(g):
                 txt(c, label, left + 6, 330, 13, GOLD)
             if g.warning and g.warning_text:
-                panel(c, 112, 243, 420, 28)
+                panel(c, 112, 243, 420, 28, ui.PINE, ui.BRASS)
                 txt(c, g.warning_text, 320, 249, 13, GOLD, True)
         if g.compare:
             comparison(g, c)
         elif g.diag and g.mode in ("win", "lose", "result"):
-            panel(c, 122, 78, 396, 181)
+            panel(c, 122, 78, 396, 181, ui.PINE, ui.BRASS)
             txt(c, "Catatan penerbangan", 146, 91, 19, GOLD)
             for j, label in enumerate(
                 [

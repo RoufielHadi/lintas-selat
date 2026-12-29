@@ -15,6 +15,31 @@ def main():
     pg.init()
     import sys
 
+    if "--check-ports" in sys.argv:
+        g = Game()
+        g.interactive = True
+        g.board(1)
+        g.begin(0)
+        g.key(pg.K_n)
+        g.battery = 25
+        g.key(pg.K_g)
+        screen = pg.Surface((640, 360))
+        g.update(0.4)
+        g.draw(screen)
+        g.update(0.5)
+        g.rig = 2
+        g.bin = g.cargo
+        g.key(pg.K_RETURN)
+        g.update(1.3)
+        g.key(pg.K_RETURN)
+        g.update(6)
+        g.draw(screen)
+        g.key(pg.K_SPACE)
+        g.drop_job.result(timeout=30)
+        g.update(0.02)
+        g.draw(screen)
+        pg.quit()
+        raise SystemExit(0 if g.mode == "drop" and g.charter == 1 else 1)
     if "--check-profile" in sys.argv:
         from lintas.menus import portrait
 
@@ -125,7 +150,7 @@ def main():
     )
     window = pg.display.set_mode((width, width * 9 // 16))
     canvas = pg.Surface((640, 360))
-    pg.display.set_caption("Lintas Selat 12.0 — Maritime Legends")
+    pg.display.set_caption("Lintas Selat 13.0 — Ports of the World")
     clock = pg.time.Clock()
     game = Game(save=True)
     game.interactive = True

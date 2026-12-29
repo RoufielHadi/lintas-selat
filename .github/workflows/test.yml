@@ -15,13 +15,15 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install -r requirements.txt pyinstaller==6.12.0 ruff
-      - run: ruff check game.py uji.py uji_kontrak.py uji_indikator.py uji_titipan.py uji_nusantara.py uji_global.py uji_operasi.py lintas tests
+      - run: ruff check game.py uji.py uji_kontrak.py uji_indikator.py uji_titipan.py uji_nusantara.py uji_global.py uji_operasi.py uji_visual.py uji_interaktif.py uji_prioritas.py lintas tests
       - run: python uji.py
       - run: python uji_nusantara.py
       - run: python uji_global.py
       - run: python uji_operasi.py
       - run: python game.py --check-global
       - run: python game.py --check-horizon
+      - run: python uji_interaktif.py
+      - run: python game.py --check-ports
       - run: python game.py --check-legends
       - if: github.event_name == 'workflow_dispatch'
         run: |
@@ -30,6 +32,10 @@ jobs:
           python uji_indikator.py
           if ($LASTEXITCODE) { exit 1 }
           python uji_titipan.py
+          if ($LASTEXITCODE) { exit 1 }
+          python uji_prioritas.py
+          if ($LASTEXITCODE) { exit 1 }
+          python uji_visual.py
       - run: python -m PyInstaller --noconfirm --windowed --onefile --name LintasSelat --exclude-module numpy game.py
       - name: Jalankan demo dari EXE
         run: |

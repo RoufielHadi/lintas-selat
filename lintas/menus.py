@@ -104,7 +104,7 @@ def menu(g, c):
 
     ui.flags(c, g.clock)
     panel(c, 33, 9, 226, 21, ui.CORAL, ui.COCOA)
-    txt(c, "12.0   MARITIME LEGENDS", 146, 13, 12, ui.PAPER, True)
+    txt(c, "13.0   PORTS OF THE WORLD", 146, 13, 12, ui.PAPER, True)
     title(c, 34, 35)
     for x in (59, 232):
         box(c, ui.COCOA, x, 174, 11, 158)
@@ -202,7 +202,7 @@ def help_page(g, c):
         for j, (key, desc) in enumerate(keys):
             txt(c, key, x + 10, y + 32 + j * 20, 12, ui.PINE)
             txt(c, desc, x + 74, y + 32 + j * 20, 12, ui.COCOA, False, True)
-    txt(c, "W Atlas   R Operasi   V Komputer   F Titipan", 64, 304, 13, ui.COCOA)
+    txt(c, "W Atlas   R Operasi   V Komputer   N Prioritas   H HUD", 64, 304, 13, ui.COCOA)
 
 
 def about(g, c):
@@ -217,7 +217,7 @@ def about(g, c):
     txt(c, "Roufiel Hadi", 145, 230, 18, ui.COCOA, True)
     txt(c, "Pengembang", 145, 250, 12, ui.PINE, True)
     txt(c, "Informatika • POLBAN", 145, 266, 12, ui.PINE, True)
-    txt(c, "Maritime Legends", 248, 76, 22, ui.CORAL)
+    txt(c, "Ports of the World", 248, 76, 22, ui.CORAL)
     txt(c, "Pengiriman logistik dengan drone", 249, 104, 13, ui.PINE)
     for j, s in enumerate(
         (

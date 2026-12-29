@@ -131,16 +131,16 @@ def layers(level):
     return result
 
 
-def sea(c, level, t, camera):
+def sea(c, level, t, camera, *, port=False):
     sky, *pics = layers(level)
     c.blit(sky, (0, 0))
-    for i, pic in enumerate(pics):
+    for i, pic in enumerate(pics[:1] if port else pics):
         x = -round((camera * (0.07, 0.21, 0.48)[i] + (t * 3 if not i else 0)) % pic.get_width())
         c.blit(pic, (x, 0))
         c.blit(pic, (x + pic.get_width(), 0))
     for j in range(6):
         x = (360 + j * 53 - t * 11 - camera * 0.1) % 750 - 40
-        y = 67 + (j * 37) % 78 + math.sin(t + j) * 4
+        y = (42 + (j * 13) % 24 if port else 67 + (j * 37) % 78) + math.sin(t + j) * 4
         a = math.sin(7 * t + j) * 3
         line(c, INK, x - 5, y - a, x, y + 2)
         line(c, INK, x, y + 2, x + 5, y - a)

@@ -198,6 +198,9 @@ def checkpoint(g):
             contract=g.contract,
             locked=g.locked,
             rotors=g.rotors.copy(),
+            temperature=g.temperature,
+            quick_count=g.quick_count,
+            charter=g.charter,
         )
     persist(g)
 
@@ -249,7 +252,13 @@ def finish_leg(g, hit):
             bonus = 20 + int(g.battery / 10) + 10 * int(not g.errors)
         if g.airframe and g.owned & (1 << g.airframe):
             bonus += 15
-        g.receipt = max(0, PAY[g.contract] + bonus - 5 * g.swaps - 10 * g.errors)
+        from .ports import premium
+
+        if g.charter and g.errors == 0:
+            bonus += premium(g)
+        g.receipt = max(
+            0, PAY[g.contract] + bonus - 5 * g.swaps + 3 * g.quick_count - 10 * g.errors
+        )
         g.credits += g.receipt
         if g.endless:
             g.round += 1

@@ -313,6 +313,9 @@ class Voyage:
         if self.daily:
             self.locked = True
         self.hp = 100
+        self.temperature = 27.0
+        self.charter = 0
+        self.quick_count = 0
         self.level_score = 0
         if self.daily or self.endless:
             self.airframe = 0
@@ -341,6 +344,14 @@ class Voyage:
             if cp.get("airframe") in (0, 1, 2):
                 self.airframe = int(cp["airframe"])
                 self.capacity = (100, 92, 115)[self.airframe] + 25 * ("Baterai" in self.gear)
+            self.charter = cp.get("charter", 0) if cp.get("charter") in (1, 2) else 0
+            self.quick_count = (
+                min(self.swaps, max(0, cp["quick_count"]))
+                if type(cp.get("quick_count")) is int
+                else 0
+            )
+            if type(cp.get("temperature")) in (int, float):
+                self.temperature = min(120, max(20, cp["temperature"]))
             self.battery = min(self.capacity, self.battery)
             self.reverse_route = cp.get("reverse_route") is True
             self.perfect = cp.get("perfect", 0) if type(cp.get("perfect")) is int else 0
@@ -372,7 +383,13 @@ class Voyage:
         self.instruments = False
         self.payout = 4.5
         order = 1 - self.leg if self.reverse_route and self.leg < 2 else self.leg
+        self.quick = False
+        self.drop_job = None
+        self.sensor_margin = 0.0
+        self.osd = True
         self.cargo = m.manifest(order)
+        if self.charter and order < 2:
+            self.cargo = (0, 4)[(order + self.charter - 1) % 2]
         self.cfg = Config(speed=9, method="RK4", h=0.05, mass=MASS[self.cargo])
         self.phase = m.index * 0.8 + self.leg * 1.7
         self.wind = wind * (0.6 + 0.2 * self.choice) + self.leg * 0.4
@@ -407,6 +424,8 @@ class Voyage:
         self.target = self.order_ship
         self.ship_name = ("Aruna", "Bima")[self.order_ship]
         self.base_deadline = self.deadline
+        if self.charter:
+            self.weather = replace(self.weather, front=1.1 + 0.35 * self.choice)
         self.base_weather = self.weather
         dispatch.configure(self)
         self.lane_z = 6.0 * self.target
@@ -492,6 +511,13 @@ class Voyage:
             return
         if self.console or k == pg.K_v:
             return dispatch.key(self, k)
+        if k == pg.K_n and self.mode == "dock":
+            from .ports import choose
+
+            return choose(self)
+        if k == pg.K_h and self.mode == "run":
+            self.osd = not self.osd
+            return
         if k == pg.K_x and self.mode == "result" and not self.hit:
             ghost = (self.flight, self.release, self.lane_z) if self.release is not None else None
             payout, special = self.payout, self.special
@@ -535,7 +561,13 @@ class Voyage:
             return
         elif k == pg.K_f and self.mode in ("dock", "ready"):
             self.special = not self.special
-        elif k == pg.K_u and self.mode == "dock" and self.convoy and not self.locked:
+        elif (
+            k == pg.K_u
+            and self.mode == "dock"
+            and self.convoy
+            and not self.locked
+            and not self.charter
+        ):
             self.reverse_route = not self.reverse_route
             active, rate, v, h = self.special, self.payout, self.plan_v, self.plan_h
             self.dock()
@@ -552,7 +584,14 @@ class Voyage:
             if self.mode != "run":
                 self.lane_z = 6.0 * self.target
         elif self.mode == "dock":
-            if k == pg.K_b:
+            if k in (pg.K_b, pg.K_g):
+                self.quick = k == pg.K_g
+                if self.quick and (
+                    self.battery >= 0.8 * self.capacity or self.hp <= 0 or min(self.rotors) == 0
+                ):
+                    self.warning_text = "Pakai servis penuh B atau langsung muat"
+                    self.warning = 1.6
+                    return
                 if self.battery >= self.capacity and self.hp == 100 and min(self.rotors) == 100:
                     self.warning_text = "Baterai penuh dan rotor sehat."
                     self.warning = 1.5
@@ -563,6 +602,7 @@ class Voyage:
                         self.warning = 2
                         return
                     self.kits -= 1
+                self.quick_count += int(self.quick)
                 self.mode = "charge"
                 self.fx = 0
                 self.swaps += 1
@@ -681,6 +721,8 @@ class Voyage:
                     self.rig = (y - 144) // 26
                     dispatch.refresh(self)
             return
+        if click and self.mode == "dock" and 15 <= x < 302 and 85 <= y < 113:
+            return self.voyage_key(pg.K_n)
         if click and self.mode == "dock" and 362 <= x <= 615 and 169 <= y <= 196:
             return self.voyage_key(pg.K_f)
         if click and self.mode == "ready" and 22 <= x <= 577 and 298 <= y <= 316:
@@ -690,7 +732,7 @@ class Voyage:
                 return
             if 483 <= x <= 568:
                 return self.voyage_key(pg.K_ESCAPE)
-            if 316 <= x <= 464 and self.convoy and not self.locked:
+            if 316 <= x <= 464 and self.convoy and not self.locked and not self.charter:
                 return self.voyage_key(pg.K_u)
             if 144 <= x <= 264:
                 return self.voyage_key(pg.K_v)
@@ -725,11 +767,13 @@ class Voyage:
             if click and GO.collidepoint(x, y):
                 self.voyage_key(pg.K_RETURN)
             if click and 241 <= y <= 270:
-                if 20 <= x <= 178:
+                if 17 <= x < 172:
                     return self.voyage_key(pg.K_c)
-                if 217 <= x <= 377:
+                if 317 <= x < 457:
+                    return self.voyage_key(pg.K_g)
+                if 177 <= x < 312:
                     return self.voyage_key(pg.K_b)
-                if 440 <= x <= 548:
+                if 462 <= x <= 618:
                     return self.voyage_key(pg.K_t if self.convoy else pg.K_p)
         elif click and self.mode in ("win", "result", "lose"):
             if y >= 325:
@@ -757,13 +801,16 @@ class Voyage:
             return True
         if self.mode == "charge":
             self.fx += dt
-            if self.fx >= 1.6:
+            duration = 0.8 if self.quick else 1.6
+            if self.fx >= duration:
                 self.mode = "dock"
-                self.battery = self.capacity
-                self.hp = 100
-                self.rotors = [100] * 4
+                self.battery = self.capacity * (0.80 if self.quick else 1)
+                if not self.quick:
+                    self.hp = 100
+                    self.rotors = [100] * 4
+                    self.temperature = 27.0
                 self.fx = 0
-                self.flight_seconds += 1.6
+                self.flight_seconds += duration
                 career.checkpoint(self)
             return True
         if self.mode in ("dock", "load", "return"):
@@ -793,6 +840,8 @@ class Voyage:
                 )
             elif self.x < self.gate:
                 d *= (0, 0.78, 0.89, 1.0)[self.choice]
+            previous = [self.hazard(i) for i in range(len(self.hazards))]
+            x0, h0 = self.x, self.live.altitude
             self.elapsed += d
             self.flight_seconds += d
             self.lane_z += max(-5 * d, min(5 * d, 6 * self.target - self.lane_z))
@@ -822,7 +871,12 @@ class Voyage:
                 self.zone_exit = self.elapsed
             for i, kind in enumerate(self.hazards):
                 x, y = self.hazard(i)
-                if abs(self.x - x) < 1.5 and collision(kind, y, self.live.altitude):
+                from .ports import crossing
+
+                ox, oy = previous[i]
+                fraction = crossing(kind, x0 - ox, h0 - oy, self.x - x, self.live.altitude - y)
+                if fraction is not None:
+                    self.impact_time = self.elapsed - d + d * fraction
                     if i in self.passed:
                         continue
                     self.passed.add(i)

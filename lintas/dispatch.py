@@ -427,7 +427,7 @@ def key(g, k):
             return
         if k == pg.K_b:
             g.large_plan = False
-            g.strategy = (g.strategy + 1) % 3
+            g.strategy = (g.strategy + 1) % len(navigation.STRATEGIES)
             g.route_tab = True
             g.no_flat = False
             return

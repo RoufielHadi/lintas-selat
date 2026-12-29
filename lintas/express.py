@@ -1,4 +1,4 @@
-"""Maritime Legends: akademi, armada dan instrumen pilot."""
+"""Ports of the World: akademi, armada dan instrumen pilot."""
 
 from math import sin, sqrt
 

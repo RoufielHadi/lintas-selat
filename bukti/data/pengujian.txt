@@ -90,6 +90,17 @@ test_service (test_nine.Nine.test_service) ... ok
 test_solver (test_nine.Nine.test_solver) ... ok
 test_target (test_nine.Nine.test_target) ... ok
 test_wilson (test_nine.Nine.test_wilson) ... ok
+test_camera (test_panorama.PortView.test_camera) ... ok
+test_gaps (test_panorama.PortView.test_gaps) ... ok
+test_nominal_path (test_panorama.PortView.test_nominal_path) ... ok
+test_ports (test_panorama.PortView.test_ports) ... ok
+test_service (test_panorama.PortView.test_service) ... ok
+test_async (test_ports.Ports.test_async) ... ok
+test_crossing (test_ports.Ports.test_crossing) ... ok
+test_heat (test_ports.Ports.test_heat) ... ok
+test_radio (test_ports.Ports.test_radio) ... ok
+test_service (test_ports.Ports.test_service) ... ok
+test_weighted (test_ports.Ports.test_weighted) ... ok
 test_choice (test_seven.Seven.test_choice) ... ok
 test_heading (test_seven.Seven.test_heading) ... ok
 test_hud (test_seven.Seven.test_hud) ... ok
@@ -131,6 +142,6 @@ test_rintangan (test_voyage.VoyageTests.test_rintangan) ... ok
 test_simpan (test_voyage.VoyageTests.test_simpan) ... ok
 
 ----------------------------------------------------------------------
-Ran 131 tests in 191.178s
+Ran 142 tests in 145.573s
 
 OK

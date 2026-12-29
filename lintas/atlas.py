@@ -1,4 +1,4 @@
-"""Peta pesisir pixel, enam wilayah Maritime Legends."""
+"""Peta pesisir pixel, enam wilayah Ports of the World."""
 
 from base64 import b64decode
 from functools import lru_cache
@@ -212,11 +212,18 @@ def skyline(c, i, j, x, t):
             if a % 12 == 0:
                 line(c, light, x + a, y + 5, x + a, 230)
         box(c, "#df8846", x, 229, 117, 4)
+        if j == 6:
+            line(c, GOLD, x + 35, 193, x + 52, 176, 6)
+            box(c, GOLD, x + 49, 174, 21, 9)
+            box(c, INK, x + 55, 175, 3, 3)
+            line(c, GOLD, x + 48, 177, x + 37, 165, 3)
+            line(c, GOLD, x + 55, 176, x + 49, 165, 2)
     elif i == 16:
-        pg.draw.polygon(c, dark, [(x - 60, 255), (x + 26, 153 + j % 3 * 17), (x + 136, 255)])
+        box(c, dark, x, 222, 115, 33)
         for k in range(16):
             u = x + k % 6 * 15
-            v = 235 - k // 6 * 14
+            v = 231 - k // 6 * 14 - round(11 * sin((j * 115 + u - x + 18) * 0.023))
+            box(c, dark, u, v, 15, 255 - v)
             box(c, ("#d0785a", "#76aaa2", "#c4a679")[(j + k) % 3], u, v, 14, 14)
             box(c, INK, u + 3, v + 4, 4, 5)
     else:
@@ -245,7 +252,7 @@ def overseas(c, i, j, x, t):
     def poly(col, *points):
         pg.draw.polygon(c, col, [(x + a, b) for a, b in points])
 
-    if i in (23, 24, 28):
+    if i in (23, 24, 28) and j in (0, 4):
         peak = 198 + int(13 * sin(j))
         poly(mid, (-26, 256), (19, peak), (89, peak + 2), (142, 256))
         poly("#356273", (3, 256), (32, peak + 9), (47, peak + 8), (31, 241), (80, 217), (132, 256))
@@ -334,12 +341,19 @@ def overseas(c, i, j, x, t):
             line(c, dark, u, 252, u + 3, 211, 3)
             for k in range(-2, 3):
                 line(c, "#245953", u + 3, 211, u + 3 + 7 * k, 203 + 3 * k * k + sin(t) * 2, 4)
-    if i == 29 and feature:
-        box(c, dark, x - 8, 245, 126, 10)
-        for u, h in ((0, 43), (27, 67), (54, 52), (80, 34)):
-            poly(cream, (u, 245), (u - 6, 245 - h), (u + 13, 252 - h), (u + 34, 245))
-            poly(glass, (u + 2, 244), (u, 255 - h), (u + 13, 252 - h), (u + 30, 244))
-            poly(mid, (u + 8, 244), (u + 15, 264 - h), (u + 24, 244))
     box(c, dark, x, 253, 117, 3)
     for a in range(3):
         box(c, cream, x + 13 + 37 * a, 251, 3, 2)
+
+
+def opera_house(c, x):
+    cream, glass, mid, dark = "#eee1b9", "#89b8bb", "#47748a", "#233e56"
+
+    def poly(col, *points):
+        pg.draw.polygon(c, col, [(x + a, b) for a, b in points])
+
+    box(c, dark, x - 8, 245, 126, 10)
+    for u, h in ((0, 43), (27, 67), (54, 52), (80, 34)):
+        poly(cream, (u, 245), (u - 6, 245 - h), (u + 13, 252 - h), (u + 34, 245))
+        poly(glass, (u + 2, 244), (u, 255 - h), (u + 13, 252 - h), (u + 30, 244))
+        poly(mid, (u + 8, 244), (u + 15, 264 - h), (u + 24, 244))

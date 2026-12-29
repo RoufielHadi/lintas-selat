@@ -90,7 +90,7 @@ class Legends(unittest.TestCase):
                 q = delivery.trace(a, "RK4", 0.005, True)
                 row.extend([abs(v - ref), wait, hypot(q.offset(a.route, a.elapsed), q.lateral)])
             rows.append(row)
-        with (ROOT / "data" / "sensor120.csv").open("w", newline="") as f:
+        with (ROOT / "data" / "sensor130.csv").open("w", newline="") as f:
             csv.writer(f).writerows(
                 [
                     [

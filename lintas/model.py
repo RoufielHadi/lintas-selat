@@ -66,6 +66,7 @@ class Weather:
     wave: float = 0.0
     phase: float = 0.0
     swing: float = 0.0
+    front: float = 0.0
 
     def attitude(self, t):
         # Sudut dalam radian, amplitudo per meter gelombang.
@@ -80,7 +81,12 @@ class Weather:
         return self.wave * sin(1.9 * t + self.phase) + 1.5 * sin(pitch) + 0.8 * sin(roll)
 
     def breeze(self, t):
-        return self.swing * sin(2.4 * t + self.phase)
+        wind = self.swing * sin(2.4 * t + self.phase)
+        if self.front:
+            from .ports import squall
+
+            wind += self.front * squall(t, self.phase)
+        return wind
 
 
 def height(t, altitude, cfg=None):

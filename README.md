@@ -1,4 +1,4 @@
-# Lintas Selat 12.0 — Maritime Legends
+# Lintas Selat 13.0 — Ports of the World
 
 [![Windows CI](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml/badge.svg)](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml)
 [Build Windows di Artifacts](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml) · [Proposal](docs/proposal.md) · [Laporan](docs/laporan.md) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
@@ -7,7 +7,17 @@ Pilih alat, muat peti, hindari rintangan dan jaga agar paket tiba dalam keadaan 
 
 ![Latihan di Tanjung Priok](bukti/gambar/nusantara.gif)
 
-## Maritime Legends
+## Ports of the World
+
+**N di dermaga** memilih urutan standar, obat dahulu atau elektronik dahulu sebelum misi reguler dimulai. Dua pilihan prioritas membawa hembusan tambahan pada detik 2–8. Tuntaskan tanpa kesalahan untuk bonus 55–80 koin. Perhatikan suhu motor saat mengejar waktu.
+
+**G di dermaga** mengisi sampai 80% dalam 0,8 detik dengan biaya 2 koin dari imbalan. **B** mengisi penuh dan memperbaiki rotor dalam 1,6 detik dengan biaya 5 koin. Saat terbang, **H** mengatur petunjuk. Gunakan radar untuk mengantisipasi rintangan dan **Tab** untuk melihat instrumen.
+
+![Servis baterai](bukti/gambar/service.gif)
+
+![Pelepasan winch](bukti/gambar/winch.gif)
+
+[Galeri 30 pelabuhan](bukti/gambar/pelabuhan13.png) · [Hasil uji dan batas simulasi](docs/audit-gameplay.md)
 
 **W** membuka Atlas Dunia. Gunakan panah dan Enter atau pilih wilayah dengan mouse. Di peta, **Z** memperbesar lokasi dan **R** menjalankan operasi di pelabuhan terbuka. **C** di menu melanjutkan checkpoint terakhir jika ada. Tekan **A** untuk enam latihan.
 
@@ -23,7 +33,7 @@ Pada pendaratan, kurangi laju horizontal dan biarkan drone mengerem saat mendeka
 
 Di dermaga masuk ke **V**. **F3** memperbesar bacaan pilot. Gunakan **R** untuk melihat profil rintangan dan **B** untuk mengganti tujuan optimasi. **O** menghitung kandidat di latar belakang. Tunggu hasil sebelum menekan Enter. **I** membuka tampilan teknik dan **G** membuka lab. Untuk Walet atau Elang yang dibeli, Enter menyimpan pilihan tinggi, laju dan alat per level dan muatan.
 
-Kolom model menunjukkan prediksi metode pilihan. Validasi menghitung ulang kondisi kontak pada waktu yang sama memakai RK4 dengan langkah 0,005 s. Keduanya mengasumsikan rintangan telah dilewati. [Hasil eksperimen](bukti/data/validasi110.csv) · [Perbandingan strategi](bukti/data/strategi120.csv) · [Operasi](bukti/data/operasi120.csv)
+Kolom model menunjukkan prediksi metode pilihan. Validasi menghitung ulang kondisi kontak pada waktu yang sama memakai RK4 dengan langkah 0,005 s. Keduanya mengasumsikan rintangan telah dilewati. [Hasil eksperimen](bukti/data/validasi110.csv) · [Perbandingan strategi](bukti/data/strategi130.csv) · [Operasi](bukti/data/operasi120.csv)
 
 ![Validasi Precision](bukti/gambar/pilot12.png)
 
@@ -68,7 +78,7 @@ Setelah memuat peti, tekan **F** untuk menerima titipan dengan bonus 35 poin. Mi
 
 ![Hasil pengiriman dengan titipan](bukti/gambar/titipan8.png)
 
-## Level 00 dan kendali 12.0
+## Level 00 dan kendali 13.0
 
 Tekan **T** di menu utama atau Pilih Misi. Pilih peti obat dengan panah, tekan Enter untuk memuat, tunggu pengait terkunci, lalu tekan Enter untuk terbang. Spasi melepas paket. Pada putaran pertama waktu berhenti di dekat pusat sasaran. Putaran kedua memakai angin searah 2 m/s. Enter mengulang setelah gagal, Esc keluar tanpa mengubah karier. Setelah dua keberhasilan, Enter membuka peta Easy.
 
@@ -96,7 +106,7 @@ Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memi
 
 ![Lab](bukti/gambar/lab6.png)
 
-## Penerbangan pertama di versi 12.0
+## Penerbangan pertama di versi 13.0
 
 Pilih Main → Easy → Tanjung Priok. Tekan **V** di dermaga untuk membuka Flight Computer. Pilih kontrak dengan ← →, atur tinggi dengan ↑ ↓ dan laju dengan A/D. Gunakan C untuk alat, N untuk 32 atau 64 sampel, M dan H untuk tantangan metode serta langkah. Enter menerapkan pilihan dan Esc membatalkannya. Pengaturan diterapkan sebelum terbang. Kontrak terkunci sejak lepas landas pertama hingga level berakhir.
 
@@ -116,7 +126,7 @@ Peluang di komputer berasal dari skenario angin sintetis dengan penerbangan data
 
 ## Instalasi
 
-Jalankan dist/LintasSelat.exe dari paket lokal 12.0. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
+Jalankan dist/LintasSelat.exe dari paket lokal 13.0. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -153,7 +163,7 @@ Pilih **Main → Easy, Medium atau Hard → level**. Gunakan panah dan Enter ata
 
 ## Praktikum dan Adventure Klasik
 
-Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 12.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
+Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 13.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
 
 | Mode | Paket | Kondisi |
 |---|---:|---|
@@ -204,7 +214,7 @@ Pada waktu lepas yang identik, prediksi dapat berubah sementara skor tetap konsi
 
 ## Pengujian dan distribusi
 
-Jalankan `python uji.py` untuk 131 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. Jalankan `python uji_operasi.py` untuk 360 simulasi pada empat frekuensi, `python uji_global.py` untuk navigasi dan `python uji_kontrak.py --global` untuk 450 kombinasi. Tanpa opsi --global, simulasi kontrak terbatas pada 180 kombinasi Indonesia. Nama CSV kontrak60 dan solver60 dipertahankan agar tautan lama tetap berlaku. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
+Jalankan `python uji.py` untuk 142 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. Gunakan `python uji_interaktif.py` untuk menggabungkan simulasi, gambar dan mixer audio di 30 pelabuhan, `python uji_visual.py` untuk mengukur pergeseran kamera dan tumpang tindih, serta `python uji_prioritas.py` untuk 180 misi prioritas. Jalankan `python uji_operasi.py` untuk 360 simulasi pada empat frekuensi, `python uji_global.py` untuk navigasi dan `python uji_kontrak.py --global` untuk 450 kombinasi. Tanpa opsi --global, simulasi kontrak terbatas pada 180 kombinasi Indonesia. Nama CSV kontrak60 dan solver60 dipertahankan agar tautan lama tetap berlaku. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
 
 ```powershell
 python -m pip install pyinstaller==6.12.0

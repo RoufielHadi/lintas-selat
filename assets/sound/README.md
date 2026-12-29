@@ -1,4 +1,4 @@
-# Audio Lintas Selat 12.0
+# Audio Lintas Selat 13.0
 
 Operasi memakai panning rotor dan isyarat kait, pengereman serta kontak. Ombak menguat dan melemah mengikuti waktu. Bunyi rantai, burung dan air bergantian tiap 5–8 detik. Saat kecepatan berlebih atau terjadi pantulan, volume musik turun selama 550 ms.
 
@@ -53,3 +53,5 @@ Rekaman detail.wav atau music-14s-e94627ae39b0.wav memiliki rancangan 14 detik. 
 Isyarat bidik hanya sekali per penerbangan ketika bantuan aktif dan auto lepas mati. Prediksi mempertimbangkan jarak dua sumbu, daya winch, energi kontak, jalur dan kapal tujuan. Jeda dan mute membisukan efek.
 
 Versi 9.0 menambahkan bunyi radio saat siap, gesekan gulungan kabel dan buih ketika kapal mendekat. Musik merendah saat daya kritis. Efek memakai sintesis lokal. Tidak ada rekaman radio manusia atau musik baru yang disertakan.
+
+Beban motor mengatur perpaduan dua laju putar dari sampel yang sama. Pesan operator tampil sebagai teks dengan isyarat bunyi. Tidak ada rekaman suara operator.

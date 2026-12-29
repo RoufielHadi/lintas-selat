@@ -1,4 +1,4 @@
-# Proposal • Lintas Selat 12.0 — Maritime Legends
+# Proposal • Lintas Selat 13.0 — Ports of the World
 
 Proyek individu. [Panduan dan demo](../README.md)
 
@@ -36,7 +36,7 @@ Biseksi menentukan durasi jatuh. Euler dan RK4 memperkirakan jarak. Interpolasi 
 
 ### 2.3 Lingkungan pengembangan
 
-Python 3.13, Pygame 2.6.1 dan Windows. Kode dapat dijalankan melalui python game.py. Visual piksel dibuat melalui kode. Uji otomatis menyimpan data CSV serta tangkapan layar.
+Python 3.13, Pygame 2.6.1 dan Windows. Kode dapat dijalankan melalui python game.py. Kode menggambar 30 panorama piksel dengan bentuk pesisir dan tengara yang disederhanakan. Uji otomatis menyimpan data CSV serta tangkapan layar.
 
 ## 3. Pemetaan topik ke mekanik Game
 
@@ -88,15 +88,15 @@ Minimalkan J(r) = d(r)² dengan d = Vr + x(T) − S(r + T). Pada ruas berkecepat
 
 Untuk terbang datar konstan, laju konsumsi P = 1,48 + 0,010v² + 0,00032|v|³ + 0,5m unit/s. v adalah laju relatif terhadap angin dalam m/s dan m massa peti dalam kg. Hitung E ≈ Σ Δt(Pᵢ + Pᵢ₊₁)/2.
 
-### Penerapan pada kampanye 12.0
+### Penerapan pada kampanye 13.0
 
 Di komputer penerbangan, pemain membandingkan biaya Euler dan RK4 terhadap acuan RK4 dengan h = 0,005 s. Satu langkah Euler memerlukan satu evaluasi turunan dan RK4 memerlukan empat. Pilih langkah terbesar yang memenuhi ambang galat dan anggaran kontrak.
 
-Level 00 mengenalkan muat dan lepas pada angin 0 dan +2 m/s. Uji perubahan laju kabel 3,5 ke 5,5 m/s pada tinggi tetap 16 m. Catat durasi, energi benturan dan jarak. Pemain dapat memilih urutan dua pengiriman konvoi.
+Level 00 mengenalkan muat dan lepas pada angin 0 dan +2 m/s. Uji perubahan laju kabel 3,5 ke 5,5 m/s pada tinggi tetap 16 m. Catat durasi, energi benturan dan jarak. Uji dua urutan prioritas dengan hembusan pada detik 2–8. Bandingkan servis cepat 80% dengan servis penuh.
 
 Uji indikator dengan margin 0,10 m pada 20, 30, 60 dan 120 Hz. Pertahankan benih dan alat. Catat penerimaan di dek. Uji terpisah mencakup tujuh jenis titipan dengan bonus 35 poin.
 
-Di Tanjung Priok, bandingkan prediksi Euler dengan validasi RK4 pada 32 sampel angin identik. Uji tiga strategi pada 32 sampel, GPS dan Kalman serta 30 operasi RK45 pada 20, 30, 60 dan 120 Hz. Buka final setelah enam sertifikat wilayah.
+Di Tanjung Priok, bandingkan prediksi Euler dengan validasi RK4 pada 32 sampel angin identik. Uji empat strategi pada 32 sampel, GPS dan Kalman serta 30 operasi RK45 pada 20, 30, 60 dan 120 Hz. Buka final setelah enam sertifikat wilayah.
 
 ## 4. Rencana pengujian dan percobaan
 

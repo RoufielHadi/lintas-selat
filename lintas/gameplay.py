@@ -157,6 +157,10 @@ class Game(Voyage):
         self.mode = "drop"
 
     def key(self, k):
+        if getattr(self, "drop_job", None):
+            if k in (pg.K_p, pg.K_ESCAPE):
+                self.after_release = k
+            return
         from . import lesson
 
         if self.mode in ("world", "rescue") and k not in (pg.K_s, pg.K_F11):
@@ -290,6 +294,8 @@ class Game(Voyage):
         from . import lesson
         from .menus import CLASSIC, SETTINGS, SHORTCUTS, TRAIN
 
+        if getattr(self, "drop_job", None):
+            return
         self.hover = x, y
         if click and not self.overlay:
             if self.mode == "menu":
@@ -397,6 +403,7 @@ class Game(Voyage):
                     v
                     + (5 if self.mission and "Motor" in self.gear else 4)
                     * (1 - 0.45 * wear)
+                    * (0.8 if self.mission and self.temperature > 62 else 1)
                     * control
                     * d,
                 ),
@@ -436,6 +443,9 @@ class Game(Voyage):
                 draw = d * (power(u) + power(v)) / 2 * (1 + 0.3 * wear)
                 if self.mission.index == 8:
                     draw *= 1.27
+                from .ports import thermal_step
+
+                thermal_step(self, draw / d, d)
                 self.spent += draw
                 self.battery = max(0, old - draw)
             dt -= d
@@ -445,6 +455,16 @@ class Game(Voyage):
             self.prediction = simulate(self.live, self.wind, self.weather, self.elapsed, self.x)
 
     def update(self, dt):
+        job = getattr(self, "drop_job", None)
+        if job:
+            if not job.done():
+                return
+            delivery.apply_release(self, job.result())
+            key = getattr(self, "after_release", None)
+            self.after_release = None
+            if key:
+                self.key(key)
+            return
         if self.mode == "world":
             self.clock += dt
             return

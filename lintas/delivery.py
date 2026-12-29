@@ -189,7 +189,7 @@ def contact_at(g, x, z, t):
     return -13 / 6, "Laut", None
 
 
-def trace(g, method="RK4", h=0.06, physical=False):
+def trace(g, method="RK4", h=0.06, physical=False, *, _reuse=None):
     cfg = g.live
     r = g.elapsed
     lane = g.target
@@ -264,14 +264,22 @@ def trace(g, method="RK4", h=0.06, physical=False):
             floor, name, ship = elevation(g, lane, r + t), "Dek", lane
         return s[1] - floor, name, ship
 
+    # Satu peluncuran memiliki lintasan yang sama hingga permukaan kontak.
+    # Hanya gunakan ulang langkah RK4 identik. Uji batas dek tetap independen.
+    if _reuse is not None and gap((len(_reuse.states) - 1) * h, _reuse.states[-1])[0] <= 0:
+        states.extend(_reuse.states[1:])
     for j in range(int(10 / h)):
-        state = next_state(state, j * h)
-        s = world((j + 1) * h, state)
-        states.append(s)
+        if j + 1 < len(states):
+            s = states[j + 1]
+        else:
+            state = next_state(state, j * h)
+            s = world((j + 1) * h, state)
+            states.append(s)
         if gap((j + 1) * h, s)[0] <= 0:
             break
     else:
         raise ValueError("Kontak tidak ditemukan")
+    del states[j + 2 :]
     lo, hi = j * h, (j + 1) * h
     for _ in range(22):
         mid = (lo + hi) / 2
@@ -297,19 +305,58 @@ def trace(g, method="RK4", h=0.06, physical=False):
     return p
 
 
-def launch_load(g):
-    g.release_power = g.battery
-    g.release = g.elapsed
-    g.left -= 1
+def release_data(g):
+    """Hanya membaca salinan keadaan saat Spasi, tanpa mixer atau penyimpanan."""
     g.flight = trace(g, h=0.005, physical=True)
     g.chart = [trace(g, m, 0.05) for m in ("Euler", "RK4")]
     g.prediction = g.chart[1]
-    reference = trace(g, h=0.005)
+    reference = trace(g, h=0.005, _reuse=g.flight)
     g.chart_errors = [abs(q.distance - reference.distance) for q in g.chart]
     from .dispatch import STEPS
     from .ops import evaluate
 
     evaluate(g, STEPS, reference)
+    return {
+        name: getattr(g, name)
+        for name in (
+            "flight",
+            "chart",
+            "prediction",
+            "chart_errors",
+            "epsilon",
+            "budget",
+            "step_errors",
+            "costs",
+            "best_step",
+            "medal",
+        )
+    }
+
+
+def launch_load(g):
+    from copy import copy
+
+    from .dispatch import _worker
+    from .visual import sling
+
+    if getattr(g, "drop_job", None):
+        return
+    g.release_swing = sling(g)
+    g.release_power = g.battery
+    sample = copy(g)
+    sample.release = sample.elapsed
+    if getattr(g, "interactive", False) and not g.lesson and not getattr(g, "training", False):
+        g.drop_job = _worker.submit(release_data, sample)
+    else:
+        apply_release(g, release_data(sample))
+
+
+def apply_release(g, values):
+    g.drop_job = None
+    g.release = g.elapsed
+    g.left -= 1
+    for name, value in values.items():
+        setattr(g, name, value)
     g.mode = "drop"
     g.fx = 0
     if g.rig == 2:
