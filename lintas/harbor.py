@@ -110,6 +110,10 @@ def port_scene(c, index, level, t, camera, visual):
 
     if visual:
         details(c, index, level, t, camera)
+        from .locality import traffic
+        from .voyage import ALL_PORTS
+
+        traffic(c, index, t, camera, ALL_PORTS[index][5])
 
 
 def weather_scene(g, c, camera):
@@ -141,12 +145,13 @@ def weather_scene(g, c, camera):
     if not g.sky and not front:
         return
     shade = pg.Surface((640, 360), pg.SRCALPHA)
-    shade.fill((12, 30, 61, 49 if g.sky == 1 else 90 if g.sky == 2 else 32))
+    strength = sin(pi * (g.elapsed - 2) / 6) ** 2 if front else 0
+    shade.fill((12, 30, 61, round((0, 49, 90)[g.sky] + 32 * strength)))
     c.blit(shade, (0, 0))
     if g.sky == 2 and t % 6 < 0.26:
         for x, y, u, v in [(485, 0, 458, 80), (458, 80, 475, 76), (475, 76, 443, 125)]:
             line(c, "#c4e8ff", x, y, u, v, 3)
-    for j in range(60 if g.sky == 1 else 180 if g.sky == 2 else 38):
+    for j in range(60 if g.sky == 1 else 180 if g.sky == 2 else round(38 * strength)):
         x = (j * 73 + t * g.wind * 10) % 650
         y = (j * 53 + t * (120 + 70 * g.sky)) % 360
         line(c, "#99bfd3", x, y, x + g.wind * 0.5, y + 3 * max(1, g.sky))
@@ -215,7 +220,9 @@ def obstacles(g, c, screen):
             continue
         # Status hanya menyatakan ruang vertikal pada saat ini.
         label = ("↓ 12 m" if kind == "K" else "↑ 20 m") if danger else "Ruang OK"
-        top = 34 if x < 225 else 59
+        top = 34 if x < 225 and not g.expedition else 59
+        if g.expedition and g.mode == "ready":
+            top = 85
         if x < 225 and g.live.altitude > 22:
             top = 160
         if x >= 350 and g.instruments:
@@ -274,8 +281,16 @@ def dock(g, c):
             c, f"{MODES[g.choice]}  /  {g.mission.index + 1:02}    {g.route.name}", 29, 21, 19, GOLD
         )
         txt(c, f"{SKY[g.sky]}    {order(g)}    Angin {g.wind:+.1f} m/s", 29, 49, 13, PALE)
-        txt(c, f"KIRIMAN  {g.leg + 1}/{g.mission.total}", 484, 25, 14, MINT)
-        txt(c, dispatch.CONTRACTS[g.contract], 485, 49, 12, GOLD)
+        total = g.mission.total - int(g.expedition and g.mission.index % 3 == 2)
+        txt(c, f"KIRIMAN  {g.leg + 1}/{total}", 484, 25, 14, MINT)
+        txt(
+            c,
+            ("+ Operasi" if total < g.mission.total else dispatch.CONTRACTS[g.contract]),
+            485,
+            49,
+            12,
+            GOLD,
+        )
         if g.daily:
             panel(c, 14, 83, 333, 25, ui.PINE, ui.BRASS)
             txt(c, "Bonus harian +45   " + ops.daily_goal(g), 23, 88, 13, GOLD)
@@ -375,14 +390,29 @@ def dock(g, c):
         else f"{g.ship_name}   /   {METHODS[g.rig]}   /   +{g.left - g.mission.total + g.leg} peti"
     )
     txt(c, note, 376, 201, 12, ui.CORAL if g.battery < g.minimum_power else ui.PINE)
-    if g.mode == "dock" and (charter_allowed(g) or g.charter):
-        label = ("N   Pilih prioritas", "Obat dulu", "Elektronik dulu")[g.charter]
+    if g.mode == "dock" and (charter_allowed(g) or (g.charter and not g.locked)):
+        label = ("N   Kontrak prioritas", "Obat → Elektronik", "Elektronik → Obat")[g.charter]
         if g.charter:
             label = ("N   " if charter_allowed(g) else "") + label + f"  +{premium(g)} bersih"
         ui.sign(c, pg.Rect(15, 85, 287, 28), label, bool(g.charter), 12)
         if g.charter:
             panel(c, 15, 114, 287, 22, ui.PINE, ui.BRASS)
-            txt(c, "Hembusan 2–8 s   •   Bonus tanpa gagal", 23, 118, 11, WHITE)
+            txt(c, "Ganti 2 peti  •  Hembusan 2–8 s", 23, 118, 11, WHITE)
+    if g.expedition and g.mode == "dock":
+        from .expedition import BYPASS, GOALS
+
+        if g.direct:
+            ui.sign(
+                c,
+                BYPASS,
+                "Y  Memutar • −9 daya" if g.detour else "Y  Hindari 1 rintangan −9",
+                bool(g.detour),
+                12,
+            )
+        row = 114 if charter_allowed(g) else 85
+        if not g.charter or g.locked:
+            panel(c, 15, row, 287, 25, ui.PINE, ui.BRASS)
+            txt(c, "+25  " + GOALS[g.order_id], 22, row + 5, 12, GOLD)
     panel(c, 10, 238, 619, 114, ui.PINE, ui.BRASS)
     if g.mode == "dock":
         for x, w, msg in (
@@ -395,7 +425,7 @@ def dock(g, c):
     else:
         txt(c, g.route.name, 25, 249, 14, GOLD)
         txt(c, "Tim dermaga", 226, 249, 13, WHITE)
-        txt(c, "P  Jeda", 453, 249, 13, MINT)
+        controls.draw(g, c)
     if g.mode == "dock":
         for j, r in enumerate(BINS):
             ui.enamel(c, r, j == g.bin, "sand")
@@ -483,6 +513,10 @@ def campaign_view(g, c, scene, comparison):
         panel(c, 9, 277, 622, 77, ui.PINE, ui.BRASS)
         box(c, ui.PINE, 13, 280, 614, 19)
         if g.mode == "ready":
+            if g.expedition:
+                from .expedition import ready as briefing
+
+                briefing(g, c)
             txt(
                 c,
                 f"{CARGO[g.cargo]}   →   {g.ship_name}      {METHODS[g.rig]}   /   batas {delivery.limit(g):.1f} J",
@@ -555,6 +589,20 @@ def campaign_view(g, c, scene, comparison):
                 kind = g.hazards[idx]
                 hx, _ = g.hazard(idx)
                 msg = ("↓ 12 m" if kind == "K" else "↑ 19 m") + f"    {max(0, hx - g.x):.0f} m"
+            if g.expedition and g.osd and not g.instruments:
+                from .expedition import GOALS
+
+                label = (
+                    GOALS[g.order_id]
+                    if g.objective is None
+                    else ("Target tercapai" if g.objective else "Target terlewat")
+                )
+                if g.objective is None and (g.order_id <= 4):
+                    label = label.split(" di ")[0] + (
+                        f"  {g.x:.0f}/20 m" if g.order_id < 4 else f"  {g.x:.0f} m"
+                    )
+                panel(c, 8, 35, 216, 22, ui.PINE, ui.BRASS)
+                txt(c, label, 14, 39, 11, GOLD)
             if g.drop_job:
                 msg = "Kait terbuka"
                 ready = False
@@ -587,7 +635,7 @@ def campaign_view(g, c, scene, comparison):
             box(c, STEEL, 25, 308, 585, 5)
             box(c, MINT, 25, 308, 585 * (g.elapsed - g.release) / g.flight.t, 5)
             if g.rig == 2:
-                txt(c, f"Beban kabel ~{g.flight.peak_tension():.1f} N maks.", 340, 284, 13, MINT)
+                txt(c, f"Beban kabel ~{g.max_tension:.1f} N maks.", 340, 284, 13, MINT)
             controls.draw(g, c)
         else:
             done = g.mode in ("win", "lose")
@@ -672,6 +720,19 @@ def campaign_view(g, c, scene, comparison):
                 rating = 3 if g.quality == "Sempurna" else 2 if g.quality == "Utuh" else 1
                 for i in range(3):
                     star(c, 269 + i * 23, 295, GOLD if i < rating else EDGE)
+            if g.expedition and g.hit and g.objective:
+                note = "Target +25  •  Bantuan " + str(g.aid)
+            if not g.hit and not g.warning and g.release is not None:
+                panel(c, 75, 242, 490, 25, ui.PINE, ui.BRASS)
+                tip = (
+                    "Pilih parasut atau winch dengan C"
+                    if g.quality == "Rusak"
+                    else "T  Pilih " + g.ship_name
+                    if g.target != g.order_ship
+                    else f"Selisih {g.offset:+.2f} m • Lepas "
+                    + ("lebih awal" if g.offset > 0 else "lebih lambat")
+                )
+                txt(c, tip, 320, 247, 13, GOLD, True)
             if g.hit and g.daily_bonus:
                 note = "Bonus harian +45"
             if g.hit and g.used_auto:
@@ -694,7 +755,9 @@ def campaign_view(g, c, scene, comparison):
             if g.warning and g.warning_text:
                 panel(c, 112, 243, 420, 28, ui.PINE, ui.BRASS)
                 txt(c, g.warning_text, 320, 249, 13, GOLD, True)
-        if g.compare:
+        if g.compare and getattr(g, "analysis_job", None):
+            txt(c, "Menghitung galat…", 320, 105, 14, GOLD, True)
+        elif g.compare:
             comparison(g, c)
         elif g.diag and g.mode in ("win", "lose", "result"):
             panel(c, 122, 78, 396, 181, ui.PINE, ui.BRASS)

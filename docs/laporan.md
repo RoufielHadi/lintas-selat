@@ -1,4 +1,6 @@
-# Laporan • Lintas Selat 13.0 — Ports of the World
+# Laporan • Lintas Selat 15.0 — Ekspedisi Maritim
+
+[Adendum versi 15.0](ekspedisi15.md) memuat perubahan kampanye, algoritma dan hasil uji terbaru. Bagian berikut mempertahankan eksperimen versi 13.0 sebagai pembanding untuk mode Pengiriman.
 
 Proyek individu. [Panduan dan demo](../README.md)
 

@@ -7,7 +7,7 @@ from random import Random
 import pygame as pg
 
 from . import career, delivery, dispatch, express, horizon
-from .menus import BACK, MAIN_RECTS, MODE_RECTS, MODES, PAGES, SOUND
+from .menus import BACK, MAIN_RECTS, MODE_RECTS, PAGES, SOUND
 from .model import (
     RADIUS,
     ROUTES,
@@ -27,7 +27,8 @@ from .voyage import Voyage, load_stars
 
 
 class Game(Voyage):
-    def __init__(self, save=False):
+    def __init__(self, save=False, *, desktop=False):
+        self.desktop = desktop
         self.rotor_phase = 0.0
         self.lesson = 0
         self.academy = False
@@ -45,6 +46,7 @@ class Game(Voyage):
 
     def start(self, choice=0, seed=None):
         self.mission = None
+        self.expedition = False
         self.endless = False
         self.choice = choice
         self.adventure = choice != 0
@@ -137,6 +139,9 @@ class Game(Voyage):
 
         # Input dan gambar pertama diproses sebelum pembaruan fisika berikutnya.
         if self.mission:
+            self.battery -= self.detour
+            self.spent += self.detour
+            self.start_charge = self.battery
             self.max_assist = self.assist
             self.used_auto = self.pilot_auto
             self.predict_campaign()
@@ -408,6 +413,12 @@ class Game(Voyage):
                     * d,
                 ),
             )
+            if self.mission and self.expedition:
+                from . import expedition
+
+                t = self.elapsed - dt + d / 2
+                u = max(6, min(18, u + d * expedition.wind_accel(self, v, t)))
+                expedition.swing(self, (u - v) / d, v, t, d)
             self.x += (v + u) * d / 2
             climb = self.live.climb
             acc, rate = (14, 4.5) if self.mission else (8, 3)
@@ -455,6 +466,7 @@ class Game(Voyage):
             self.prediction = simulate(self.live, self.wind, self.weather, self.elapsed, self.x)
 
     def update(self, dt):
+        delivery.poll_analysis(self)
         job = getattr(self, "drop_job", None)
         if job:
             if not job.done():
@@ -528,6 +540,8 @@ class Game(Voyage):
             self.elapsed = min(end, self.elapsed + dt)
             if self.elapsed >= end:
                 if self.mission:
+                    if getattr(self, "analysis_job", None):
+                        return
                     return delivery.arrival(self)
                 self.offset = self.flight.offset(self.route, self.release)
                 self.finish(abs(self.offset) <= RADIUS)
@@ -572,7 +586,9 @@ class Game(Voyage):
         if self.mode != "result":
             if self.save:
                 self.best_score, self.saved = record(
-                    MODES[self.choice] + (" Selatan" if self.region else ""), self.score
+                    ("Simulation", "Easy", "Medium", "Hard")[self.choice]
+                    + (" Selatan" if self.region else ""),
+                    self.score,
                 )
             self.summary = True
             self.compare = False

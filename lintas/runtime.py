@@ -9,6 +9,8 @@ from random import Random
 
 import pygame as pg
 
+from .ports import low_power
+
 
 def record(key, score, path=None):
     path = path or Path(os.getenv("LOCALAPPDATA") or Path.home()) / "LintasSelat" / "records.json"
@@ -70,6 +72,7 @@ DETAIL = {
 DETAIL_PACK = "music-14s-e94627ae39b0"
 # Gunakan klip bawaan bila WAV opsional belum tersedia.
 BACKUP = {
+    "traffic": "target",
     "selector": "click",
     "manifest": "click",
     "target": "click",
@@ -335,14 +338,41 @@ class Audio:
         self.sfx["wake"] = sound(
             1.25, lambda t: (0.25 * noise() + 0.15 * sin(180 * t)) * sin(2.51 * t) ** 2
         )
+        self.sfx.update(
+            traffic=sound(0.44, lambda t: sin(tau * (540 + 730 * t) * t) * sin(7.14 * t) ** 2),
+            pump=sound(
+                1.6, lambda t: sin(tau * 78 * t) * (0.4 + 0.2 * sin(17 * t)) * sin(1.963 * t) ** 2
+            ),
+            rigging=sound(
+                0.84, lambda t: (impact(t % 0.28) * 0.5 + noise() * 0.13) * sin(3.74 * t) ** 2
+            ),
+        )
+        # Hembusan selain ombak, amplop tanpa klik saat loop berulang.
+        wind_rng = Random(792)
+        smooth = 0.0
+
+        def airflow(t):
+            nonlocal smooth
+            smooth += 0.08 * (wind_rng.uniform(-1, 1) - smooth)
+            return smooth * (0.8 + 0.2 * sin(tau * t)) * min(1, t * 30, (2 - t) * 30)
+
+        self.air = sound(2, airflow)
         self.motor = extra.pop("motor", self.motor)
         # Crossfade ke rekaman rotor yang sama pada 125% laju putar.
         self.fast_motor = None
         if isinstance(self.motor, pg.mixer.Sound) and self.motor.get_length() <= 4:
-            raw = self.motor.get_raw()
-            frame = channels * 2
-            stop = (len(raw) // (5 * frame)) * 5 * frame
-            fast = b"".join(raw[j : j + 4 * frame] for j in range(0, stop, 5 * frame))
+            raw = array("h", self.motor.get_raw())
+            frames = len(raw) // channels
+            # FIR binomial sebelum interpolasi 5:4. Gunakan tetangga periodik di batas loop.
+            fast = array("h")
+            for j in range(frames * 4 // 5):
+                k, f = divmod(j * 5, 4)
+                for ch in range(channels):
+                    a = raw[(k - 1) % frames * channels + ch]
+                    b = raw[k * channels + ch]
+                    d = raw[(k + 1) % frames * channels + ch]
+                    e = raw[(k + 2) % frames * channels + ch]
+                    fast.append(((4 - f) * (a + 2 * b + d) + f * (b + 2 * d + e)) // 16)
             if fast:
                 self.fast_motor = pg.mixer.Sound(buffer=fast)
         self.loops = {
@@ -351,9 +381,10 @@ class Audio:
         self.sfx.update(extra)
         self.seen = set()
         self.servo[4.5] = self.loops["winch"]
-        pg.mixer.set_num_channels(max(16, pg.mixer.get_num_channels()))
+        pg.mixer.set_num_channels(max(24, pg.mixer.get_num_channels()))
         for sound in (
             self.bg,
+            self.air,
             self.motor,
             self.thrust,
             *([self.fast_motor] if self.fast_motor else []),
@@ -398,8 +429,12 @@ class Audio:
                     for i, kind in enumerate(g.hazards)
                 ):
                     self.announced.add("traffic")
-                    return "low"
-            if now["battery"] < 24 <= prev["battery"] and "low" not in self.announced:
+                    return "traffic"
+            if (
+                low_power(g)
+                and prev["battery"] > 0.24 * getattr(g, "capacity", 100)
+                and "low" not in self.announced
+            ):
                 self.announced.add("low")
                 return "low"
             if getattr(g, "assist", 0) and not g.pilot_auto and "aim" not in self.announced:
@@ -426,12 +461,19 @@ class Audio:
         fx = g.volume * getattr(g, "effects", 10) / 100
         ambient = g.volume * getattr(g, "ambient", 10) / 100
         music = g.volume * getattr(g, "music", 10) / 100
+        # Dinamika musik mengikuti cuaca dan kedekatan target.
+        pressure = (g.mode == "rescue" and g.state == "fly") or (
+            flying and g.mission and getattr(g, "sky", g.mission.sky) == 2
+        )
+        desired = 1.27 if pressure else 0.83 if g.mode in ("dock", "ready") else 1.0
+        self.dynamics = getattr(self, "dynamics", 1.0) * 0.94 + desired * 0.06
         self.bg.set_volume(
             music
+            * self.dynamics
             * (0.25 if self.custom_music else 1)
             * (
                 0.08
-                if pg.time.get_ticks() < self.duck or (flying and getattr(g, "battery", 100) < 20)
+                if pg.time.get_ticks() < self.duck or (flying and low_power(g))
                 else 0.23
                 if flying or g.mode == "rescue"
                 else 0.52
@@ -470,7 +512,7 @@ class Audio:
             ambient *= (0.96, 0.84, 0.7, 0.88, 1.0, 0.92)[area] * (
                 0.88 + 0.12 * sin(g.clock * 0.73 + area)
             )
-            if active and getattr(g, "battery", 100) < 24:
+            if active and low_power(g):
                 ambient *= 0.48
         levels = {
             "winch": 0.42 if g.mission and g.mode == "drop" and g.rig == 2 else 0,
@@ -489,6 +531,14 @@ class Audio:
             self.rotor_channel.set_volume(
                 (1 - max(0, pan)) * (1 - wobble), (1 + min(0, pan)) * (1 - wobble * 0.65)
             )
+        airspeed = 0.0
+        if g.mode == "rescue":
+            from .horizon import gust
+
+            airspeed = abs(g.rv / 6 - gust(g, g.time))
+        elif flying and g.mission and hasattr(g, "weather"):
+            airspeed = abs(g.live.speed - g.wind - g.weather.breeze(g.elapsed))
+        self.air.set_volume(ambient * min(0.72, airspeed * 0.035) if active else 0)
         if g.mode == "rescue":
             levels["ocean"] = 0.19 + 0.055 * sin(g.time * (0.6 + 0.05 * (g.site % 5)))
             if getattr(self, "rotor_channel", None):
@@ -600,14 +650,28 @@ class Audio:
             mark = (port, int(clock // period))
             if mark != self.harbor_mark and 2.2 <= clock % period <= 2.38:
                 self.harbor_mark = mark
-                event = (
-                    "gantry"
-                    if port in (0, 2, 11, 12, 13)
-                    else "chain"
-                    if port in (3, 5, 8, 14, 16)
-                    else "gull"
-                )
+                from .locality import SITES
+
+                event = SITES[port][2]
                 play_at(event, ambient * 0.32, 0.52 if mark[1] % 2 else -0.52)
+            from .locality import SITES, passage
+
+            phase = passage(port, clock)
+            if 0.38 < phase < 0.42 and getattr(self, "passing", None) != port:
+                self.passing = port
+                boat = SITES[port][0]
+                play_at(
+                    {
+                        "pinisi": "rigging",
+                        "tanker": "pump",
+                        "ferry": "horn",
+                        "sar": "radio_open",
+                    }.get(boat, "wake"),
+                    ambient * 0.39,
+                    -0.24,
+                )
+            if phase > 0.55:
+                self.passing = None
             if g.mode == "charge":
                 if g.fx >= 0.25:
                     once("brake", fx * 0.46, -0.25)
@@ -644,9 +708,11 @@ class Audio:
                 self.next_click = tick + 90
                 clip = self.sfx.get(cue, self.sfx[BACKUP[cue]])
                 clip.set_volume(
-                    fx * 10 * (0.085 if cue in ("aim", "low", "denied", "bump") else 0.05)
+                    fx
+                    * 10
+                    * (0.085 if cue in ("aim", "low", "traffic", "denied", "bump") else 0.05)
                 )
-                if cue in ("low", "denied", "aim", "bump"):
+                if cue in ("low", "traffic", "denied", "aim", "bump"):
                     self.duck = tick + 550
                 clip.play()
         if active and self.last and self.last != g.mode:

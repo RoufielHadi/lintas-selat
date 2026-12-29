@@ -6,6 +6,7 @@ import pygame as pg
 
 from .art import GOLD, INK, MINT, RED, WHITE, box, drone, line, panel, sea, ship, txt
 from .controls import button
+from .expedition import CHAPTERS
 from .navigation import integrate
 from .voyage import ALL_PORTS, ENDS, REGIONS
 
@@ -70,27 +71,38 @@ def enter(g):
     g.adventure = False
 
 
-def begin(g, i, stage=0):
+def begin(g, i, stage=0, chapter=False):
+    g.chapter_op = chapter
+    if stage == 1:
+        g.reserve_seconds = 0
+        g.survey = False
+    g.shortcut = False
     g.mode = "rescue"
     if g.choice not in (1, 2, 3):
         g.choice = 1
     g.cursor = i
     g.stage = stage
     g.site = i
-    g.op = ROUTES[i]
+    g.op = CHAPTERS[i // 3][1] if chapter else ROUTES[i]
     g.time = g.hold = 0.0
     g.rx, g.rv = 85.0, 0.0
     g.state = "fly"
     g.pointer = None
     g.paused = False
     g.limit_time = (46, 39, 33)[max(1, g.choice) - 1] + (4 if stage else 0)
+    if chapter:
+        g.limit_time += g.aid * 3
+    if stage == 3:
+        g.limit_time += getattr(g, "reserve_seconds", 0)
     g.ev = 0
     g.goal = 1 if g.op not in ("Konvoi", "Kanal", "Evakuasi") else 2
     g.stops = 0
 
     g.confirmed = False
     g.armed = g.follow = False
-    g.brief = getattr(g, "interactive", False) and not getattr(g, "brief_seen", False)
+    g.brief = chapter or (
+        getattr(g, "interactive", False) and (stage > 0 or not getattr(g, "brief_seen", False))
+    )
     g.drop_speed = g.tilt = g.tension = g.rel = g.bounce = 0.0
     g.signal = "Dek belum terkunci"
     g.clean_run = True
@@ -101,6 +113,10 @@ def vessel(g, t, index):
     span = 48 if g.op == "Konvoi" else 28
     freq = (0.42 + 0.025 * (g.site % 5)) * (1.35 if g.op in ("Sekoci", "Evakuasi") else 1)
     phase = t * freq + g.site + index
+    if g.chapter_op:
+        freq2 = 0.48 + 0.04 * (g.site // 3)
+        phase += 0.26 * sin(freq2 * t)
+        freq += 0.26 * freq2 * cos(freq2 * t)
     scale = -span if index else span
     return (189 if index else 425) + scale * sin(phase), scale * freq * cos(phase)
 
@@ -122,8 +138,10 @@ def assist(g):
 
 
 def gust(g, t):
-    return ALL_PORTS[g.site][5] + (5 if g.op in ("Badai", "Hembusan") else 1.6) * sin(
-        1.4 * t + g.site
+    return (
+        (2.5 * sin(3 * t) if g.shortcut else 0)
+        + ALL_PORTS[g.site][5]
+        + (5 if g.op in ("Badai", "Hembusan") else 1.6) * sin(1.4 * t + g.site)
     )
 
 
@@ -207,6 +225,16 @@ def step(g, dt, axis):
         g.hold = int(g.stops == g.goal)
         if g.stops == g.goal:
             g.state = "clear"
+            if g.chapter_op:
+                from .expedition import complete
+
+                return complete(g)
+            if g.stage == 1:
+                g.survey = g.clean_run
+            if g.stage == 2:
+                g.reserve_seconds = min(
+                    10, int(max(0, g.limit_time - g.time) / 6) + 4 * int(g.shortcut)
+                )
             code = "final" if g.stage == 3 else str(g.site)
             if g.stage in (1, 2):
                 return
@@ -243,9 +271,11 @@ def key(g, k):
             g.key(pg.K_l if k == pg.K_h else pg.K_d)
         return
     if k == pg.K_ESCAPE:
-        g.mode = "board"
-        g.paused = False
+        g.board(g.choice)
+        g.cursor = g.site
     elif g.brief:
+        if k == pg.K_q and g.stage == 2 and getattr(g, "survey", False):
+            g.shortcut = not g.shortcut
         if k in (pg.K_RETURN, pg.K_SPACE):
             g.brief = False
             g.brief_seen = True
@@ -262,12 +292,26 @@ def key(g, k):
         return
     elif k in (pg.K_SPACE, pg.K_RETURN):
         if g.state == "timeout":
-            begin(g, g.site, g.stage)
+            if g.chapter_op:
+                g.errors += 1
+                from .career import checkpoint
+
+                checkpoint(g)
+            begin(g, g.site, g.stage, g.chapter_op)
         elif g.state == "clear":
-            if 0 < g.stage < 3:
+            if g.chapter_op:
+                from .voyage import ENDS
+
+                g.chapter_op = False
+                if g.site in ENDS:
+                    g.board(g.choice)
+                else:
+                    g.begin(g.site + 1)
+            elif 0 < g.stage < 3:
                 begin(g, FINAL[g.stage], g.stage + 1)
             else:
-                g.mode = "board"
+                g.board(g.choice)
+                g.cursor = g.site
         elif assist(g) or abs(g.rx - target(g, g.time)) <= (72 if g.choice == 2 else 32):
             if g.armed and g.hold >= 0.95:
                 g.confirmed = True
@@ -314,16 +358,30 @@ def draw(g, c):
         box(c, ui.PINE, 0, 0, 640, 46)
         box(c, ui.BRASS, 0, 44, 640, 3)
         txt(c, "ATLAS DUNIA", 19, 14, 21, GOLD)
+        txt(c, f"{len(g.chapters)}/10 bab", 177, 19, 13, WHITE)
         txt(c, f"{g.delivered} kiriman    {g.medals} medali    {g.credits} koin", 270, 20, 13, MINT)
         for j, r in enumerate(TILES):
             panel(c, *r, ui.CORAL if j == g.zone else ui.PINE, ui.SUN if j == g.zone else ui.BRASS)
             c.blit(pg.transform.scale(chart(j), (r.w - 8, 66)), (r.x + 4, r.y + 4))
-            txt(c, REGIONS[j], r.x + 10, r.y + 75, 14, WHITE)
+            from .voyage import STARTS
+
+            places = range(STARTS[j], ENDS[j] + 1)
+            cleared = sum(any(f"{d}-{i}" in g.stars for d in (1, 2, 3)) for i in places)
+            chapters = {i // 3 for i in places}
+            txt(c, REGIONS[j], r.x + 9, r.y + 72, 13, WHITE)
             txt(
                 c,
-                "Lulus" if any(f"{d}-{ENDS[j]}" in g.stars for d in (1, 2, 3)) else str(j + 1),
+                f"{cleared}/{len(places)} pelabuhan   {len(chapters & g.chapters)}/{len(chapters)} bab",
+                r.x + 9,
+                r.y + 84,
+                10,
+                MINT,
+            )
+            txt(
+                c,
+                "Lulus" if any(f"{d}-{ENDS[j]}" in g.stars for d in (1, 2, 3)) else "",
                 r.right - 52,
-                r.y + 75,
+                r.y + 71,
                 12,
                 WHITE,
             )
@@ -388,11 +446,12 @@ def draw(g, c):
         if index != active:
             panel(c, round(u) - 28, round(y) - 8, 56, 10, ui.COCOA, ui.BRASS)
             txt(c, "OK" if index < active else "2", u, y - 39, 15, WHITE, True)
-    if g.op == "Derek":
+    if g.op in ("Derek", "Kanal"):
         box(c, INK, 563, 52, 8, 205)
         box(c, GOLD, 330, 53, 241, 6)
-        line(c, INK, x + 27, 58, x + 27, 100 + 78 * (1 if not clear(g) else 0), 2)
-        box(c, "#d8613b", x + 12, 100 + 78 * (1 if not clear(g) else 0), 31, 17)
+        hook = 100 + 78 * max(0, min(1, (2.45 - t % 7) * 4, (t % 7) * 4))
+        line(c, INK, x + 27, 58, x + 27, hook, 2)
+        box(c, "#d8613b", x + 12, hook, 31, 17)
     color = MINT if clear(g) and abs(g.rx - x) < 31 else GOLD
     if not clear(g):
         box(c, RED, x - 45, y - 22, 90, 6)
@@ -413,7 +472,9 @@ def draw(g, c):
     sprite = pg.Surface((104, 74), pg.SRCALPHA)
     drone(sprite, 52, 37, t, False, 1)
     sprite = pg.transform.rotate(sprite, -g.tilt)
-    c.blit(sprite, sprite.get_rect(center=(round(g.rx), round(h))))
+    from .motion import sprite as place
+
+    place(g, c, sprite, g.rx, h)
     if not landing:
         v = h + 13 + g.hold * (y - h - 17)
         line(c, WHITE, g.rx, h, g.rx, v, 2)
@@ -444,7 +505,14 @@ def draw(g, c):
     ui.sign(c, pg.Rect(416, 311, 96, 33), "Spasi", g.armed)
     ui.sign(c, pg.Rect(522, 311, 96, 33), "X  Batal", False, 13, "red")
     if g.brief:
-        ui.sheet(c, (58, 68, 524, 213), "Latihan operasi", "PILOT")
+        title = (
+            "Bab " + str(g.site // 3 + 1) + " • " + CHAPTERS[g.site // 3][0]
+            if g.chapter_op
+            else "Global Rescue"
+            if g.stage
+            else "Latihan operasi"
+        )
+        ui.sheet(c, (58, 68, 524, 213), title, g.op.upper())
         for j, msg in enumerate(
             (
                 "Panah atau klik untuk bergerak. Kuning = dek 0,7 s lagi.",
@@ -454,7 +522,22 @@ def draw(g, c):
                 if g.choice == 2
                 else "Spasi dalam jarak 32 px, lalu ikuti laju kapal.",
                 "Jaga laju relatif dekat nol. X membatalkan pendekatan.",
-                "Pilih Auto lepas di Pengaturan untuk bantuan penuh.",
+                f"Bantuan +{g.aid * 3} s • "
+                + ("Daratkan drone di dek." if landing else "Angkat muatan saat aman.")
+                if g.chapter_op
+                else "Selesaikan tanpa X untuk membuka jalur cepat."
+                if g.stage == 1
+                else (
+                    "Q  Jalur cepat • angin naik, +4 s di Sydney"
+                    if g.shortcut
+                    else "Q  Jalur tenang • tekan Q untuk jalur cepat"
+                )
+                if g.stage == 2 and g.survey
+                else "Waktu tersisa menambah cadangan di Sydney."
+                if g.stage == 2
+                else f"Motor lemah • cadangan +{g.reserve_seconds} s"
+                if g.stage == 3
+                else "Pilih Auto lepas di Pengaturan untuk bantuan penuh.",
             )
         ):
             txt(c, msg, 84, 124 + j * 26, 14, ui.PINE)
@@ -469,6 +552,8 @@ def draw(g, c):
             if g.paused
             else "SERTIFIKAT  •  GLOBAL RESCUE"
             if final
+            else f"Bab {g.site // 3 + 1} selesai  •  +{g.reward} koin"
+            if g.chapter_op and g.state == "clear"
             else "Operasi selesai"
             if g.state == "clear"
             else "Waktu habis",
@@ -482,6 +567,8 @@ def draw(g, c):
             c,
             "Kapten Armada   /   Enam wilayah"
             if final
+            else CHAPTERS[g.site // 3][2]
+            if g.chapter_op and g.state == "clear"
             else f"RK45   {g.ev} evaluasi   •   {t:.1f} s     +{g.reward} koin",
             320,
             157,

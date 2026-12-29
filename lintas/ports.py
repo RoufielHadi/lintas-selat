@@ -45,7 +45,20 @@ def premium(g):
 
 
 def charter_allowed(g):
-    return not (g.endless or g.daily or g.lesson or g.locked or g.leg or g.errors or g.academy)
+    return not (
+        g.endless
+        or g.daily
+        or g.lesson
+        or g.locked
+        or g.leg
+        or g.errors
+        or g.academy
+        or (g.expedition and g.mission.total == 2 and g.mission.index % 3 == 2)
+    )
+
+
+def low_power(g):
+    return getattr(g, "battery", 100) <= 0.24 * getattr(g, "capacity", 100)
 
 
 def choose(g):
@@ -53,16 +66,38 @@ def choose(g):
         return
     g.charter = (g.charter + 1) % 3
     g.reverse_route = False
+    detour = g.detour
+    custom = g.custom_rig
+    settings = g.rig, g.payout, g.plan_h, g.plan_v
+    active, previous = g.special, g.cargo
     g.dock()
+    if detour:
+        from .expedition import choose_lane
+
+        choose_lane(g)
+    if custom:
+        from dataclasses import replace
+
+        g.rig, g.payout, g.plan_h, g.plan_v = settings
+        g.custom_rig = True
+        g.cfg = g.live = replace(g.cfg, altitude=g.plan_h, speed=g.plan_v)
+    g.special = active
+    if active and previous != g.cargo:
+        from .ops import order_request
+
+        g.warning_text = "Titipan aktif • " + order_request(g) + "   F untuk batal"
+        g.warning = 1.8
 
 
 def radio(g):
-    if g.battery < 24:
+    if low_power(g):
         return "PILOT   Daya rendah"
     if g.temperature > 62:
         return "MOTOR   Panas • kurangi laju"
     if g.restricted():
         return "ATC   Jalur ditutup sementara"
+    if getattr(g, "diversion", None) is not None and g.elapsed - g.diversion < 2:
+        return "ATC   Kapal bergeser 2 m"
     if g.charter and 1 < g.elapsed < 3:
         return "ATC   Angin berubah di depan"
     if g.elapsed < 1.5:

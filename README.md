@@ -1,15 +1,29 @@
-# Lintas Selat 13.0 — Ports of the World
+# Lintas Selat 15.0 — Ekspedisi Maritim
 
 [![Windows CI](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml/badge.svg)](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml)
 [Build Windows di Artifacts](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml) · [Proposal](docs/proposal.md) · [Laporan](docs/laporan.md) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
 
-Pilih alat, muat peti, hindari rintangan dan jaga agar paket tiba dalam keadaan utuh. Ada 30 pelabuhan, 90 level dan 289 kiriman jika setiap level diselesaikan sekali. Simulation dan Adventure Klasik tetap tersedia untuk praktikum.
+Pilih alat, muat peti, hindari rintangan dan jaga agar paket tiba dalam keadaan utuh. Di 30 pelabuhan dan tiga tingkat kesulitan, Ekspedisi memuat 259 pengiriman dan 30 operasi penutup. Mode Pengiriman mempertahankan 289 peti. Simulation dan Adventure Klasik tetap tersedia untuk praktikum.
 
 ![Latihan di Tanjung Priok](bukti/gambar/nusantara.gif)
 
-## Ports of the World
+## Mulai ekspedisi
 
-**N di dermaga** memilih urutan standar, obat dahulu atau elektronik dahulu sebelum misi reguler dimulai. Dua pilihan prioritas membawa hembusan tambahan pada detik 2–8. Tuntaskan tanpa kesalahan untuk bonus 55–80 koin. Perhatikan suhu motor saat mengejar waktu.
+Jalankan **dist/LintasSelat.exe** atau **python game.py**. Pilih **Main → Mudah → Tanjung Priok**. Di peta, **I** memilih Ekspedisi atau Pengiriman untuk level baru. Checkpoint yang sudah ada melanjutkan aturan aslinya. **C** di menu melanjutkan checkpoint terakhir.
+
+![Terbang di Priok](bukti/gambar/terbang15.png)
+
+- Pilih peti dengan panah, Enter untuk memuat dan Enter lagi untuk terbang. Gunakan ↑ ↓ untuk tinggi dan ← → untuk laju. Tekan Spasi saat petunjuk berubah menjadi LEPAS.
+- **Y** di dermaga menawarkan jalur memutar jika ada rintangan. Biayanya 9 daya saat berangkat. Tekan lagi untuk kembali ke jalur langsung.
+- Baca sasaran +25 di dermaga. Berhasil tanpa benturan memberi tambahan 3 detik untuk operasi bab, maksimum 9 detik dari tiga pengiriman unik per bab dan tingkat.
+- Setiap pelabuhan ketiga mengakhiri bab dengan operasi. Jika waktu habis, Enter mencoba operasi lagi. **W** membuka Atlas. Enam sertifikat membuka Global Rescue.
+- **F9** menampilkan FPS, persentil 95 jeda antar-frame dan waktu pemrosesan pelepasan. **Tab** setelah pelepasan memperlihatkan galat numerik.
+
+[Panduan 15.0 dan hasil pengujian](docs/ekspedisi15.md) · [Atlas](bukti/gambar/world15.png) · [Operasi Belawan](bukti/gambar/operasi15.png)
+
+## Kontrak dan servis
+
+**N di dermaga** memilih kontrak standar atau mengganti dua peti pertama dengan obat dan elektronik dalam urutan yang dipilih. Dua pilihan prioritas membawa hembusan tambahan pada detik 2–8. Tuntaskan tanpa kesalahan untuk bonus 55–80 koin. Perhatikan suhu motor saat mengejar waktu.
 
 **G di dermaga** mengisi sampai 80% dalam 0,8 detik dengan biaya 2 koin dari imbalan. **B** mengisi penuh dan memperbaiki rotor dalam 1,6 detik dengan biaya 5 koin. Saat terbang, **H** mengatur petunjuk. Gunakan radar untuk mengantisipasi rintangan dan **Tab** untuk melihat instrumen.
 
@@ -39,7 +53,7 @@ Kolom model menunjukkan prediksi metode pilihan. Validasi menghitung ulang kondi
 
 ## Enam peta pesisir
 
-Pilih Main dan tingkat kesulitan. Tekan **Tab** atau klik tombol kiri atas untuk berpindah peta. Indonesia, Asia, Eropa, Amerika, Afrika dan Australia masing-masing memiliki pelabuhan awal. Page Up kembali ke wilayah sebelumnya. Pilih pelabuhan dengan panah dan Enter atau klik penanda. Setiap wilayah memiliki urutan pembukaan sendiri. Harian dan Survival tetap memakai 12 pelabuhan Indonesia.
+Pilih Main dan tingkat kesulitan. Tekan **Tab** atau klik tombol kiri atas untuk berpindah peta. Indonesia, Asia, Eropa, Amerika, Afrika dan Australia masing-masing memiliki pelabuhan awal. Page Up kembali ke wilayah sebelumnya. Pilih pelabuhan dengan panah dan Enter atau klik penanda. Setiap wilayah memiliki urutan pembukaan sendiri. Harian dan Survival memakai seluruh 30 pelabuhan.
 
 ![Sydney](bukti/gambar/port10_30.png)
 
@@ -47,15 +61,15 @@ Pilih Main dan tingkat kesulitan. Tekan **Tab** atau klik tombol kiri atas untuk
 
 Bentuk pantai diadaptasi dari [Natural Earth 1:50m Land](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/). Relief, cuaca dan latar bersifat ilustratif. [Audit dan pengujian ekspansi](docs/audit-asia.md).
 
-## Memilih rute
+## Memilih rute dalam mode Pengiriman
 
 | Tingkat | Pelabuhan | Kiriman |
 |---|---:|---:|
-| Easy | 30 | 89 |
-| Medium | 30 | 89 |
-| Hard | 30 | 111 |
+| Mudah | 30 | 89 |
+| Sedang | 30 | 89 |
+| Sulit | 30 | 111 |
 
-Coba Singapura di Easy. Buka **V**. Uji dek dapat menunjukkan 32/32, tetapi burung melintas pada 1,7 detik. Tekan **O** untuk mencari ketinggian dan laju yang lolos pemeriksaan. Jika tidak ada kandidat, ganti alat atau kendalikan ketinggian saat terbang. **Z** menambah ketidakpastian posisi, angin dan reaksi. Angka pulang sudah mengurangi 6 unit daya.
+Coba Singapura di Mudah. Buka **V**. Uji dek dapat menunjukkan 32/32, tetapi burung melintas pada 1,7 detik. Tekan **O** untuk mencari ketinggian dan laju yang lolos pemeriksaan. Jika tidak ada kandidat, ganti alat atau kendalikan ketinggian saat terbang. **Z** menambah ketidakpastian posisi, angin dan reaksi. Angka pulang sudah mengurangi 6 unit daya.
 
 **L** di peta membuka kantor cabang. Pembelian drone menambah penghasilan saat dipakai. Semua tipe tetap tersedia untuk dipinjam. Selesaikan pelabuhan terakhir wilayah untuk mendapatkan sertifikasi.
 
@@ -78,9 +92,9 @@ Setelah memuat peti, tekan **F** untuk menerima titipan dengan bonus 35 poin. Mi
 
 ![Hasil pengiriman dengan titipan](bukti/gambar/titipan8.png)
 
-## Level 00 dan kendali 13.0
+## Level 00 dan kendali
 
-Tekan **T** di menu utama atau Pilih Misi. Pilih peti obat dengan panah, tekan Enter untuk memuat, tunggu pengait terkunci, lalu tekan Enter untuk terbang. Spasi melepas paket. Pada putaran pertama waktu berhenti di dekat pusat sasaran. Putaran kedua memakai angin searah 2 m/s. Enter mengulang setelah gagal, Esc keluar tanpa mengubah karier. Setelah dua keberhasilan, Enter membuka peta Easy.
+Tekan **T** di menu utama atau Pilih Misi. Pilih peti obat dengan panah, tekan Enter untuk memuat, tunggu pengait terkunci, lalu tekan Enter untuk terbang. Spasi melepas paket. Pada putaran pertama waktu berhenti di dekat pusat sasaran. Putaran kedua memakai angin searah 2 m/s. Enter mengulang setelah gagal, Esc keluar tanpa mengubah karier. Setelah dua keberhasilan, Enter membuka peta Mudah.
 
 ![Latihan](bukti/gambar/latih71.png)
 
@@ -106,9 +120,9 @@ Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memi
 
 ![Lab](bukti/gambar/lab6.png)
 
-## Penerbangan pertama di versi 13.0
+## Penerbangan pertama di versi 15.0
 
-Pilih Main → Easy → Tanjung Priok. Tekan **V** di dermaga untuk membuka Flight Computer. Pilih kontrak dengan ← →, atur tinggi dengan ↑ ↓ dan laju dengan A/D. Gunakan C untuk alat, N untuk 32 atau 64 sampel, M dan H untuk tantangan metode serta langkah. Enter menerapkan pilihan dan Esc membatalkannya. Pengaturan diterapkan sebelum terbang. Kontrak terkunci sejak lepas landas pertama hingga level berakhir.
+Pilih Main → Mudah → Tanjung Priok. Tekan **V** di dermaga untuk membuka Flight Computer. Pilih kontrak dengan ← →, atur tinggi dengan ↑ ↓ dan laju dengan A/D. Gunakan C untuk alat, N untuk 32 atau 64 sampel, M dan H untuk tantangan metode serta langkah. Enter menerapkan pilihan dan Esc membatalkannya. Pengaturan diterapkan sebelum terbang. Kontrak terkunci sejak lepas landas pertama hingga level berakhir.
 
 ![Perbandingan alat](bukti/gambar/komputer5.png)
 
@@ -126,22 +140,22 @@ Peluang di komputer berasal dari skenario angin sintetis dengan penerbangan data
 
 ## Instalasi
 
-Jalankan dist/LintasSelat.exe dari paket lokal 13.0. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
+Jalankan dist/LintasSelat.exe dari paket lokal 15.0. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
 
 ```powershell
 python -m pip install -r requirements.txt
 python game.py
 ```
 
-## Rute Indonesia saja
+## Rute Indonesia dalam mode Pengiriman
 
-Pilih **Main → Easy, Medium atau Hard → level**. Gunakan panah dan Enter atau klik kartu. Level pertama setiap tingkat langsung terbuka. Selesaikan level untuk membuka pelabuhan berikutnya.
+Pilih **Main → Mudah, Sedang atau Sulit → level**. Gunakan panah dan Enter atau klik kartu. Level pertama setiap tingkat langsung terbuka. Selesaikan level untuk membuka pelabuhan berikutnya.
 
 | Tingkat | Level | Kiriman | Cadangan per level | Tantangan |
 |---|---:|---:|---:|---|
-| Easy | 12 | 36 | 5 | Latihan pertama di Tanjung Priok, fokus panjang |
-| Medium | 12 | 36 | 4 | Angin lebih kuat, rintangan sejak awal |
-| Hard | 12 | 45 | 3 | Rintangan ganda, lebih banyak badai dan muatan |
+| Mudah | 12 | 36 | 5 | Latihan pertama di Tanjung Priok, fokus panjang |
+| Sedang | 12 | 36 | 4 | Angin lebih kuat, rintangan sejak awal |
+| Sulit | 12 | 45 | 3 | Rintangan ganda, lebih banyak badai dan muatan |
 
 ![Pilihan pelabuhan](bukti/gambar/peta1.png)
 
@@ -163,14 +177,14 @@ Pilih **Main → Easy, Medium atau Hard → level**. Gunakan panah dan Enter ata
 
 ## Praktikum dan Adventure Klasik
 
-Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 13.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
+Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Mudah, Sedang (dahulu Normal) atau Sulit lalu tekan **K**. Proposal dan laporan 13.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
 
 | Mode | Paket | Kondisi |
 |---|---:|---|
 | Simulation | 8 | Rute tetap, eksperimen terulang, panduan Newton, risiko Monte Carlo |
-| Adventure Easy | 8 | Posisi awal acak, angin nominal, prediksi selisih lengkap |
-| Adventure Medium | 6 | Hembusan per paket, ombak 0,45 m, petunjuk terbatas |
-| Adventure Hard | 4 | Angin berubah terhadap waktu, ombak 0,95 m, tanpa bantuan |
+| Adventure Mudah | 8 | Posisi awal acak, angin nominal, prediksi selisih lengkap |
+| Adventure Sedang | 6 | Hembusan per paket, ombak 0,45 m, petunjuk terbatas |
+| Adventure Sulit | 4 | Angin berubah terhadap waktu, ombak 0,95 m, tanpa bantuan |
 
 Adventure Klasik dimulai dengan daya 100%. Manuver dan laju tinggi menguras daya lebih cepat. Baterai habis sebelum pelepasan mengakhiri misi. Rekor per mode disimpan di %LOCALAPPDATA%/LintasSelat/records.json pada Windows atau di folder pengguna jika LOCALAPPDATA tidak tersedia.
 
@@ -182,7 +196,7 @@ Adventure Klasik dimulai dengan daya 100%. Manuver dan laju tinggi menguras daya
 | Persiapan | ← → laju, ↑ ↓ tinggi, C parasut, Q hambatan linear/kuadratik |
 | Prediksi | M Euler/RK4, E langkah, B toleransi, G hembusan Simulation |
 | Penerbangan Adventure | Tahan ← → untuk rem/akselerasi, ↑ ↓ untuk naik/turun |
-| Misi | Spasi melepas, P jeda, H bantuan kecuali Hard, S suara, R ulang, Esc menu |
+| Misi | Spasi melepas, P jeda, H bantuan kecuali Sulit, S suara, R ulang, Esc menu |
 | Saat paket jatuh atau setelah tiba | Tab membuka grafik selisih. F setelah tiba membuka statistik |
 
 ## Eksperimen klasik
@@ -191,7 +205,7 @@ Di Simulation Utara tekan **E lalu A** untuk Euler dengan langkah 0,5 s. Tekan *
 
 ![Perbandingan otomatis](bukti/gambar/autoRK4.png)
 
-Di Adventure Klasik, tekan **L** saat persiapan awal untuk mencoba Muara Kabut, Tanjung Hujan dan Selat Badai. Pitch dan roll mengubah tinggi sasaran pada Normal dan Hard. Kabut dan hujan merupakan efek visual.
+Di Adventure Klasik, tekan **L** saat persiapan awal untuk mencoba Muara Kabut, Tanjung Hujan dan Selat Badai. Pitch dan roll mengubah tinggi sasaran pada Normal dan Sulit. Kabut dan hujan merupakan efek visual.
 
 ![Selat Badai](bukti/gambar/selatan3.png)
 
@@ -214,7 +228,7 @@ Pada waktu lepas yang identik, prediksi dapat berubah sementara skor tetap konsi
 
 ## Pengujian dan distribusi
 
-Jalankan `python uji.py` untuk 142 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. Gunakan `python uji_interaktif.py` untuk menggabungkan simulasi, gambar dan mixer audio di 30 pelabuhan, `python uji_visual.py` untuk mengukur pergeseran kamera dan tumpang tindih, serta `python uji_prioritas.py` untuk 180 misi prioritas. Jalankan `python uji_operasi.py` untuk 360 simulasi pada empat frekuensi, `python uji_global.py` untuk navigasi dan `python uji_kontrak.py --global` untuk 450 kombinasi. Tanpa opsi --global, simulasi kontrak terbatas pada 180 kombinasi Indonesia. Nama CSV kontrak60 dan solver60 dipertahankan agar tautan lama tetap berlaku. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
+Jalankan `python uji.py` untuk 150 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. Gunakan `python uji_interaktif.py` untuk menggabungkan simulasi, gambar dan mixer audio di 30 pelabuhan, `python uji_visual.py` untuk mengukur pergeseran kamera dan tumpang tindih, serta `python uji_prioritas.py` untuk 180 misi prioritas. Jalankan `python uji_operasi.py` untuk 360 simulasi pada empat frekuensi, `python uji_global.py` untuk navigasi dan `python uji_kontrak.py --global` untuk 450 kombinasi. Tanpa opsi --global, simulasi kontrak terbatas pada 180 kombinasi Indonesia. Nama CSV kontrak60 dan solver60 dipertahankan agar tautan lama tetap berlaku. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
 
 ```powershell
 python -m pip install pyinstaller==6.12.0

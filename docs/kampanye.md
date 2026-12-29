@@ -1,4 +1,6 @@
-# Lintas Selat 13.0 — Ports of the World
+# Kampanye Pengiriman
+
+Untuk sepuluh bab baru, buka [panduan Ekspedisi 15.0](ekspedisi15.md). Bagian berikut mendokumentasikan aturan dan pengukuran 13.0.
 
 Panduan eksperimen dan permainan versi 13.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
 

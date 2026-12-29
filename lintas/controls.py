@@ -18,6 +18,8 @@ def button(c, r, label, active=False, size=13):
 
 def actions(g):
     k = g.console or g.mode
+    if k in ("load", "return", "charge"):
+        return [(pg.Rect(450, 243, 158, 27), pg.K_p, "P  Jeda")]
     if k == "run":
         return [
             (pg.Rect(x, 323, w, 25), key, s)

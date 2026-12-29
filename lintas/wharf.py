@@ -124,7 +124,14 @@ def telemetry(c, g, t):
     for x, w in [(7, 182), (193, 131), (328, 86), (418, 86), (508, 125)]:
         panel(c, x, 3, w, 26, ui.PINE if x != 7 else ui.TEAL, ui.BRASS)
     txt(c, g.route.name, 15, 9, 13, WHITE)
-    txt(c, f"{g.leg}/{g.mission.total}", 151, 9, 13, GOLD)
+    txt(
+        c,
+        f"{g.leg}/{g.mission.total - int(g.expedition and g.mission.index % 3 == 2)}",
+        151,
+        9,
+        13,
+        GOLD,
+    )
     wind = g.wind + g.weather.breeze(t)
     for j in range(3):
         box(c, MINT, 203 + j * 2, 11 + 4 * j, 13 - j * 2, 2)
@@ -135,9 +142,11 @@ def telemetry(c, g, t):
     line(c, WHITE, 432, 16, 432, 11)
     line(c, WHITE, 432, 16, 436, 16)
     txt(c, f"{left:.1f} s", 447, 9, 12, GOLD if left < 2 else WHITE)
+    from .ports import low_power
+
     frac = g.battery / g.capacity
     box(c, WHITE, 519, 10, 44, 12)
     box(c, WHITE, 563, 13, 3, 6)
     box(c, INK, 521, 12, 40, 8)
-    box(c, MINT if frac > 0.24 else "#ff7251", 521, 12, round(40 * frac), 8)
+    box(c, "#ff7251" if low_power(g) else MINT, 521, 12, round(40 * frac), 8)
     txt(c, f"{frac:.0%}", 576, 9, 13)

@@ -3,6 +3,7 @@
 import pygame as pg
 
 from lintas.gameplay import Game
+from lintas.motion import present
 from lintas.runtime import Audio
 
 
@@ -15,6 +16,29 @@ def main():
     pg.init()
     import sys
 
+    if "--check-expedition" in sys.argv:
+        from lintas import horizon
+
+        g = Game(desktop=True)
+        g.interactive = True
+        g.board(1)
+        g.begin(2)
+        g.leg = 1
+        g.dock()
+        c = pg.Surface((640, 360))
+        w = pg.Surface((1280, 720))
+        present(g, c, w)
+        g.key(pg.K_RETURN)
+        g.key(pg.K_SPACE)
+        for j in range(1200):
+            g.update(1 / 60)
+            if j % 30 == 0:
+                present(g, c, w)
+            if g.state == "clear":
+                break
+        ok = g.chapters == {0} and g.state == "clear" and not horizon.latest(g)
+        pg.quit()
+        raise SystemExit(0 if ok else 1)
     if "--check-ports" in sys.argv:
         g = Game()
         g.interactive = True
@@ -126,8 +150,8 @@ def main():
             game.draw(canvas)
         game.update(1.2)
         game.key(pg.K_RETURN)
-        audio.sync(game)
         game.draw(canvas)
+        audio.sync(game)
         launched = game.mode == "run" and game.elapsed == 0
         for _ in range(5):
             game.update(1 / 60)
@@ -150,9 +174,16 @@ def main():
     )
     window = pg.display.set_mode((width, width * 9 // 16))
     canvas = pg.Surface((640, 360))
-    pg.display.set_caption("Lintas Selat 13.0 — Ports of the World")
+    pg.display.set_caption("Lintas Selat 15.0 — Ekspedisi Maritim")
+    from collections import deque
+    from time import perf_counter
+
     clock = pg.time.Clock()
-    game = Game(save=True)
+    profile = False
+    intervals = deque(maxlen=180)
+    last_flip = release_at = None
+    latency = None
+    game = Game(save=True, desktop=True)
     game.interactive = True
     audio = Audio()
     fullscreen = False
@@ -169,6 +200,7 @@ def main():
                 if fullscreen
                 else pg.display.set_mode((width, width * 9 // 16))
             )
+        events = pg.event.get()
         pilot = game.sandbox if game.console == "practice" else game
         if pilot.mode in ("run", "manual") and pilot.adventure:
             held = pg.key.get_pressed()
@@ -180,11 +212,13 @@ def main():
                 - int(held[pg.K_DOWN] or (alt and held[pg.K_s]) or 0),
             )
         area = viewport(window.get_size())
-        game.update(dt)
-        for event in pg.event.get():
+        for event in events:
             if event.type == pg.QUIT:
                 game.running = False
             elif event.type == pg.KEYDOWN:
+                if event.key == pg.K_F9:
+                    profile = not profile
+                    continue
                 if not (
                     game.mission
                     and game.wasd
@@ -202,8 +236,10 @@ def main():
                     (event.pos[1] - area.y) * 360 // area.h,
                     event.type == pg.MOUSEBUTTONDOWN,
                 )
+        if getattr(game, "drop_job", None) and release_at is None:
+            release_at = perf_counter()
+        game.update(dt)
         audio.sync(game)
-        game.draw(canvas)
         if previous != game.mode and game.mode in (
             "menu",
             "select",
@@ -217,11 +253,28 @@ def main():
         previous = game.mode
         if alpha > 0:
             fade.set_alpha(int(alpha))
-            canvas.blit(fade, (0, 0))
             alpha = max(0, alpha - 950 * dt)
         window.fill("#241c21")
-        pg.transform.scale(canvas, area.size, window.subsurface(area))
+        present(game, canvas, window.subsurface(area), fade if alpha > 0 else None)
+        if profile and intervals:
+            p95 = sorted(intervals)[int(0.95 * len(intervals))]
+            label = f"{clock.get_fps():.0f} FPS   p95 {p95:.1f} ms"
+            if latency is not None:
+                label += f"   Lepas {latency:.1f} ms"
+            from lintas.art import font
+
+            window.blit(
+                font(16, True).render(label, True, "#ffde91", "#103f39"),
+                (area.x + 10, area.y + round(area.h * 0.18)),
+            )
         pg.display.flip()
+        stamp = perf_counter()
+        if last_flip is not None:
+            intervals.append(1000 * (stamp - last_flip))
+        if release_at is not None and game.mode == "drop":
+            latency = 1000 * (stamp - release_at)
+            release_at = None
+        last_flip = stamp
     pg.quit()
 
 

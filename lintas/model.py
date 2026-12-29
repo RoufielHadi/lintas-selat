@@ -159,7 +159,7 @@ def step(x, v, wind, dt, method, cfg=None, weather=Weather(), time=0):
 
 
 def horizontal(cfg, wind, duration, weather, release):
-    if not 0.001 <= cfg.h <= 0.5 or not 0 < duration <= 6:
+    if not 0.001 <= cfg.h <= 0.5 or not 0 < duration <= (12 if cfg.field else 6):
         raise ValueError("Langkah tidak sah")
     t, x, v = 0.0, 0.0, cfg.speed
     states = [(t, x, v)]

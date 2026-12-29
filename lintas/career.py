@@ -9,6 +9,11 @@ from .delivery import BADGES, UPGRADES
 
 
 def init(g):
+    g.journey = getattr(g, "desktop", False)
+    g.expedition = g.chapter_op = False
+    g.chapters = set()
+    g.support = set()
+    g.aid = 0
     g.airframe = 0
     g.engineer = False
     g.presets = {}
@@ -72,7 +77,9 @@ def init(g):
         ):
             if type(data.get(k)) is int:
                 setattr(g, k, max(0, data[k]))
-        for k in ("wasd", "visual", "pilot_auto"):
+        if isinstance(data.get("chapters"), list):
+            g.chapters = {v for v in data["chapters"] if type(v) is int and 0 <= v < 10}
+        for k in ("wasd", "visual", "pilot_auto", "journey"):
             if type(data.get(k)) is bool:
                 setattr(g, k, data[k])
         for name in ("volume", "effects", "ambient", "music"):
@@ -81,7 +88,7 @@ def init(g):
         g.assist = min(g.assist, 2)
         if isinstance(data.get("daily_best"), dict):
             g.daily_best = {k: v for k, v in data["daily_best"].items() if type(v) is int}
-        for k in ("gear", "badges", "unique", "rescued"):
+        for k in ("gear", "badges", "unique", "rescued", "support"):
             if isinstance(data.get(k), list):
                 setattr(g, k, set(a for a in data[k] if isinstance(a, str)))
         if isinstance(data.get("presets"), dict):
@@ -122,6 +129,7 @@ def persist(g):
                 "credits",
                 "seed",
                 "presets",
+                "journey",
                 "checkpoints",
                 "airframe",
                 "branches",
@@ -136,6 +144,8 @@ def persist(g):
             json.dumps(
                 dict(
                     data,
+                    chapters=sorted(g.chapters),
+                    support=sorted(g.support),
                     rescued=sorted(g.rescued),
                     unique=sorted(g.unique),
                     gear=sorted(g.gear),
@@ -201,6 +211,8 @@ def checkpoint(g):
             temperature=g.temperature,
             quick_count=g.quick_count,
             charter=g.charter,
+            expedition=g.expedition,
+            aid=g.aid,
         )
     persist(g)
 

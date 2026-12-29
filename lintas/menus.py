@@ -12,7 +12,7 @@ from .art import DECK, INK, box, drone, line, panel, sea, ship, title, txt
 
 PAGES = ("help", "about")
 MENU = ("Main", "Panduan", "Tentang", "Keluar")
-MODES = ("Simulation", "Easy", "Medium", "Hard")
+MODES = ("Simulation", "Mudah", "Sedang", "Sulit")
 MAIN_RECTS = tuple(pg.Rect(34, 186 + i * 35, 225, 31) for i in range(4))
 MODE_RECTS = tuple(pg.Rect(64, 75 + i * 53, 512, 47) for i in range(4))
 BACK = pg.Rect(461, 298, 115, 25)
@@ -104,7 +104,7 @@ def menu(g, c):
 
     ui.flags(c, g.clock)
     panel(c, 33, 9, 226, 21, ui.CORAL, ui.COCOA)
-    txt(c, "13.0   PORTS OF THE WORLD", 146, 13, 12, ui.PAPER, True)
+    txt(c, "15.0   EKSPEDISI MARITIM", 146, 13, 12, ui.PAPER, True)
     title(c, 34, 35)
     for x in (59, 232):
         box(c, ui.COCOA, x, 174, 11, 158)
@@ -192,7 +192,7 @@ def help_page(g, c):
             "04   Hasil",
             ("V / L", "Analisis / latihan"),
             ("Enter", "Kembali / level baru"),
-            ("R / Esc", "Ulang / kembali ke menu"),
+            ("I di peta", "Ekspedisi / pengiriman"),
         ),
     )
     for i, (heading, *keys) in enumerate(rows):

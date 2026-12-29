@@ -40,6 +40,9 @@ def map_screen(g, c, star):
     indices = group(g.cursor)
     area = region(g.cursor)
     m = Mission(g.choice, g.cursor)
+    saved = g.checkpoints.get(m.code)
+    story = saved.get("expedition") is True if isinstance(saved, dict) else g.journey
+    loads = f"{m.total - 1} peti + operasi" if story and g.cursor % 3 == 2 else f"{m.total} peti"
     c.fill("#14554f")
     box(c, "#ffde91", 0, 315, 640, 45)
     box(c, "#b76732", 0, 315, 640, 3)
@@ -115,7 +118,7 @@ def map_screen(g, c, star):
         txt(c, COUNTRIES[g.cursor - 12].upper(), 428, 70, 13, MINT)
         txt(c, f"{g.cursor + 1}  {m.port[0]}", 428, 91, 18, GOLD)
         txt(c, TITLES[g.cursor], 428, 121, 14)
-        txt(c, f"{SKY[m.sky]}  •  {m.total} peti", 428, 144, 13)
+        txt(c, f"{SKY[m.sky]}  •  {loads}", 428, 144, 13)
         txt(c, f"Angin {m.port[5] * (0.6 + 0.2 * g.choice):+.1f} m/s", 428, 165, 13, MINT)
         import textwrap
 
@@ -131,11 +134,15 @@ def map_screen(g, c, star):
     else:
         panel(c, 8, 230, 624, 85, "#174741", "#ffca43")
         txt(c, f"{g.cursor + 1:02}  {m.port[0]}", 22, 238, 17, GOLD)
-        txt(c, f"{TITLES[g.cursor]}  /  {SKY[m.sky]}  /  {m.total} peti", 22, 261, 13, MINT)
+        txt(c, f"{TITLES[g.cursor]}  /  {SKY[m.sky]}  /  {loads}", 22, 261, 13, MINT)
         txt(c, GOALS[g.cursor], 22, 284, 13)
         txt(c, "SAMUDRA HINDIA", 40, 200, 12, "#88bfca")
         txt(c, "PASIFIK", 536, 121, 12, "#88bfca")
         txt(c, f"Reputasi {sum(g.stars.values())}/270", 304, 240, 13, MINT)
+    from .expedition import SWITCH
+
+    label = f"Bab {g.cursor // 3 + 1} • {g.cursor % 3 + 1}/3" if story else "Pengiriman"
+    button(c, SWITCH, ("• " if isinstance(saved, dict) else "I ") + label, story, 12)
     if g.zoom:
         inset = pg.Rect(0, 0, 99, 65)
         px, py = port_pixel(g.cursor)

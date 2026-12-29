@@ -1,0 +1,8 @@
+--smoke-test OK
+--check-expedition OK
+--check-ports OK
+--check-profile OK
+--check-global OK
+--check-asia OK
+--check-horizon OK
+--check-legends OK

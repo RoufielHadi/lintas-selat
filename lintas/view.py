@@ -111,11 +111,23 @@ def comparison(g, c):
     )
     txt(
         c,
-        f"Galat jarak pada T prediksi   Euler {g.chart_errors[0]:.2e}   RK4 {g.chart_errors[1]:.2e} m",
+        f"Galat jarak nominal   Euler {g.chart_errors[0]:.2e}   RK4 {g.chart_errors[1]:.2e} m",
         70,
         215,
         12,
     )
+    if g.mission and getattr(g, "metrics", None):
+        for j, (dx, dt, de) in enumerate(g.metrics):
+            label = ("Euler", "RK4")[j]
+            txt(
+                c,
+                f"{label:5}  Δdek {dx:.1e} m    Δt {dt:.1e} s    ΔE {de:.1e} J",
+                70,
+                233 + 16 * j,
+                11,
+                MINT if j else GOLD,
+            )
+        return
     if g.mode == "drop":
         progress = (g.elapsed - g.release) / g.flight.t
         box(c, "#244662", 70, 240, 485, 5)

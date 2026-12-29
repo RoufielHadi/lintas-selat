@@ -110,6 +110,7 @@ def estimate(g, rig, method="RK4", step=0.08, n=32, *, sample_seed=None, validat
             / 32
             * (1.27 if a.mission.index == 8 else 1)
             * (1 + 0.003 * (100 - a.hp))
+            + a.detour
         )
 
     def accepted(q, when, base):
@@ -396,6 +397,8 @@ def key(g, k):
 
                 g.presets[f"{g.airframe}-{g.mission.code}-{g.cargo}"] = [g.plan_h, g.plan_v, g.rig]
                 persist(g)
+            if g.console == "plan" and k != pg.K_ESCAPE:
+                g.custom_rig = True
             cancel(g)
             g.console = ""
             if g.mode in ("ready", "dock"):

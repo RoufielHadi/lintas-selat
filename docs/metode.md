@@ -1,5 +1,9 @@
 # Model pengiriman dan arsitektur
 
+## Perubahan 15.0
+
+Lihat [uji konvergensi, interpolasi Hermite, ayunan dan energi](ekspedisi15.md#model-dan-pengujian). Eksperimen lama dipertahankan sebagai acuan.
+
 ## Navigasi Ports of the World 13.0
 
 Uji dek menghitung keberhasilan bersyarat setelah melewati rintangan. Z menambah galat posisi normal σ=0,16 m, gangguan angin normal σ=0,15 m/s serta selisih waktu tombol seragam ±0,065 s. Sampel memakai benih sama antaralat. Indikator jalur memeriksa rintangan pada 60 Hz. Sisa pulang = daya awal − prediksi konsumsi − 6 unit. Konsumsi adalah perkiraan terbang datar.

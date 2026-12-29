@@ -118,6 +118,7 @@ class Path:
     ship_id: int | None = None
     correction: float = 0
     lateral: float = 0
+    cubic: bool = False
 
     @property
     def distance(self):
@@ -126,7 +127,18 @@ class Path:
     def sample(self, t):
         j = min(len(self.states) - 2, max(0, int(t / self.h)))
         f = min(1, max(0, t / self.h - j))
-        return tuple(a + f * (b - a) for a, b in zip(self.states[j], self.states[j + 1]))
+        left, right = self.states[j : j + 2]
+        out = [a + f * (b - a) for a, b in zip(left, right)]
+        if self.cubic:
+            # Hermite posisi dan turunannya di dalam langkah RK4.
+            for i, k in ((0, 2), (1, 3), (4, 5)):
+                delta = right[i] - left[i]
+                a, b = left[k] * self.h, right[k] * self.h
+                c = 3 * delta - 2 * a - b
+                d = a + b - 2 * delta
+                out[i] = left[i] + f * (a + f * (c + f * d))
+                out[k] = (a + f * (2 * c + 3 * f * d)) / self.h
+        return tuple(out)
 
     def peak_tension(self):
         """Estimasi gaya kabel dari percepatan diskret tanpa hambatan udara."""
@@ -235,7 +247,7 @@ def trace(g, method="RK4", h=0.06, physical=False, *, _reuse=None):
         )
 
     state = (
-        (0.0, cfg.speed, 0.0, 0.0, 0.0, 0.0)
+        (0.0, cfg.speed, getattr(g, "swing_angle", 0.0), getattr(g, "swing_rate", 0.0), 0.0, 0.0)
         if g.rig == 2
         else (0.0, cfg.altitude, cfg.speed, cfg.climb, z0, 0.0)
     )
@@ -255,7 +267,7 @@ def trace(g, method="RK4", h=0.06, physical=False, *, _reuse=None):
             v + h * (i + 2 * j + 2 * k + last) / 6 for v, i, j, k, last in zip(s, a, b, c, d)
         )
 
-    p = Path(cfg, r, g.x, states, h, 0)
+    p = Path(cfg, r, g.x, states, h, 0, cubic=method == "RK4")
 
     def gap(t, s):
         if physical:
@@ -308,10 +320,22 @@ def trace(g, method="RK4", h=0.06, physical=False, *, _reuse=None):
 def release_data(g):
     """Hanya membaca salinan keadaan saat Spasi, tanpa mixer atau penyimpanan."""
     g.flight = trace(g, h=0.005, physical=True)
+    return analysis_data(g)
+
+
+def analysis_data(g):
     g.chart = [trace(g, m, 0.05) for m in ("Euler", "RK4")]
     g.prediction = g.chart[1]
     reference = trace(g, h=0.005, _reuse=g.flight)
     g.chart_errors = [abs(q.distance - reference.distance) for q in g.chart]
+    g.metrics = [
+        (
+            abs(q.offset(g.route, g.release) - reference.offset(g.route, g.release)),
+            abs(q.t - reference.t),
+            abs(q.energy - reference.energy),
+        )
+        for q in g.chart
+    ]
     from .dispatch import STEPS
     from .ops import evaluate
 
@@ -323,6 +347,7 @@ def release_data(g):
             "chart",
             "prediction",
             "chart_errors",
+            "metrics",
             "epsilon",
             "budget",
             "step_errors",
@@ -341,14 +366,31 @@ def launch_load(g):
 
     if getattr(g, "drop_job", None):
         return
-    g.release_swing = sling(g)
+    g.release_swing = 0 if g.expedition and g.rig == 2 else sling(g)
     g.release_power = g.battery
     sample = copy(g)
     sample.release = sample.elapsed
     if getattr(g, "interactive", False) and not g.lesson and not getattr(g, "training", False):
-        g.drop_job = _worker.submit(release_data, sample)
+        g.drop_job = _worker.submit(
+            physical_first if getattr(g, "desktop", False) else release_data, sample
+        )
     else:
         apply_release(g, release_data(sample))
+
+
+def physical_first(sample):
+    from .dispatch import _worker
+
+    sample.flight = trace(sample, h=0.005, physical=True)
+    return {"flight": sample.flight, "analysis_job": _worker.submit(analysis_data, sample)}
+
+
+def poll_analysis(g):
+    job = getattr(g, "analysis_job", None)
+    if job and job.done():
+        for key, value in job.result().items():
+            setattr(g, key, value)
+        g.analysis_job = None
 
 
 def apply_release(g, values):
@@ -360,6 +402,7 @@ def apply_release(g, values):
     g.mode = "drop"
     g.fx = 0
     if g.rig == 2:
+        g.max_tension = g.flight.peak_tension()
         g.battery = max(0, g.battery - 2 * g.flight.t)
         g.spent += 2 * g.flight.t
     from .career import reserve

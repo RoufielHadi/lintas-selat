@@ -4,6 +4,7 @@ from math import cos, degrees, sin
 
 import pygame as pg
 
+from . import motion
 from .art import DECK, GOLD, INK, MINT, RED, WHITE, box, drone, line, panel, sea, txt
 from .career import options
 from .delivery import BONUS, canopy, heading
@@ -267,7 +268,7 @@ def vessel(g, c, x, y, t, pitch, ship=0):
         s = pg.transform.flip(s, True, False)
     body = pg.transform.rotate(s, degrees(pitch))
     center = pg.Vector2(x, y) + pg.Vector2(0, -12).rotate_rad(-pitch)
-    c.blit(body, body.get_rect(center=center))
+    motion.sprite(g, c, body, *center)
     from .delivery import station
 
     speed = station(g, ship, t)[2]
@@ -419,6 +420,8 @@ def camera_at(g, elapsed, dx, ship_x, px=None):
 
 
 def sling(g):
+    if g.expedition and g.rig == 2:
+        return 6 * sin(g.swing_angle)
     return round(
         3 * sin(4 * g.clock / g.live.mass**0.5) * min(1, abs(g.wind) * 0.2)
         - g.inertia * 4
@@ -437,7 +440,7 @@ def flight_scene(g, c, landscape, obstacles):
     lane = g.lane_z
 
     def project(x, z):
-        return screen(x) - round(26 * z)
+        return screen(x) - 26 * z
 
     elapsed = 0 if g.release is None else g.elapsed - g.release
     dx = g.x + g.live.speed * elapsed
@@ -456,7 +459,7 @@ def flight_scene(g, c, landscape, obstacles):
     camera = camera_at(g, elapsed, dx, sx, px)
 
     def screen(x):
-        return round(6 * (x - camera)) + round(26 * lane)
+        return 6 * (x - camera) + 26 * lane
 
     sea(c, g.level, g.clock, camera * 6, port=True)
     landscape(g, c, camera)
@@ -538,7 +541,7 @@ def flight_scene(g, c, landscape, obstacles):
     if not g.crash or g.fx < 0.35:
         obstacles(g, c, lambda u: project(u, lane))
     x = project(dx, lane)
-    y = DECK - 5 - round(6 * g.live.altitude) - 3 * lane
+    y = DECK - 5 - 6 * g.live.altitude - 3 * lane
     angle = -g.tilt + sin(10 * g.clock) * min(4, abs(g.wind) * 0.42)
     if g.crash and g.crash != "emergency":
         a = min(1.1, g.fx)
@@ -615,8 +618,11 @@ def flight_scene(g, c, landscape, obstacles):
                 line(body, WHITE, 42 + side * 7, 32, 42 + swing + side * 4, 39)
             crate(body, 42 + swing, 42, g.cargo)
         body = pg.transform.rotate(body, angle)
-        c.blit(body, body.get_rect(center=(x, round(y - 6))))
-        if g.battery < 24 and int(g.clock * 8) % 2:
+        g.draw_center = round(x * getattr(g, "pixel_scale", 1))
+        motion.sprite(g, c, body, x, y - 6)
+        from .ports import low_power
+
+        if low_power(g) and int(g.clock * 8) % 2:
             pg.draw.circle(c, RED, (x, int(y - 32)), 4)
     if g.release is None and g.mode == "run" and g.assist and g.x >= g.gate:
         for j in range(1, 18 if g.assist == 2 else 10):
@@ -625,31 +631,36 @@ def flight_scene(g, c, landscape, obstacles):
     if g.release is not None:
         z = g.flight.sample(min(elapsed, g.flight.t))[4]
         u = project(px, z) + round(getattr(g, "release_swing", 0) * max(0, 1 - elapsed / 0.22) ** 2)
-        v = round(DECK - 5 - 6 * py - 3 * z)
+        v = DECK - 5 - 6 * py - 3 * z
         if g.mode == "drop":
             if g.rig == 2:
                 sag = 3 * sin(elapsed * 9) * max(0, 1 - elapsed)
                 mid = ((x + u) / 2 + sag, (y + v) / 2)
-                line(c, WHITE, x, y - 5, *mid, 2)
-                line(c, WHITE, *mid, u, v, 2)
+                motion.cable(g, c, WHITE, (x, y - 5), mid)
+                motion.cable(g, c, WHITE, mid, (u, v))
                 box(c, GOLD, u - 2, v - 8, 4, 4)
             if g.rig == 1:
                 f = canopy(elapsed)
                 w = round((21 if "Parasut" in g.gear else 17) * f)
                 lean = round(f * (1.1 * (g.wind + g.weather.breeze(t)) + 2 * sin(elapsed * 6)))
+                chute = pg.Surface((50, 42), pg.SRCALPHA)
                 for side in (-1, 1):
-                    line(c, WHITE, u, v - 4, u + lean + side * w, v - 4 - 22 * f)
+                    motion.cable(g, c, WHITE, (u, v - 4), (u + lean + side * w, v - 4 - 22 * f))
                 for j in range(-w, w + 1):
                     h = int((w * w - j * j) ** 0.5 * 0.64)
                     box(
-                        c,
+                        chute,
                         RED if (j + w) // 6 % 2 else WHITE,
-                        u + lean + j,
-                        v - 5 - 22 * f - h + round(f * sin(j * 0.36 + g.clock * 6)),
+                        25 + j,
+                        38 - h + round(f * sin(j * 0.36 + g.clock * 6)),
                         1,
                         h + 2,
                     )
-            crate(c, u, v, g.cargo)
+                if f > 0:
+                    motion.sprite(g, c, chute, u + lean, v - 22 - 22 * f)
+            parcel = pg.Surface((20, 20), pg.SRCALPHA)
+            crate(parcel, 10, 10, g.cargo)
+            motion.sprite(g, c, parcel, u, v)
         else:
             if g.rig == 2 and g.fx < 1:
                 a = g.fx**0.72
@@ -668,7 +679,7 @@ def flight_scene(g, c, landscape, obstacles):
         q = trace(g, g.solver, STEPS[g.step_index])
         xx = project(g.x + q.distance, q.sample(q.t)[4])
         yy = round(DECK - 5 - 6 * q.point(q.t)[1] - 3 * lane)
-        pg.draw.circle(c, GOLD, (xx, yy), 5, 1)
+        pg.draw.circle(c, GOLD, (round(xx), yy), 5, 1)
         line(c, GOLD, xx - 7, yy, xx + 7, yy)
         txt(
             c,
