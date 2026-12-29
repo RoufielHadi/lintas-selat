@@ -1,6 +1,6 @@
-# Uji 11.0
+# Uji 12.0
 
-122 tes lokal mencakup pembelian dan pemulihan profil, masukan mouse Akademi, peta, pergantian tampilan saat simulasi latar, spline, sensor dan RK45. Lima pemeriksaan EXE mencakup profil, Asia, seluruh peta, penerbangan pembuka dan operasi.
+131 tes lokal mencakup pembelian dan pemulihan profil, masukan mouse Akademi, peta, pergantian tampilan saat simulasi latar, spline, sensor dan RK45. Enam pemeriksaan EXE mencakup profil, Asia, seluruh peta, penerbangan pembuka dan operasi.
 
 [Kontrak global](../bukti/data/kontrak_global100.csv) mencatat 450 kemenangan dan 1.445 penerimaan pada 20 Hz, benih 41. [Navigasi](../bukti/data/navigasi100.csv) memeriksa kiriman pertama Easy. Terdapat konflik pada 29 rencana awal dan 26 kandidat bebas konflik dari 30 pencarian. Empat pencarian tanpa kandidat hanya menyatakan keterbatasan kisi dan alat awal. Belum ada pengukuran tingkat kesulitan dengan pemain manusia.
 
@@ -8,9 +8,13 @@
 
 Pada Precision Easy 01, 12 m, 13 m/s dan parasut, Euler h=0,20 menghasilkan 31/32 pada model dan 9/32 saat divalidasi. Pada h=0,025 hasilnya 27/32 dan 25/32. [Empat pasangan](../bukti/data/validasi110.csv) juga mencakup RK4. Perbedaan kini tampak di dasbor.
 
-Di Tanjung Priok, Aman memilih 12 m, 9 m/s, jendela 0,345 s dan biaya 18,61 unit. Hemat memilih 16 m, 13 m/s, jendela 0,234 s dan biaya 16,26 unit. Cepat memilih 12 m dan 13 m/s. Pada [seluruh kandidat awal Easy](../bukti/data/strategi110.csv), Aman selalu memilih 9 m/s, Hemat dan Cepat selalu 13 m/s. Masih perlu pengujian keseimbangan pada muatan lanjutan.
+Di Tanjung Priok, Aman memilih 12 m, 9 m/s, jendela 0,345 s dan biaya 18,52 unit. Hemat memilih 16 m, 13 m/s, jendela 0,234 s dan biaya 17,01 unit. Cepat memilih 12 m dan 13 m/s. Pada [seluruh kandidat awal Easy](../bukti/data/strategi120.csv), Aman memilih 9 m/s pada 25 rute dan 11 m/s pada satu rute. Hemat memilih 13 m/s pada 24 rute dan 11 m/s pada dua rute. Cepat memilih 13 m/s pada 26 rute. Masih perlu pengujian keseimbangan pada muatan lanjutan.
 
-[Operasi Hard](../bukti/data/operasi110.csv) mencatat satu percobaan per pelabuhan. Pilot menekan Spasi setiap 0,32 s pada 25 Hz. Uji final memberikan enam sertifikat ke profil sementara untuk memeriksa tiga tahap tanpa mengubah data pemain.
+[Operasi Hard](../bukti/data/operasi120.csv) mencatat satu percobaan per pelabuhan. Pilot 25 Hz mengeklik penanda prediksi dan menekan Spasi tiap 0,2 detik. Tanpa kemudi, Spasi tiap 0,4 detik berakhir dengan waktu habis pada 60 kasus Sedang dan Sulit. Uji final memberikan enam sertifikat ke profil sementara untuk memeriksa tiga tahap tanpa mengubah data pemain.
+
+Pada [360 percobaan operasi](../bukti/data/frekuensi120.csv), satu pilot otomatis per kombinasi pelabuhan, tingkat dan frekuensi menyelesaikan seluruh rute. Ulangi dengan `python uji_operasi.py`. Pilot mengikuti penanda kuning 5 kali per detik pada Sulit. Pada Sedang, pilot mengunci dalam jangkauan dan mengonfirmasi pelepasan kait. Mudah memakai bantuan penuh. Pengujian 20 Hz juga menggambar layar dan memanggil mixer virtual secara berkala.
+
+Uji awal versi 12 menemukan kegagalan daya pada Medical Sulit 27. Ambang servis winch kini 55 unit, atau 60 di Ambon. Uji ulang seluruh kontrak memakai benih yang sama. Hasil berlaku untuk setelan pilot uji. Penerbangan manual dengan angin dan manuver berbeda tetap dapat kehabisan daya.
 
 ## Pengujian Indonesia sejak 9.0
 

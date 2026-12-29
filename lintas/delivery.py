@@ -92,11 +92,11 @@ BADGES = (
 def power(speed, mass, wind, climb=0, throttle=0):
     return (
         1.48
-        + 0.013 * speed**2
+        + 0.010 * (speed - wind) ** 2
+        + 0.00032 * abs(speed - wind) ** 3
         + 0.5 * mass
         + 0.6 * abs(climb)
         + 0.5 * abs(throttle)
-        + 0.08 * max(0, -wind)
     )
 
 

@@ -419,15 +419,20 @@ def key(g, k):
             elif k in (pg.K_UP, pg.K_DOWN):
                 g.replay_speed = max(0.25, min(2, g.replay_speed * (2 if k == pg.K_UP else 0.5)))
             return
+        if k == pg.K_F3:
+            g.large_plan = not getattr(g, "large_plan", False)
+            return
         if k == pg.K_o:
             refresh(g, True)
             return
         if k == pg.K_b:
+            g.large_plan = False
             g.strategy = (g.strategy + 1) % 3
             g.route_tab = True
             g.no_flat = False
             return
         if k == pg.K_r:
+            g.large_plan = False
             g.route_tab = not g.route_tab
             return
         if k == pg.K_z:
@@ -435,6 +440,7 @@ def key(g, k):
             refresh(g)
             return
         if k == pg.K_i:
+            g.large_plan = False
             g.route_tab = False
             g.engineer = not g.engineer
             return
@@ -491,11 +497,11 @@ def key(g, k):
 
 
 def heading(c, label, g):
-    c.fill("#0a1626")
+    c.fill("#123d3a")
     for i in range(0, 640, 20):
-        line(c, "#102437", i, 0, i, 360)
+        line(c, "#174744", i, 0, i, 360)
     for i in range(0, 360, 20):
-        line(c, "#102437", 0, i, 640, i)
+        line(c, "#174744", 0, i, 640, i)
     txt(c, label, 19, 11, 17 if len(label) > 22 else 20, WHITE)
     txt(c, rank(g) + "   /   " + str(g.delivered) + " paket", 440, 15, 12, MINT)
     line(c, STEEL, 18, 39, 620, 39)
@@ -517,6 +523,25 @@ def draw(g, c):
         heading(c, "KOMPUTER   /   SIMULASI", g)
         txt(c, f"Menghitung {g.samples_n} sampel per alat …", 26, 168, 15, GOLD)
         controls.draw(g, c)
+        return
+    if g.console == "plan" and getattr(g, "large_plan", False):
+        from . import sunport as ui
+        from .express import wilson
+
+        ui.sheet(c, (10, 8, 620, 344), "Bacaan pilot", "F3   Tampilan biasa")
+        r = g.active[g.rig]
+        lo, hi = wilson(r["success"], g.samples_n)
+        for i, msg in enumerate(
+            (
+                f"{sim.METHODS[g.rig]}    {g.plan_h} m    {g.plan_v} m/s    {g.solver}",
+                f"Lepas pada {r['t']:.2f} s     Sisa daya {g.battery - r['draw']:.1f}",
+                "Kontak nominal    " + ("Lolos" if r["safe"] else "Berisiko"),
+                f"Model {r['predicted']:.0%}     Validasi {round(r['success'] * g.samples_n)}/{g.samples_n}",
+                f"Interval Wilson 95%     {lo:.0%} – {hi:.0%}",
+                "Panah   Tinggi     A/D   Laju     C   Alat     Enter   Pakai",
+            )
+        ):
+            txt(c, msg, 34, 68 + 44 * i, 21 if i < 5 else 16, ui.PINE)
         return
     if g.console == "cost":
         heading(c, "LAB   /   ANGGARAN KOMPUTASI", g)
@@ -582,7 +607,7 @@ def draw(g, c):
         replay(g, c)
         return
     heading(c, f"KOMPUTER   /   {g.mission.index + 1:02}  {g.route.name}", g)
-    panel(c, 16, 49, 608, 46)
+    panel(c, 16, 49, 608, 46, "#0b302e", "#438778")
     txt(c, CONTRACTS[g.contract] + "   +" + str(PAY[g.contract]), 29, 60, 16, GOLD)
     txt(c, RULES[g.contract], 203, 63, 12, WHITE)
     txt(c, "Terkunci" if g.locked else "← → Kontrak", 511, 63, 12, PALE)
@@ -610,7 +635,7 @@ def draw(g, c):
     for i, r in enumerate(g.active):
         y = 147 + 26 * i
         if i == g.rig:
-            box(c, "#184254", 17, y - 3, 605, 25)
+            box(c, "#215e51", 17, y - 3, 605, 25)
         for x, s in zip(
             xs,
             (
@@ -627,7 +652,7 @@ def draw(g, c):
         box(c, MINT if r["success"] >= 0.5 else GOLD, 531, y + 4, 75 * r["success"], 6)
     r = g.active[g.rig]
     span = r["span"]
-    panel(c, 16, 225, 608, 58)
+    panel(c, 16, 225, 608, 58, "#0b302e", "#438778")
     msg = f"Zona posisi   {span[0]:.2f} – {span[1]:.2f} s" if span else "Zona di luar jangkauan"
     txt(c, msg, 26, 233, 13, MINT if r["safe"] else RED)
     txt(c, f"Newton    Euler {g.euler['t']:.2f} s    RK4 {g.rk['t']:.2f} s", 307, 233, 13, GOLD)

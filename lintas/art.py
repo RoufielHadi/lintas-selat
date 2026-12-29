@@ -156,11 +156,15 @@ def sea(c, level, t, camera):
         box(c, color, x, y, w, 1 if j % 5 else 2)
 
 
-def ship(c, x, t, direction, level, deck=DECK, pitch=0):
+def ship(c, x, t, direction, level, deck=DECK, pitch=0, alternate=False):
     """Bagian tengah dek hijau berada tepat pada koordinat sasaran."""
     x = round(x)
     s = pg.Surface((144, 66), pg.SRCALPHA)
-    hull = (INK, "#243960", "#e66643", "#913c44")
+    hull = (
+        (INK, "#70566e", "#d8b673", "#865f46")
+        if alternate
+        else (INK, "#243960", "#e66643", "#913c44")
+    )
     for j, w in enumerate([70, 69, 68, 66, 64, 62, 60, 58, 56, 54]):
         box(
             s,

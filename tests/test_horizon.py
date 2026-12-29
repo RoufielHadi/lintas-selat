@@ -1,4 +1,4 @@
-"""Regresi untuk audit dan operasi Beyond the Horizon."""
+"""Regresi untuk audit dan operasi Maritime Legends."""
 
 import csv
 import unittest
@@ -25,7 +25,7 @@ class Horizon(unittest.TestCase):
         g.step_index = 0
         g.solver = "Euler"
         g.key(pg.K_v)
-        shot(g, "pilot11")
+        shot(g, "pilot12")
         self.assertFalse(g.active[1]["safe"])
         rows = []
         for method, h in [("Euler", 0.2), ("Euler", 0.025), ("RK4", 0.2), ("RK4", 0.05)]:
@@ -103,21 +103,22 @@ class Horizon(unittest.TestCase):
         for j in range(1200):
             if g.state != "fly":
                 break
-            if j % 8 == 0:
+            if j % 5 == 0:
+                g.mouse(round(horizon.target(g, g.time + 0.7)), 161, True)
                 g.key(pg.K_SPACE)
             g.update(0.04)
             if g.site == 4 and j == 84:
-                shot(g, "sar11")
+                shot(g, "sar12")
         self.assertEqual(g.state, "clear", g.site)
 
     def test_atlas(self):
         g = start(3)
         g.key(pg.K_w)
-        shot(g, "world11")
+        shot(g, "world12")
         g.key(pg.K_f)
         self.assertEqual(g.mode, "world")
         g.key(pg.K_RETURN)
-        with (ROOT / "data" / "operasi110.csv").open("w", newline="") as f:
+        with (ROOT / "data" / "operasi120.csv").open("w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["level", "operasi", "waktu_s", "evaluasi", "status"])
             for i in range(30):
@@ -133,7 +134,7 @@ class Horizon(unittest.TestCase):
             self.assertEqual(g.stage, i)
             self.pilot(g)
             if i == 3:
-                shot(g, "final11")
+                shot(g, "final12")
             g.key(pg.K_RETURN)
         self.assertIn("final", g.rescued)
         self.assertEqual(g.mode, "board")

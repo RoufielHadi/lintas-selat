@@ -39,6 +39,7 @@ class Game(Voyage):
         self.clock = 0.0
         self.mode = "menu"
         self.cursor = self.choice = 0
+        self.hover = (-1, -1)
         self.running = True
         self.muted = self.paused = self.hit = False
 
@@ -287,18 +288,31 @@ class Game(Voyage):
 
     def mouse(self, x, y, click):
         from . import lesson
+        from .menus import CLASSIC, SETTINGS, SHORTCUTS, TRAIN
 
+        self.hover = x, y
+        if click and not self.overlay:
+            if self.mode == "menu":
+                for rect, key, _ in SHORTCUTS:
+                    if rect.collidepoint(x, y) and (key != pg.K_c or horizon.latest(self)):
+                        return self.key(key)
+            elif self.mode == "select":
+                if TRAIN.collidepoint(x, y):
+                    return lesson.start(self)
+                if self.cursor and CLASSIC.collidepoint(x, y):
+                    return self.key(pg.K_k)
         if self.mode in ("world", "rescue"):
             return horizon.mouse(self, x, y, click)
         if click and not self.overlay:
-            if self.mode == "menu" and 237 <= y <= 268 and 307 <= x < 605:
-                return self.key(pg.K_w if x < 475 else pg.K_c)
             if self.mode == "board" and (self.zoom or (243 <= x < 349 and 34 <= y <= 55)):
                 return self.key(pg.K_z)
-            if self.mode == "board" and 9 <= y < 31 and 473 <= x <= 630:
-                return self.key(pg.K_r if x >= 550 else pg.K_w)
+            if self.mode == "board":
+                if pg.Rect(473, 6, 74, 24).collidepoint(x, y):
+                    return self.key(pg.K_w)
+                if pg.Rect(551, 6, 80, 24).collidepoint(x, y):
+                    return self.key(pg.K_r)
         if self.mode == "academy":
-            if click and 295 <= y <= 330:
+            if click and pg.Rect(461, 294, 115, 28).collidepoint(x, y):
                 return self.key(pg.K_ESCAPE)
             for i in range(6):
                 if pg.Rect(62 + 263 * (i % 2), 103 + 46 * (i // 2), 251, 39).collidepoint(x, y):
@@ -328,37 +342,21 @@ class Game(Voyage):
                 elif self.course in (2, 4) and 236 <= x < 350 and 314 <= y < 345:
                     self.key(pg.K_SPACE)
             return
-        if (
-            click
-            and not self.overlay
-            and self.mode == "menu"
-            and 480 <= x < 605
-            and 273 <= y <= 313
-        ):
-            return self.key(pg.K_a)
         if self.lesson:
             return lesson.mouse(self, x, y, click)
-        if (
-            not self.overlay
-            and click
-            and (
-                self.mode == "menu"
-                and 307 <= x < 474
-                and 273 <= y <= 313
-                or self.mode == "select"
-                and 64 <= x <= 284
-                and 296 <= y <= 324
-            )
-        ):
-            return lesson.start(self)
         if self.overlay:
             idx = (y - 66) // (24 if self.overlay == "settings" else 31)
-            if 138 <= x <= 502 and 0 <= idx < len(career.options(self)):
+            gap = 24 if self.overlay == "settings" else 31
+            if 138 <= x < 502 and 0 <= idx < len(career.options(self)) and (y - 66) % gap < gap - 3:
                 self.tab = idx
                 if click:
-                    self.key(pg.K_RETURN)
+                    self.key(
+                        pg.K_LEFT
+                        if self.overlay == "settings" and idx in (0, 4, 6, 7, 8) and 325 <= x < 381
+                        else pg.K_RETURN
+                    )
             return
-        if self.mode == "menu" and click and 278 <= x <= 450 and y >= 330:
+        if self.mode == "menu" and click and SETTINGS.collidepoint(x, y):
             self.key(pg.K_o)
             return
         if self.mode == "board" or self.mission:

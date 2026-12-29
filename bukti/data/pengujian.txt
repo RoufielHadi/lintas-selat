@@ -75,6 +75,11 @@ test_course (test_horizon.Horizon.test_course) ... ok
 test_navigation (test_horizon.Horizon.test_navigation) ... ok
 test_precision (test_horizon.Horizon.test_precision) ... ok
 test_zoom_and_preset (test_horizon.Horizon.test_zoom_and_preset) ... ok
+test_access (test_legends.Legends.test_access) ... ok
+test_console (test_legends.Legends.test_console) ... ok
+test_gps (test_legends.Legends.test_gps) ... ok
+test_landing_abort (test_legends.Legends.test_landing_abort) ... ok
+test_no_space_skip (test_legends.Legends.test_no_space_skip) ... ok
 test_academy (test_nine.Nine.test_academy) ... ok
 test_convergence (test_nine.Nine.test_convergence) ... ok
 test_exit (test_nine.Nine.test_exit) ... ok
@@ -105,6 +110,10 @@ test_sar (test_six.Six.test_sar) ... ok
 test_solver_cost (test_six.Six.test_solver_cost) ... ok
 test_survival (test_six.Six.test_survival) ... ok
 test_trapezoid (test_six.Six.test_trapezoid) ... ok
+test_audio_arrows (test_sunport.MenuTests.test_audio_arrows) ... ok
+test_mouse (test_sunport.MenuTests.test_mouse) ... ok
+test_panels (test_sunport.MenuTests.test_panels) ... ok
+test_pause_result (test_sunport.MenuTests.test_pause_result) ... ok
 test_course (test_update51.UpdateTests.test_course) ... ok
 test_graph (test_update51.UpdateTests.test_graph) ... ok
 test_holdout (test_update51.UpdateTests.test_holdout) ... ok
@@ -122,6 +131,6 @@ test_rintangan (test_voyage.VoyageTests.test_rintangan) ... ok
 test_simpan (test_voyage.VoyageTests.test_simpan) ... ok
 
 ----------------------------------------------------------------------
-Ran 122 tests in 154.803s
+Ran 131 tests in 191.178s
 
 OK

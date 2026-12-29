@@ -1,4 +1,4 @@
-# Lintas Selat 11.0 — Beyond the Horizon
+# Lintas Selat 12.0 — Maritime Legends
 
 [![Windows CI](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml/badge.svg)](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml)
 [Build Windows di Artifacts](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml) · [Proposal](docs/proposal.md) · [Laporan](docs/laporan.md) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
@@ -7,21 +7,25 @@ Pilih alat, muat peti, hindari rintangan dan jaga agar paket tiba dalam keadaan 
 
 ![Latihan di Tanjung Priok](bukti/gambar/nusantara.gif)
 
-## Beyond the Horizon
+## Maritime Legends
 
 **W** membuka Atlas Dunia. Gunakan panah dan Enter atau pilih wilayah dengan mouse. Di peta, **Z** memperbesar lokasi dan **R** menjalankan operasi di pelabuhan terbuka. **C** di menu melanjutkan checkpoint terakhir jika ada. Tekan **A** untuk enam latihan.
 
-![Atlas dunia](bukti/gambar/world11.png)
+![Atlas dunia](bukti/gambar/world12.png)
 
-Setiap pelabuhan menyediakan satu operasi di luar kampanye. Kendalikan drone dengan panah kiri dan kanan, atau klik posisi yang diinginkan. Spasi menyetel titik bidik ke posisi dek saat tombol ditekan. Pertahankan posisi sampai indikator penuh. P menjeda. Selesaikan final di enam wilayah pada tingkat mana pun untuk membuka **W → F**. Global Rescue melintasi Labuan Bajo, Cape Town dan Sydney.
+Setiap pelabuhan menyediakan satu operasi di luar kampanye. Kendalikan drone dengan panah kiri dan kanan, atau klik posisi yang diinginkan. **Spasi** menurunkan kait atau memulai pendaratan. Mudah mengikuti kapal. Sedang membutuhkan kunci dalam 72 piksel. Tekan Spasi lagi saat diminta untuk melepas kait. Sulit membutuhkan aktivasi dalam 32 piksel dan koreksi manual. Bidik penanda kuning yang memproyeksikan dek 0,7 detik ke depan. Jaga selisih kecepatan tetap kecil. **X** membatalkan pendekatan. Aktifkan Auto lepas di Pengaturan untuk bantuan penuh. P menjeda. Selesaikan final di enam wilayah pada tingkat mana pun untuk membuka **W → F**. Global Rescue melintasi Labuan Bajo, Cape Town dan Sydney.
 
-![Evakuasi](bukti/gambar/sar11.png)
+![Latihan operasi](bukti/gambar/brief12.png)
 
-Di dermaga masuk ke **V**. Gunakan **R** untuk melihat profil rintangan dan **B** untuk mengganti tujuan optimasi. **O** menghitung kandidat di latar belakang. Tunggu hasil sebelum menekan Enter. **I** membuka tampilan teknik dan **G** membuka lab. Untuk Walet atau Elang yang dibeli, Enter menyimpan pilihan tinggi, laju dan alat per level dan muatan.
+Pada pendaratan, kurangi laju horizontal dan biarkan drone mengerem saat mendekati dek. Pada pengangkatan, perhatikan tegangan kabel. Jika derek melintas, tunggu tanda merah hilang. Operasi pertama yang berhasil memberi 35 koin, dengan bonus 5 atau 10 di Sedang atau Sulit bila tanpa bantuan penuh dan tanpa pembatalan. Final memberi 200 koin sekali.
 
-Kolom model menunjukkan prediksi metode pilihan. Validasi menghitung ulang kondisi kontak pada waktu yang sama memakai RK4 dengan langkah 0,005 s. Keduanya mengasumsikan rintangan telah dilewati. [Hasil eksperimen](bukti/data/validasi110.csv) · [Perbandingan strategi](bukti/data/strategi110.csv) · [Operasi](bukti/data/operasi110.csv)
+![Evakuasi](bukti/gambar/sar12.png)
 
-![Validasi Precision](bukti/gambar/pilot11.png)
+Di dermaga masuk ke **V**. **F3** memperbesar bacaan pilot. Gunakan **R** untuk melihat profil rintangan dan **B** untuk mengganti tujuan optimasi. **O** menghitung kandidat di latar belakang. Tunggu hasil sebelum menekan Enter. **I** membuka tampilan teknik dan **G** membuka lab. Untuk Walet atau Elang yang dibeli, Enter menyimpan pilihan tinggi, laju dan alat per level dan muatan.
+
+Kolom model menunjukkan prediksi metode pilihan. Validasi menghitung ulang kondisi kontak pada waktu yang sama memakai RK4 dengan langkah 0,005 s. Keduanya mengasumsikan rintangan telah dilewati. [Hasil eksperimen](bukti/data/validasi110.csv) · [Perbandingan strategi](bukti/data/strategi120.csv) · [Operasi](bukti/data/operasi120.csv)
+
+![Validasi Precision](bukti/gambar/pilot12.png)
 
 ## Enam peta pesisir
 
@@ -64,7 +68,7 @@ Setelah memuat peti, tekan **F** untuk menerima titipan dengan bonus 35 poin. Mi
 
 ![Hasil pengiriman dengan titipan](bukti/gambar/titipan8.png)
 
-## Level 00 dan kendali 11.0
+## Level 00 dan kendali 12.0
 
 Tekan **T** di menu utama atau Pilih Misi. Pilih peti obat dengan panah, tekan Enter untuk memuat, tunggu pengait terkunci, lalu tekan Enter untuk terbang. Spasi melepas paket. Pada putaran pertama waktu berhenti di dekat pusat sasaran. Putaran kedua memakai angin searah 2 m/s. Enter mengulang setelah gagal, Esc keluar tanpa mengubah karier. Setelah dua keberhasilan, Enter membuka peta Easy.
 
@@ -92,7 +96,7 @@ Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memi
 
 ![Lab](bukti/gambar/lab6.png)
 
-## Penerbangan pertama di versi 11.0
+## Penerbangan pertama di versi 12.0
 
 Pilih Main → Easy → Tanjung Priok. Tekan **V** di dermaga untuk membuka Flight Computer. Pilih kontrak dengan ← →, atur tinggi dengan ↑ ↓ dan laju dengan A/D. Gunakan C untuk alat, N untuk 32 atau 64 sampel, M dan H untuk tantangan metode serta langkah. Enter menerapkan pilihan dan Esc membatalkannya. Pengaturan diterapkan sebelum terbang. Kontrak terkunci sejak lepas landas pertama hingga level berakhir.
 
@@ -112,7 +116,7 @@ Peluang di komputer berasal dari skenario angin sintetis dengan penerbangan data
 
 ## Instalasi
 
-Jalankan dist/LintasSelat.exe dari paket lokal 11.0. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
+Jalankan dist/LintasSelat.exe dari paket lokal 12.0. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -131,7 +135,7 @@ Pilih **Main → Easy, Medium atau Hard → level**. Gunakan panah dan Enter ata
 
 ![Pilihan pelabuhan](bukti/gambar/peta1.png)
 
-1. Pilih peti sesuai manifest dengan ← →. B mengganti baterai dan memperbaiki rangka. Di bawah 48 unit daya (60 di Ambon), lakukan servis dahulu. C beralih antara jatuh bebas, parasut dan winch. Tekan T untuk mencocokkan nama kapal pada misi konvoi.
+1. Pilih peti sesuai manifest dengan ← →. B mengganti baterai dan memperbaiki rangka. Di bawah 48 unit daya (55 untuk winch, 60 di Ambon), lakukan servis dahulu. C beralih antara jatuh bebas, parasut dan winch. Tekan T untuk mencocokkan nama kapal pada misi konvoi.
 2. Tekan Enter untuk memuat lalu Enter untuk terbang. Tahan ↑ untuk melewati rintangan pada 20 m. Turun dengan ↓ menuju 12 m untuk kabel. Gunakan ← → untuk mengubah laju. Alternatifnya gunakan WASD.
 3. Lepas dengan Spasi atau klik setelah melewati rintangan. Perhatikan indikator hijau, arah angin dan risiko benturan. Tekan Tab untuk grafik dan F untuk rekap setelah kontak.
 4. Enter membawa drone pulang otomatis. M saat hasil antara memulai perjalanan pulang manual jika drone tidak jatuh. Lewati tiang di atas 13 m dan turun sampai 3 m atau lebih rendah sebelum 4,5 detik untuk 25 poin tambahan.
@@ -149,7 +153,7 @@ Pilih **Main → Easy, Medium atau Hard → level**. Gunakan panah dan Enter ata
 
 ## Praktikum dan Adventure Klasik
 
-Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 11.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
+Tekan Enter pada Simulation. Untuk mengulang eksperimen Adventure versi 2.1, sorot Easy, Medium (dahulu Normal) atau Hard lalu tekan **K**. Proposal dan laporan 12.0 memisahkan eksperimen klasik dan kampanye. Di kedua mode ini, selesaikan tiga kiriman dan lepas sebelum detik kedelapan. Kampanye memakai radius 1,5 m, 1,2 m di Jayapura atau 0,9 m untuk kontrak Precision.
 
 | Mode | Paket | Kondisi |
 |---|---:|---|
@@ -200,7 +204,7 @@ Pada waktu lepas yang identik, prediksi dapat berubah sementara skor tetap konsi
 
 ## Pengujian dan distribusi
 
-Jalankan `python uji.py` untuk 122 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. Jalankan `python uji_global.py` untuk navigasi dan `python uji_kontrak.py --global` untuk 450 kombinasi. Tanpa opsi --global, simulasi kontrak terbatas pada 180 kombinasi Indonesia. Nama CSV kontrak60 dan solver60 dipertahankan agar tautan lama tetap berlaku. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
+Jalankan `python uji.py` untuk 131 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. Jalankan `python uji_operasi.py` untuk 360 simulasi pada empat frekuensi, `python uji_global.py` untuk navigasi dan `python uji_kontrak.py --global` untuk 450 kombinasi. Tanpa opsi --global, simulasi kontrak terbatas pada 180 kombinasi Indonesia. Nama CSV kontrak60 dan solver60 dipertahankan agar tautan lama tetap berlaku. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
 
 ```powershell
 python -m pip install pyinstaller==6.12.0

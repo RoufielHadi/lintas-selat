@@ -1,4 +1,4 @@
-"""Peta pesisir pixel, enam wilayah Beyond the Horizon."""
+"""Peta pesisir pixel, enam wilayah Maritime Legends."""
 
 from base64 import b64decode
 from functools import lru_cache
@@ -40,11 +40,13 @@ def map_screen(g, c, star):
     indices = group(g.cursor)
     area = region(g.cursor)
     m = Mission(g.choice, g.cursor)
-    c.fill("#0b2337")
+    c.fill("#14554f")
+    box(c, "#ffde91", 0, 315, 640, 45)
+    box(c, "#b76732", 0, 315, 640, 3)
     button(c, REGION, "TAB   " + (REGIONS[(area + 1) % 6] + " →"), True)
     txt(
         c,
-        REGIONS[area].upper() + "  /  " + ("", "Easy", "Medium", "Hard")[g.choice],
+        REGIONS[area].upper() + "  /  " + ("", "Mudah", "Sedang", "Sulit")[g.choice],
         176,
         10,
         16,
@@ -109,7 +111,7 @@ def map_screen(g, c, star):
                 ],
             )
     if asia:
-        panel(c, 414, 57, 218, 258)
+        panel(c, 414, 57, 218, 258, "#174741", "#ffca43")
         txt(c, COUNTRIES[g.cursor - 12].upper(), 428, 70, 13, MINT)
         txt(c, f"{g.cursor + 1}  {m.port[0]}", 428, 91, 18, GOLD)
         txt(c, TITLES[g.cursor], 428, 121, 14)
@@ -127,7 +129,7 @@ def map_screen(g, c, star):
             box(c, INK, tx - 1, y - 7, 17, 13)
             txt(c, label, tx, y - 7, 12, WHITE)
     else:
-        panel(c, 8, 230, 624, 85)
+        panel(c, 8, 230, 624, 85, "#174741", "#ffca43")
         txt(c, f"{g.cursor + 1:02}  {m.port[0]}", 22, 238, 17, GOLD)
         txt(c, f"{TITLES[g.cursor]}  /  {SKY[m.sky]}  /  {m.total} peti", 22, 261, 13, MINT)
         txt(c, GOALS[g.cursor], 22, 284, 13)

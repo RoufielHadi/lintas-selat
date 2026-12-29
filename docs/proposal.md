@@ -1,4 +1,4 @@
-# Proposal • Lintas Selat 11.0 — Beyond the Horizon
+# Proposal • Lintas Selat 12.0 — Maritime Legends
 
 Proyek individu. [Panduan dan demo](../README.md)
 
@@ -56,9 +56,9 @@ Pengayaan dari empat modul tambahan
 | 10 | Optimasi Newton | Saran waktu lepas membantu membidik. | Roufiel Hadi |
 | 5 | Trapesium majemuk | Pemakaian daya menentukan kebutuhan servis. | Roufiel Hadi |
 
-![Simulasi](../bukti/gambar/sar11.png)
+![Simulasi](../bukti/gambar/sar12.png)
 
-Gambar 1. Global Rescue di Labuan Bajo. Pilot menjaga posisi drone di atas sekoci.
+Gambar 1. Labuan Bajo. Penanda kuning memprediksi letak sekoci 0,7 s kemudian.
 
 ### 3.1 Model numerik untuk tiap topik
 
@@ -86,9 +86,9 @@ Minimalkan J(r) = d(r)² dengan d = Vr + x(T) − S(r + T). Pada ruas berkecepat
 
 ### Modul 5   /   Trapesium majemuk
 
-Untuk terbang datar tanpa angin atau percepatan, laju konsumsi P = 1,48 + 0,013v² + 0,5m unit/s. v adalah laju dalam m/s dan m massa peti dalam kg. Hitung E ≈ Σ Δt(Pᵢ + Pᵢ₊₁)/2.
+Untuk terbang datar konstan, laju konsumsi P = 1,48 + 0,010v² + 0,00032|v|³ + 0,5m unit/s. v adalah laju relatif terhadap angin dalam m/s dan m massa peti dalam kg. Hitung E ≈ Σ Δt(Pᵢ + Pᵢ₊₁)/2.
 
-### Penerapan pada kampanye 11.0
+### Penerapan pada kampanye 12.0
 
 Di komputer penerbangan, pemain membandingkan biaya Euler dan RK4 terhadap acuan RK4 dengan h = 0,005 s. Satu langkah Euler memerlukan satu evaluasi turunan dan RK4 memerlukan empat. Pilih langkah terbesar yang memenuhi ambang galat dan anggaran kontrak.
 
@@ -96,7 +96,7 @@ Level 00 mengenalkan muat dan lepas pada angin 0 dan +2 m/s. Uji perubahan laju 
 
 Uji indikator dengan margin 0,10 m pada 20, 30, 60 dan 120 Hz. Pertahankan benih dan alat. Catat penerimaan di dek. Uji terpisah mencakup tujuh jenis titipan dengan bonus 35 poin.
 
-Di Tanjung Priok, bandingkan prediksi Euler dengan validasi RK4 pada 32 sampel angin identik. Uji ketiga strategi terbang dan 30 operasi RK45. Buka final setelah enam sertifikat wilayah.
+Di Tanjung Priok, bandingkan prediksi Euler dengan validasi RK4 pada 32 sampel angin identik. Uji tiga strategi pada 32 sampel, GPS dan Kalman serta 30 operasi RK45 pada 20, 30, 60 dan 120 Hz. Buka final setelah enam sertifikat wilayah.
 
 ## 4. Rencana pengujian dan percobaan
 
@@ -145,7 +145,7 @@ M5   /   Tambahan massa 0,4 kg diperkirakan menambah konsumsi 0,6 unit dalam tig
 | 8 | 43 m | 38 m | 38  /  0 |
 | 9 | 0,828125 proporsi | 0,777344 proporsi | 0,782053  /  0,004710 |
 | 10 | 2,483108 s | 2,341630 s | 2,341630  /  < 10⁻⁶ |
-| 5 | 8,799 unit | 9,399 unit | 9,399  /  < 10⁻¹² |
+| 5 | 8,76984 unit | 9,36984 unit | 9,36984  /  < 10⁻¹² |
 
 ### 4.2 Rencana pembagian pekerjaan
 

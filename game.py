@@ -6,6 +6,10 @@ from lintas.gameplay import Game
 from lintas.runtime import Audio
 
 
+def viewport(size):
+    return pg.Rect(0, 0, 640, 360).fit(pg.Rect((0, 0), size))
+
+
 def main():
     pg.mixer.pre_init(22050, -16, 2, 512)
     pg.init()
@@ -22,6 +26,26 @@ def main():
         ok = game.mode == "about" and portrait() is not None
         pg.quit()
         raise SystemExit(0 if ok else 1)
+    if "--check-legends" in sys.argv:
+        from lintas import horizon
+
+        g = Game()
+        g.interactive = True
+        g.board(3)
+        horizon.begin(g, 4)
+        screen = pg.Surface((640, 360))
+        g.draw(screen)
+        g.key(pg.K_RETURN)
+        for j in range(900):
+            if j % 5 == 0:
+                g.mouse(round(horizon.target(g, g.time + 0.7)), 161, True)
+                g.key(pg.K_SPACE)
+                g.draw(screen)
+            g.update(0.04)
+            if g.state != "fly":
+                break
+        pg.quit()
+        raise SystemExit(0 if g.state == "clear" and g.stops == 2 else 1)
     if "--check-horizon" in sys.argv:
         g = Game()
         screen = pg.Surface((640, 360))
@@ -101,7 +125,7 @@ def main():
     )
     window = pg.display.set_mode((width, width * 9 // 16))
     canvas = pg.Surface((640, 360))
-    pg.display.set_caption("Lintas Selat 11.0 — Beyond the Horizon")
+    pg.display.set_caption("Lintas Selat 12.0 — Maritime Legends")
     clock = pg.time.Clock()
     game = Game(save=True)
     game.interactive = True
@@ -130,6 +154,7 @@ def main():
                 int(held[pg.K_UP] or (alt and held[pg.K_w]) or 0)
                 - int(held[pg.K_DOWN] or (alt and held[pg.K_s]) or 0),
             )
+        area = viewport(window.get_size())
         game.update(dt)
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -145,9 +170,11 @@ def main():
             elif event.type == pg.MOUSEMOTION or (
                 event.type == pg.MOUSEBUTTONDOWN and event.button == 1
             ):
+                if not area.collidepoint(event.pos):
+                    continue
                 game.mouse(
-                    event.pos[0] * 640 // window.get_width(),
-                    event.pos[1] * 360 // window.get_height(),
+                    (event.pos[0] - area.x) * 640 // area.w,
+                    (event.pos[1] - area.y) * 360 // area.h,
                     event.type == pg.MOUSEBUTTONDOWN,
                 )
         audio.sync(game)
@@ -167,7 +194,8 @@ def main():
             fade.set_alpha(int(alpha))
             canvas.blit(fade, (0, 0))
             alpha = max(0, alpha - 950 * dt)
-        pg.transform.scale(canvas, window.get_size(), window)
+        window.fill("#241c21")
+        pg.transform.scale(canvas, area.size, window.subsurface(area))
         pg.display.flip()
     pg.quit()
 

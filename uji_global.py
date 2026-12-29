@@ -14,7 +14,7 @@ def run():
     out = Path(__file__).parent / "bukti" / "data" / "navigasi100.csv"
     with (
         out.open("w", newline="", encoding="utf8") as f,
-        (out.parent / "strategi110.csv").open("w", newline="", encoding="utf8") as report,
+        (out.parent / "strategi120.csv").open("w", newline="", encoding="utf8") as report,
     ):
         strategies = csv.writer(report)
         strategies.writerow(

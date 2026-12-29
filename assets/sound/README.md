@@ -1,4 +1,6 @@
-# Audio Lintas Selat 11.0
+# Audio Lintas Selat 12.0
+
+Operasi memakai panning rotor dan isyarat kait, pengereman serta kontak. Ombak menguat dan melemah mengikuti waktu. Bunyi rantai, burung dan air bergantian tiap 5–8 detik. Saat kecepatan berlebih atau terjadi pantulan, volume musik turun selama 550 ms.
 
 Gim memakai derau ombak tersaring 12 detik saat ocean.wav tidak tersedia. Kanal motor bergeser mengikuti posisi horizontal dan bergetar saat rotor rusak. Volume laut mengikuti angin dan cuaca. Musik panjang opsional tidak disertakan.
 

@@ -159,7 +159,9 @@ class Six(unittest.TestCase):
             for _ in range(90):
                 g.update(1 / 30)
             exact = 3 * delivery.power(9, mass, 0)
-            self.assertAlmostEqual(g.spent, 3 * (1.48 + 0.013 * 81 + 0.5 * mass), places=10)
+            self.assertAlmostEqual(
+                g.spent, 3 * (1.48 + 0.010 * 81 + 0.00032 * 729 + 0.5 * mass), places=10
+            )
             rows.append([mass, g.spent, exact])
         with (ROOT / "data" / "trapesium.csv").open("w", newline="") as f:
             csv.writer(f).writerows(rows)

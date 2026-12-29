@@ -1,11 +1,11 @@
-"""Beyond the Horizon: akademi, armada dan instrumen pilot."""
+"""Maritime Legends: akademi, armada dan instrumen pilot."""
 
 from math import sin, sqrt
 
 import pygame as pg
 
 from . import controls
-from .art import GOLD, INK, MINT, RED, WHITE, box, drone, panel, sea, txt
+from .art import GOLD, MINT, RED, WHITE, box, drone, panel, sea, txt
 from .delivery import METHODS
 
 LESSONS = (
@@ -23,7 +23,7 @@ def fleet(g, c):
     cp = g.checkpoints.get(f"{g.choice}-{g.cursor}")
     if isinstance(cp, dict) and cp.get("airframe") in (0, 1, 2):
         name = "Lanjut • " + ("Nuri", "Walet", "Elang")[int(cp["airframe"])]
-    panel(c, 355, 34, 268, 23)
+    panel(c, 355, 34, 268, 23, "#103f39", "#52b6a0")
     txt(c, "H   Armada   " + name, 366, 38, 12, GOLD)
 
 
@@ -36,7 +36,8 @@ def wilson(p, n):
 def dashboard(g, c):
     rows = g.active
     best = max(range(3), key=lambda i: (rows[i]["safe"], rows[i]["success"], -rows[i]["draw"]))
-    txt(c, "Alat", 28, 125, 12)
+    txt(c, "Alat   F3 Zoom", 28, 125, 12)
+    txt(c, "Nominal", 151, 125, 12)
     txt(c, "Lepas", 223, 125, 12)
     txt(c, "Sisa daya", 338, 125, 12)
     txt(c, "Model / validasi", 449, 125, 12)
@@ -49,8 +50,8 @@ def dashboard(g, c):
             y,
             605,
             24,
-            "#214958" if i == g.rig else "#122c41",
-            GOLD if i == g.rig else "#173b4c",
+            "#296452" if i == g.rig else "#0a332e",
+            GOLD if i == g.rig else "#2d655a",
         )
         txt(c, ("›  " if i == g.rig else "   ") + METHODS[i], 25, y + 4, 14, WHITE)
         txt(
@@ -105,10 +106,11 @@ def dashboard(g, c):
 
 def academy(g, c):
     sea(c, 2, g.clock, 0)
-    panel(c, 37, 18, 566, 324, INK, "#be9452")
-    txt(c, "AKADEMI PILOT", 64, 37, 22, GOLD)
-    txt(c, "Beyond the Horizon   /   Enam latihan mandiri", 64, 68, 13, MINT)
-    drone(c, 534, 79, g.clock, False, 2)
+    from . import sunport as ui
+
+    ui.sheet(c, (37, 18, 566, 324), "Akademi pilot", "6 LATIHAN")
+    txt(c, "Pilih keterampilan yang ingin kamu latih.", 64, 72, 14, ui.PINE)
+    drone(c, 534, 91, g.clock, False, 1)
     for i, (title, _) in enumerate(LESSONS):
         controls.button(
             c,
@@ -117,8 +119,9 @@ def academy(g, c):
             i == g.course,
             15,
         )
-    txt(c, LESSONS[g.course][1], 62, 254, 13)
-    txt(c, "← →  Pilih       Enter  Mulai       Esc  Kembali", 62, 300, 14, GOLD)
+    txt(c, LESSONS[g.course][1], 62, 254, 13, ui.COCOA)
+    txt(c, "Panah   Pilih       Enter   Mulai", 62, 300, 14, ui.PINE)
+    ui.sign(c, pg.Rect(461, 294, 115, 28), "Esc  Kembali", False, 12, "red")
 
 
 def train(g):

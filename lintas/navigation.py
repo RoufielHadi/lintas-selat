@@ -83,9 +83,25 @@ def optimize(g):
                     (r["t"] + r["duration"], -r["success"], r["draw"]),
                 )[g.strategy]
                 choices.append((metric, h, v))
-    if not choices:
-        return None
-    return min(choices)[1:]
+    from .express import wilson
+
+    finalists = []
+    for _, h, v in sorted(choices)[:3]:
+        a = copy(g)
+        a.plan_h, a.plan_v = h, v
+        r = estimate(a, g.rig, "RK4", 0.05, n=32, validate=True)
+        if not r["safe"] or r["draw"] + 6 >= g.battery or not r["success"]:
+            continue
+        width = r["span"][1] - r["span"][0]
+        lower = wilson(r["success"], 32)[0]
+        elapsed = r["t"] + r["duration"]
+        metric = (
+            (-lower, -width, r["draw"]),
+            (r["draw"], -lower, elapsed),
+            (elapsed, -lower, r["draw"]),
+        )[g.strategy]
+        finalists.append((metric, h, v))
+    return min(finalists)[1:] if finalists else None
 
 
 def telemetry(seed, wind, ship_v):
@@ -167,13 +183,28 @@ def sense(g):
     breeze = g.wind + g.weather.breeze(t)
     raw = 1.04 * breeze + 0.18 + rng.gauss(0, 0.3)
     g.sensor_wind += 0.35 * ((raw - 0.18) / 1.04 - g.sensor_wind)
+    if g.instruments:
+        g.sensor_wait = sensor_plan(g, g.sensor_v)[0]
+
+
+def sensor_plan(g, velocity):
+    """Waktu tunggu lokal. Posisi dek saat ini diketahui, laju dianggap tetap."""
+    from .delivery import station, trace
+
+    a = copy(g)
+    a.wind = g.sensor_wind - g.weather.breeze(g.elapsed)
+    p = trace(a, "RK4", 0.05, False)
+    x = station(g, g.target, g.elapsed)[0]
+    closing = g.live.speed - velocity
+    wait = (x + velocity * p.t - g.x - p.distance) / max(0.5, closing)
+    return max(0, min(g.deadline - g.elapsed, wait)), p.t
 
 
 def route_view(g, c):
     from . import controls
     from .art import GOLD, MINT, RED, WHITE, box, line, panel, txt
 
-    panel(c, 16, 124, 608, 155)
+    panel(c, 16, 124, 608, 155, "#0b302e", "#438778")
     strategy = ("Aman", "Hemat", "Cepat")[g.strategy]
     txt(c, f"B   {strategy}    /    O   Cari jalur", 29, 135, 15, GOLD)
     txt(

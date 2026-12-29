@@ -421,7 +421,7 @@ class Audio:
                 0.08
                 if pg.time.get_ticks() < self.duck or (flying and getattr(g, "battery", 100) < 20)
                 else 0.23
-                if flying
+                if flying or g.mode == "rescue"
                 else 0.52
             )
             if active
@@ -467,15 +467,23 @@ class Audio:
                 (1 - max(0, pan)) * (1 - wobble), (1 + min(0, pan)) * (1 - wobble * 0.65)
             )
         if g.mode == "rescue":
-            levels["ocean"] = 0.24
-            levels["winch"] = 0.32 if g.hold > 0 else 0
+            levels["ocean"] = 0.19 + 0.055 * sin(g.time * (0.6 + 0.05 * (g.site % 5)))
+            if getattr(self, "rotor_channel", None):
+                pan = (g.rx - 320) / 460
+                self.rotor_channel.set_volume(1 - max(pan, 0), 1 + min(pan, 0))
+            if g.op == "Badai" or g.stage > 1:
+                sky = 2
+                levels["storm"] = 0.23
+            levels["winch"] = (
+                0.32 if g.op != "Pendaratan" and 0 < g.hold < 1 and g.state == "fly" else 0
+            )
             levels["rain"] = 0.22 if g.op == "Badai" or g.stage > 1 else 0
             self.motor.set_volume(
                 fx * (0.23 + 0.001 * abs(g.rv)) if active and g.state == "fly" else 0
             )
         if sky == 2:
             levels["rain"] = 0.12
-        clock = getattr(g, "clock", 0)
+        clock = g.time if g.mode == "rescue" else getattr(g, "clock", 0)
 
         def play_at(name, vol, pan):
             if not active or not vol:
@@ -496,6 +504,27 @@ class Audio:
                 self.seen.add(name)
                 play_at(name, vol, pan)
 
+        if g.mode == "rescue" and active and not g.brief:
+            pan = (g.rx - 320) / 440
+            current = (g.armed, g.stops, g.bounce > 0, g.signal)
+            old = getattr(self, "rescue_event", (False, 0, False, ""))
+            if g.stops > old[1]:
+                play_at("accept", fx * 0.84, pan)
+            elif g.bounce and not old[2] or g.signal == "Rem perlahan" and old[3] != g.signal:
+                play_at("brake", fx * 0.85, pan)
+                self.duck = pg.time.get_ticks() + 550
+            elif g.armed and not old[0]:
+                play_at("reel" if g.op != "Pendaratan" else "radio_open", fx * 0.72, pan)
+            self.rescue_event = current
+            period = 5 + g.site % 4
+            mark = (g.site, int(clock // period))
+            if self.harbor_mark != mark and clock % period > 2:
+                self.harbor_mark = mark
+                play_at(
+                    ("wake", "gull", "chain")[(mark[1] + g.site) % 3],
+                    ambient * 0.48,
+                    0.6 if mark[1] % 2 else -0.6,
+                )
         if sky == 2 and self.weather_mark != int(clock // 6) and 1.3 <= clock % 6 < 1.55:
             self.weather_mark = int(clock // 6)
             play_at("thunder", ambient * 0.48, 0.45)

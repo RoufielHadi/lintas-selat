@@ -8,9 +8,9 @@ from .art import INK, WHITE, box, panel, txt
 def button(c, r, label, active=False, size=13):
     x, y, w, h = r
     light, face, base = (
-        ("#fff3af", "#ffd26b", "#b96b36") if active else ("#559599", "#255069", "#132942")
+        ("#fff4a8", "#ffca43", "#b96b36") if active else ("#46c9ac", "#09675c", "#124339")
     )
-    panel(c, x, y + 2, w, h, base, "#0a192a")
+    panel(c, x, y + 2, w, h, base, "#48222b")
     panel(c, x, y, w, h - 2, face, light)
     box(c, light, x + 5, y + 2, w - 10, 1)
     txt(c, label, x + w // 2, y + (h - size) // 2 - 2, size, INK if active else WHITE, True)

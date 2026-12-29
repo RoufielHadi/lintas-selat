@@ -1,4 +1,4 @@
-# Laporan • Lintas Selat 11.0 — Beyond the Horizon
+# Laporan • Lintas Selat 12.0 — Maritime Legends
 
 Proyek individu. [Panduan dan demo](../README.md)
 
@@ -20,7 +20,7 @@ Latihan membandingkan angin 0 dan +2 m/s tanpa mengubah progres. Di Priok, naik 
 
 Di dermaga tekan V, kemudian G untuk membandingkan biaya Euler dan RK4. Gunakan M untuk metode, H untuk langkah, N di komputer untuk 32 atau 64 sampel. Tekan G lalu Enter untuk menerapkan pilihan.
 
-W membuka Atlas Dunia. Pilih pelabuhan lalu R untuk operasi. Arahkan drone dengan panah atau klik, lalu tahan posisi di atas dek. Enam sertifikat membuka tiga tahap Global Rescue di Labuan Bajo, Cape Town dan Sydney.
+W membuka Atlas Dunia. Pilih pelabuhan lalu R untuk operasi. Panah atau klik untuk kemudi, Spasi untuk turun dan X untuk batal. Ikuti laju dek. Enam sertifikat membuka tiga tahap Global Rescue di Labuan Bajo, Cape Town dan Sydney.
 
 Pilot memperoleh bonus pada 117 dari 117 skenario Indonesia terpisah dengan mencoba laju 9–14 m/s dan memilih alat sesuai titipan. Hasil ini menunjukkan ada strategi yang berhasil untuk tiap kiriman. Peluang pemain pemula belum diukur.
 
@@ -51,15 +51,15 @@ Pilot otomatis menggunakan benih 41. Pengujian ini mengukur ketercapaian misi. T
 
 ### Model, implementasi, dan verifikasi per topik
 
-Potongan kode berikut berasal dari kode versi 11.0. Berkas bukti/data menyimpan hasil uji bawaan. Uji tambahan tersedia di tests/test_nine.py dan uji_kontrak.py.
+Potongan kode berikut berasal dari kode versi 12.0. Berkas bukti/data menyimpan hasil uji bawaan. Uji tambahan tersedia di tests/test_nine.py dan uji_kontrak.py.
 
-### 2.1   Beyond the Horizon
+### 2.1   Maritime Legends
 
 A membuka Akademi. Tab mengganti wilayah, Z memperbesar peta, H memilih drone dan L membuka hanggar. Pada armada yang sudah dibeli, Enter di komputer menyimpan setelan untuk rute dan muatan itu.
 
 Di komputer, I mengubah tampilan pilot menjadi teknis. Pilihan metode dan langkah mengubah perkiraan lepas. Kontak fisik tetap memakai RK4 dengan h = 0,005 s. Pada Easy 01, Euler dengan parasut memberi 6,245 s untuk h = 0,20 s dan 6,330 s untuk h = 0,025 s.
 
-Komputer menyediakan panel pilot, rute (R) dan teknik (I). B memilih Aman, Hemat atau Cepat. O memeriksa 12 pasangan tinggi dan laju. Z menambah gangguan posisi dan reaksi. Validasi menghitung ulang tiap sampel dengan RK4.
+F3 memperbesar panel. O menyaring 12 pasangan tinggi dan laju. Maksimal tiga finalis diuji ulang dengan 32 sampel identik. Aman memakai batas bawah Wilson 95%, Hemat memakai daya dan Cepat memakai durasi.
 
 ## 3   /   Modul 3   ·   Biseksi
 
@@ -293,13 +293,13 @@ Topik 6 dari 6     /     Game.pilot()     /     Pemakaian daya menentukan kebutu
 
 ### 3.1 Masalah, rumus, dan variabel
 
-Untuk terbang datar tanpa angin atau percepatan, laju konsumsi P = 1,48 + 0,013v² + 0,5m unit/s. v adalah laju dalam m/s dan m massa peti dalam kg. Hitung E ≈ Σ Δt(Pᵢ + Pᵢ₊₁)/2.
+Untuk terbang datar konstan, laju konsumsi P = 1,48 + 0,010v² + 0,00032|v|³ + 0,5m unit/s. v adalah laju relatif terhadap angin dalam m/s dan m massa peti dalam kg. Hitung E ≈ Σ Δt(Pᵢ + Pᵢ₊₁)/2.
 
 ### 3.2 Implementasi dalam Game
 
 Setiap sublangkah Game.pilot memakai dua laju mendatar. Pada penerbangan biasa, tanjakan, kendali, hembusan dan kerusakan juga memengaruhi beban. Uji terkontrol ini menonaktifkan hembusan.
 
-lintas/gameplay.py   /   baris 438–442
+lintas/gameplay.py   /   baris 436–440
 
 ```python
 draw = d * (power(u) + power(v)) / 2 * (1 + 0.3 * wear)
@@ -311,7 +311,7 @@ self.battery = max(0, old - draw)
 
 ### 3.3 Contoh hitung manual
 
-Untuk v = 9 m/s dan m = 0,8 kg, P = 1,48 + 0,013 × 81 + 0,4 = 2,933 unit/s. Satu selang tiga detik memberi 3(2,933 + 2,933)/2 = 8,799 unit. Dengan massa 1,2 kg, P naik 0,2 unit/s.
+Untuk v = 9 m/s dan m = 0,8 kg, P = 1,48 + 0,010 × 81 + 0,00032 × 729 + 0,4 = 2,92328 unit/s. Satu selang tiga detik memberi 3(2,92328 + 2,92328)/2 = 8,76984 unit. Dengan massa 1,2 kg, P naik 0,2 unit/s.
 
 ### 3.4 Verifikasi hasil
 
@@ -321,14 +321,14 @@ Kondisi tetap     Easy Tanjung Priok, 3 s, v = 9 m/s, Weather() tanpa hembusan, 
 
 | Kasus dan masukan | Acuan (unit) | Program (unit) | Galat mutlak |
 | --- | --- | --- | --- |
-| A   m = 0,8 kg | 8,799 | 8,799 | < 10⁻¹² |
-| B   m = 1,2 kg | 9,399 | 9,399 | < 10⁻¹² |
+| A   m = 0,8 kg | 8,76984 | 8,76984 | < 10⁻¹² |
+| B   m = 1,2 kg | 9,36984 | 9,36984 | < 10⁻¹² |
 
 ### Bukti pengujian
 
 M5   /   trapesium.csv   /   m = 0,8 kg → 1,2 kg
 
-A = 8,799   B = 9,399   Acuan B = 9,399   Galat B = < 10⁻¹²
+A = 8,76984   B = 9,36984   Acuan B = 9,36984   Galat B = < 10⁻¹²
 
 Kriteria terpenuhi. Galat < 10⁻⁹ unit. Selisih di bawah 10⁻¹² unit konsisten dengan pembulatan bilangan titik mengambang.
 
@@ -404,7 +404,7 @@ Pada benih ini B lebih dekat ke acuan. Memperbesar N menekan varians, tetapi sat
 
 Di lab, RK45 adaptif menguji gerak mendatar 2 s tanpa kanopi. Untuk 30 muatan pertama Easy, galat maksimum terhadap solusi eksak 8,17 × 10⁻⁹ m. Ini menguji integrator pada hambatan linear saja.
 
-Pada operasi, RK45 mengintegrasikan posisi dan laju v dalam piksel per detik. Untuk input u dan angin w, dv/dt = Tu − 1,4v − 0,006(v − 5w)|v − 5w|. Dengan T = 145, u = 1, v = w = 0, percepatan awal 145 piksel/s². Pilot otomatis menuntaskan 30/30 operasi Hard dan tiga tahap final. Lihat operasi110.csv.
+Pada operasi, RK45 mengintegrasikan posisi dan laju v dalam piksel per detik. Untuk input u dan angin w, dv/dt = Tu − 1,4v − 0,006(v − 5w)|v − 5w|. Dengan T = 145, u = 1, v = w = 0, percepatan awal 145 piksel/s². Pada Hard, Spasi saja gagal 30/30. Klik prediksi dek dan Spasi menuntaskan 30 operasi dan final. Pada 20, 30, 60 dan 120 Hz, 360/360 percobaan tiga tingkat berhasil (frekuensi120.csv).
 
 ### 4.2.3   Konvergensi dan ekstrapolasi Richardson
 
@@ -437,14 +437,14 @@ Easy Tanjung Priok, 3 s, v = 9 m/s, Weather() tanpa hembusan, kondisi drone 100%
 
 | Percobaan | Parameter dan nilai | Hasil numerik | Dampak yang terlihat |
 | --- | --- | --- | --- |
-| A | m = 0,8 kg | 8,799 unit | Sisa 91,201 unit |
-| B | m = 1,2 kg | 9,399 unit | Sisa 90,601 unit |
+| A | m = 0,8 kg | 8,76984 unit | Sisa 91,23016 unit |
+| B | m = 1,2 kg | 9,36984 unit | Sisa 90,63016 unit |
 
 ### 4.2   Analisis hasil   /   M5
 
 Tambahan 0,4 kg menghabiskan 0,6 unit lagi dalam tiga detik. Dengan hembusan bawaan, daya.csv memberi 8,804 dan 9,404 unit. Perbedaan kecil itu berasal dari angin depan.
 
-Dari 30 kiriman pembuka Easy, 29 memiliki konflik awal. Dalam 26 kasus ada pilihan datar. Empat lainnya perlu manuver atau setelan lain. Bandingkan ketiga tujuan di strategi110.csv.
+Dari 30 kiriman pembuka Easy, 29 memiliki konflik awal. Dalam 26 kasus ada pilihan datar. Empat lainnya perlu manuver atau setelan lain. Bandingkan ketiga tujuan di strategi120.csv.
 
 Precision, Priok Easy, benih 41. Parasut 12 m, 13 m/s. Pada 32 sampel angin identik, Euler 0,20 s memberi 31/32 tetapi kontak RK4 0,005 s hanya 9/32. Untuk Euler 0,025 s hasilnya 27/32 dan 25/32. Waktu lepas tiap model dipertahankan saat validasi. Lihat validasi110.csv.
 
@@ -462,7 +462,7 @@ Dengan z = 1,96 dan a = z²/n, batas interval adalah [p + a/2 ± z√(p(1 − p)
 
 Gambar 1. Level 00. Pilih peti obat di dermaga Tanjung Priok.
 
-![Simulasi](../bukti/gambar/pilot11.png)
+![Simulasi](../bukti/gambar/pilot12.png)
 
 Gambar 2. Precision. Prediksi Euler 31/32 turun ke 9/32 saat kontak diperiksa dengan RK4.
 
@@ -530,7 +530,7 @@ Pengujian tabel memakai pilot 20 Hz, laju awal 9 m/s dan benih 41. Pilot memilih
 
 ### Keluaran simulasi dari kontrak_global100.csv
 
-450/450 kombinasi selesai     1.445/1.445 kiriman diterima     122/122 tes lulus
+450/450 kombinasi selesai     1.445/1.445 kiriman diterima     131/131 tes lulus
 
 Untuk 117 pasangan Indonesia, waktu lepas Express dan Precision berbeda dari Economy. Pada kiriman pertama Tanjung Priok, Express menggeser titik temu 3 m. Waktu lepas berubah dari 6,336 ke 5,986 s. Hasil pilot otomatis belum mengukur kesulitan bagi manusia.
 
@@ -542,7 +542,7 @@ Di Teluk Pagi, Euler dengan h = 0,5 s memprediksi peti meleset sedangkan RK4 pad
 
 Pada 1.445 pengiriman, langkah RK4 terbesar yang memenuhi kedua syarat adalah 0,20 s pada 113 kasus, 0,10 s pada 890 kasus, 0,05 s pada 401 kasus dan 0,025 s pada 41 kasus. Pemain perlu mempertimbangkan galat dan jumlah evaluasi.
 
-Peta mengadaptasi Natural Earth, Land 1:50m, domain publik. Relief, cuaca dan sensor bersifat sintetis. Kalman memperbarui laju kapal 5 kali per detik. Parameter ini belum diuji di lapangan.
+Peta memakai Natural Earth 1:50m. Pada 30 rute sintetis, Kalman 5 Hz menurunkan rerata galat laju GPS dari 0,174 ke 0,105 m/s. Galat radial rata-rata turun dari 1,751 ke 1,517 m (sensor120.csv).
 
 ### Eksperimen tambahan   /   Laju kabel
 
@@ -558,8 +558,8 @@ Proyek dikerjakan secara individu.
 
 ### 5.3 Berkas dan cara mengulang percobaan
 
-Paket game memuat game.py, lintas/, tests/, requirements.txt, README.md, aset dan bukti/. Di Windows jalankan dist/LintasSelat.exe atau gunakan Python 3.13 dan Pygame 2.6.1. Sumber versi ini tersedia di github.com/RoufielHadi/lintas-selat untuk versi 11.0.
+Paket game memuat game.py, lintas/, tests/, requirements.txt, README.md, aset dan bukti/. Di Windows jalankan dist/LintasSelat.exe atau gunakan Python 3.13 dan Pygame 2.6.1. Sumber versi ini tersedia di github.com/RoufielHadi/lintas-selat untuk versi 12.0.
 
-Jalankan python uji.py dan python uji_kontrak.py --global dari folder game. Cocokkan hasil dengan bukti/data/pengujian.txt dan kontrak_global100.csv. Bandingkan solver60.csv dengan trapesium.csv untuk melihat biaya evaluasi dan konsumsi daya.
+Jalankan python uji.py, python uji_operasi.py dan python uji_kontrak.py --global. Cocokkan hasil dengan bukti/data/pengujian.txt dan kontrak_global100.csv. Bandingkan solver60.csv dengan trapesium.csv untuk melihat biaya evaluasi dan konsumsi daya.
 
 Rujukan model dan pengujian   /   Morales (2011), doi.org/10.1139/p11-121. Sikorski (1982), doi.org/10.1007/BF01459080. Yang dkk. (2026), doi.org/10.1088/1361-6404/ae8c8d.

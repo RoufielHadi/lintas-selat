@@ -435,6 +435,7 @@ class Voyage:
         rng = Random(self.seed_leg)
         self.shift = [rng.uniform(-0.65, 0.65) for _ in self.hazards]
         self.airlock = (1.7 + rng.uniform(0, 0.5)) if m.index in (6, 11, 17, 20, 23, 26, 29) else 0
+        self.sensor_wait = 0
         self.sensor_tick = 0
         self.sensor_var = 0.04 / 12
         self.sensor_track = self.target
@@ -642,7 +643,7 @@ class Voyage:
 
     @property
     def minimum_power(self):
-        return 60 if self.mission.index == 8 else 48
+        return 60 if self.mission.index == 8 else (55 if self.rig == 2 else 48)
 
     @property
     def gate(self):

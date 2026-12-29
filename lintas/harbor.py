@@ -419,7 +419,7 @@ def campaign_view(g, c, scene, comparison):
                 panel(c, 386, 36, 248, 64)
                 txt(
                     c,
-                    f"Sensor  {g.sensor_wind:+.1f} m/s   GPS {g.sensor_v:+.2f} m/s",
+                    f"Angin {g.sensor_wind:+.1f}   KF {g.sensor_v:+.2f}   Lepas ~{getattr(g, 'sensor_wait', 0):.1f} s",
                     393,
                     77,
                     11,

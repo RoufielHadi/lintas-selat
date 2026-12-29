@@ -7,7 +7,7 @@ import pygame as pg
 from .art import DECK, GOLD, INK, MINT, RED, WHITE, box, drone, line, panel, sea, txt
 from .career import options
 from .delivery import BONUS, canopy, heading
-from .menus import PALE, STEEL
+from .menus import PALE
 
 SWATCH = (WHITE, "#48cfff", "#cc8c50", "#8ce287", "#8e95b3", GOLD, "#ff7745")
 
@@ -52,26 +52,87 @@ def crate(c, x, y, k, p=1):
 
 def overlay(g, c):
     shade = pg.Surface(c.get_size(), pg.SRCALPHA)
-    shade.fill((3, 10, 26, 190))
+    from . import sunport as ui
+
+    shade.fill((57, 22, 39, 154))
     c.blit(shade, (0, 0))
     n = g.overlay
     title = {
-        "company": f"Hanggar   /   {g.credits} koin",
-        "shop": f"Bengkel   /   {g.credits} koin",
+        "company": "Hanggar",
+        "shop": "Bengkel",
         "settings": "Pengaturan",
         "badges": "Pencapaian",
         "pause": "Jeda",
         "restart": "Ulangi level?",
         "exit": "Keluar dari misi?",
     }[n]
-    panel(c, 119, 17, 402, 327)
-    txt(c, title, 141, 29, 20, GOLD)
+    ui.sheet(c, (119, 14, 402, 333), title, "")
+    if n in ("company", "shop"):
+        txt(c, f"{g.credits} koin", 327, 30, 14, WHITE, True)
+    if n == "pause" and g.mission:
+        panel(c, 138, 237, 364, 60, ui.PINE, ui.BRASS)
+        txt(c, g.route.name, 152, 244, 15, ui.PAPER)
+        txt(
+            c,
+            f"Kiriman {g.leg}/{g.mission.total}    Daya {g.battery:.0f}    Skor {g.score}",
+            152,
+            270,
+            13,
+            ui.SUN,
+        )
+    if n in ("restart", "exit"):
+        txt(c, "Konfirmasi pilihan sebelum melanjutkan.", 320, 158, 13, ui.CORAL, True)
     gap = 24 if n == "settings" else 31
     for i, row in enumerate(options(g)):
         active = i == g.tab
-        panel(c, 138, 66 + gap * i, 364, gap - 3, GOLD if active else STEEL)
-        txt(c, row, 151, 69 + gap * i, 14, INK if active else WHITE)
+        y = 66 + gap * i
+        panel(
+            c,
+            138,
+            y,
+            364,
+            gap - 3,
+            ui.SUN if active else "#fff9e6",
+            ui.CORAL if active else "#daa86b",
+        )
+        if n == "settings" and i in (0, 4, 6, 7, 8):
+            left, value = row.split(maxsplit=1)
+            txt(c, left, 151, y + 3, 14, ui.COCOA)
+            txt(c, "<", 352, y + 2, 15, ui.CORAL, True)
+            txt(c, value, 414, y + 3, 13, ui.PINE, True)
+            txt(c, ">", 479, y + 2, 15, ui.CORAL, True)
+        elif n == "settings" and i != 9:
+            label, value = row.split("  ", 1)
+            txt(c, label, 151, y + 3, 14, ui.COCOA)
+            txt(c, value.strip(), 414, y + 3, 13, ui.PINE, True)
+        else:
+            txt(c, row, 151, y + 3, 14, ui.COCOA if active else ui.PINE)
+        if active:
+            box(c, ui.CORAL, 140, y + 3, 4, gap - 9)
     hint = "ESC Kembali     Panah pilih   Enter ubah"
+    if n == "company" and g.tab in (1, 2):
+        panel(c, 138, 253, 364, 55, ui.PINE, ui.BRASS)
+        tick = pg.time.get_ticks() / 1000
+        y = 292 + round(3 * sin(5 * tick))
+        drone(c, 191, y, tick, False, 1)
+        box(c, MINT if g.tab == 1 else RED, 183, y - 19, 14, 4)
+        txt(
+            c,
+            ("Walet   /   Lincah" if g.tab == 1 else "Elang   /   Stabil"),
+            245,
+            260,
+            15,
+            ui.PAPER,
+        )
+        txt(
+            c,
+            ("Daya 92" if g.tab == 1 else "Daya 115")
+            + ("    •    Milik sendiri" if g.owned & (1 << g.tab) else "    •    Enter untuk beli"),
+            245,
+            282,
+            12,
+            ui.SUN,
+        )
     if n == "company":
         hint = (
             "Komisi lokal +20, hemat daya dan tanpa gagal",
@@ -103,7 +164,13 @@ def overlay(g, c):
             "Tamatkan 36 level Indonesia",
             "Buka Tab pada hasil Simulation",
         )[g.tab]
-    txt(c, hint, 320, 319, 12, MINT, True)
+    if n in ("shop", "company"):
+        from .career import PRICES
+
+        costs = PRICES if n == "shop" else (250, 180, 240)
+        if g.tab < len(costs) and "koin" in options(g)[g.tab] and g.credits < costs[g.tab]:
+            txt(c, f"Kurang {costs[g.tab] - g.credits} koin", 440, 32, 12, ui.SUN, True)
+    txt(c, hint, 320, 316, 12, ui.PINE, True)
 
 
 def map_screen(g, c, star):

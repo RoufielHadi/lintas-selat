@@ -1,6 +1,6 @@
 """Pusat operasi dan penerbangan penyelamatan lepas pantai."""
 
-from math import sin
+from math import cos, sin
 
 import pygame as pg
 
@@ -88,12 +88,37 @@ def begin(g, i, stage=0):
     g.goal = 1 if g.op not in ("Konvoi", "Kanal", "Evakuasi") else 2
     g.stops = 0
 
+    g.confirmed = False
+    g.armed = g.follow = False
+    g.brief = getattr(g, "interactive", False) and not getattr(g, "brief_seen", False)
+    g.drop_speed = g.tilt = g.tension = g.rel = g.bounce = 0.0
+    g.signal = "Dek belum terkunci"
+    g.clean_run = True
+    g.reward = 0
+
+
+def vessel(g, t, index):
+    span = 48 if g.op == "Konvoi" else 28
+    freq = (0.42 + 0.025 * (g.site % 5)) * (1.35 if g.op in ("Sekoci", "Evakuasi") else 1)
+    phase = t * freq + g.site + index
+    scale = -span if index else span
+    return (189 if index else 425) + scale * sin(phase), scale * freq * cos(phase)
+
 
 def target(g, t):
-    i = g.site
-    toward = 1 if not g.stops else -1
-    span = 48 if g.op == "Konvoi" else 28
-    return (425 if not g.stops else 189) + toward * span * sin(t * (0.42 + 0.025 * (i % 5)) + i)
+    return vessel(g, t, min(g.stops, g.goal - 1))[0]
+
+
+def abort(g):
+    g.confirmed = False
+    g.armed = g.follow = False
+    g.drop_speed = 0
+    g.pointer = None
+    g.clean_run = False
+
+
+def assist(g):
+    return g.choice == 1 or g.pilot_auto
 
 
 def gust(g, t):
@@ -109,10 +134,13 @@ def clear(g):
 def step(g, dt, axis):
     from .career import persist
 
-    if g.paused or g.state != "fly":
+    if g.paused or g.brief or g.state != "fly":
         return
     old = g.time
     g.time += dt
+    deck, speed = vessel(g, g.time, g.stops)
+    if g.follow:
+        g.pointer = deck + 0.85 * speed
     if g.pointer is not None:
         axis = max(-1, min(1, (g.pointer - g.rx - 0.48 * g.rv) / 42))
     thrust = 92 if g.op == "Motor lemah" or g.stage == 3 else 145
@@ -127,12 +155,55 @@ def step(g, dt, axis):
     if not 30 < g.rx < 610:
         g.rx = max(30, min(610, g.rx))
         g.rv = 0
-    good = abs(g.rx - target(g, g.time)) <= 31 and abs(g.rv) < 42 and clear(g)
-    g.hold = max(
-        0, min(1, g.hold + dt * ((0.65 if g.op == "Pendaratan" else 1.05) if good else -1.8))
+    g.rel = g.rv - speed
+    g.tilt += min(1, dt * 6) * (18 * axis - g.tilt)
+    g.tension = abs(g.rel) * g.hold / 32
+    g.bounce = max(0, g.bounce - dt)
+    landing = g.op == "Pendaratan"
+    close = abs(g.rx - deck) < (24 if g.choice == 3 and not assist(g) else 31)
+    stable = abs(g.rel) < (25 if landing else 32) and abs(g.tilt) < 14
+    good = g.armed and close and stable and clear(g) and not g.bounce
+    g.signal = (
+        ("Pantulan" if landing else "Kait terlepas")
+        if g.bounce
+        else "Tunggu derek"
+        if not clear(g)
+        else "Dek di kanan"
+        if not close and deck > g.rx
+        else "Dek di kiri"
+        if not close
+        else "Rem perlahan"
+        if not stable
+        else "Spasi untuk turun"
+        if not g.armed
+        else "Stabil"
     )
+    if not landing and g.tension > 1 and g.armed:
+        abort(g)
+        g.signal = "Kait terlepas"
+        g.bounce = 0.6
+    if landing:
+        # Kecepatan dalam bagian tinggi pendekatan per detik.
+        demand = (0.22 if g.hold > 0.68 else 0.70) if good else -0.75
+        g.drop_speed += min(1, dt * 4) * (demand - g.drop_speed)
+        g.hold = max(0, min(1, g.hold + g.drop_speed * dt))
+        if g.hold == 1 and (not good or g.drop_speed > 0.36 or abs(g.rel) > 20 or abs(g.tilt) > 10):
+            abort(g)
+            g.bounce = 0.55
+            g.hold = 0.82
+    else:
+        g.hold = max(0, min(1, g.hold + dt * (0.86 if good else -1.5)))
+    if g.choice == 2 and not assist(g) and not landing:
+        if not good:
+            g.confirmed = False
+        elif g.hold >= 0.95 and not g.confirmed:
+            g.hold = 0.95
+            g.signal = "Spasi lepas kait"
     if g.hold >= 1:
         g.stops += 1
+        g.confirmed = False
+        g.armed = g.follow = False
+        g.pointer = None
         g.hold = int(g.stops == g.goal)
         if g.stops == g.goal:
             g.state = "clear"
@@ -140,7 +211,12 @@ def step(g, dt, axis):
             if g.stage in (1, 2):
                 return
             if code not in g.rescued:
-                g.credits += 200 if g.stage == 3 else 35
+                g.reward = (
+                    200
+                    if g.stage == 3
+                    else 35 + 5 * (g.choice - 1) * int(g.clean_run and not assist(g))
+                )
+                g.credits += g.reward
                 g.rescued.add(code)
                 persist(g)
     elif g.time >= g.limit_time:
@@ -167,10 +243,19 @@ def key(g, k):
     if k == pg.K_ESCAPE:
         g.mode = "board"
         g.paused = False
-    elif k in (pg.K_LEFT, pg.K_RIGHT):
+    elif g.brief:
+        if k in (pg.K_RETURN, pg.K_SPACE):
+            g.brief = False
+            g.brief_seen = True
+    elif k in (pg.K_LEFT, pg.K_RIGHT) and not g.paused:
         g.pointer = None
-    elif k == pg.K_p:
+        g.follow = False
+    elif k == pg.K_x and not g.paused and g.state == "fly":
+        abort(g)
+    elif k == pg.K_p and g.state == "fly":
         g.paused = not g.paused
+    elif g.paused:
+        return
     elif k in (pg.K_SPACE, pg.K_RETURN):
         if g.state == "timeout":
             begin(g, g.site, g.stage)
@@ -179,11 +264,18 @@ def key(g, k):
                 begin(g, FINAL[g.stage], g.stage + 1)
             else:
                 g.mode = "board"
-        else:
-            g.pointer = target(g, g.time)
+        elif assist(g) or abs(g.rx - target(g, g.time)) <= (72 if g.choice == 2 else 32):
+            if g.armed and g.hold >= 0.95:
+                g.confirmed = True
+            g.armed = True
+            g.follow = assist(g) or g.choice == 2
 
 
 def mouse(g, x, y, click):
+    if g.mode == "world":
+        for j, r in enumerate(TILES):
+            if r.collidepoint(x, y):
+                g.zone = j
     if not click:
         return
     if g.mode == "world":
@@ -196,23 +288,31 @@ def mouse(g, x, y, click):
                 return key(g, k)
     elif x < 100 and y < 45:
         key(g, pg.K_ESCAPE)
-    elif g.state != "fly":
+    elif g.brief or g.state != "fly":
         key(g, pg.K_RETURN)
     elif g.paused:
         key(g, pg.K_p)
     else:
-        g.pointer = x
+        if y >= 277:
+            key(g, pg.K_x if x > 520 else pg.K_SPACE)
+        else:
+            g.follow = False
+            g.pointer = x
 
 
 def draw(g, c):
     from .atlas import chart
 
     if g.mode == "world":
-        c.fill("#091d32")
+        from . import sunport as ui
+
+        c.fill(ui.PAPER)
+        box(c, ui.PINE, 0, 0, 640, 46)
+        box(c, ui.BRASS, 0, 44, 640, 3)
         txt(c, "ATLAS DUNIA", 19, 14, 21, GOLD)
         txt(c, f"{g.delivered} kiriman    {g.medals} medali    {g.credits} koin", 270, 20, 13, MINT)
         for j, r in enumerate(TILES):
-            panel(c, *r, INK, GOLD if j == g.zone else "#35607a")
+            panel(c, *r, ui.CORAL if j == g.zone else ui.PINE, ui.SUN if j == g.zone else ui.BRASS)
             c.blit(pg.transform.scale(chart(j), (r.w - 8, 66)), (r.x + 4, r.y + 4))
             txt(c, REGIONS[j], r.x + 10, r.y + 75, 14, WHITE)
             txt(
@@ -221,7 +321,7 @@ def draw(g, c):
                 r.right - 52,
                 r.y + 75,
                 12,
-                MINT,
+                WHITE,
             )
         txt(
             c,
@@ -230,7 +330,7 @@ def draw(g, c):
             22,
             278,
             13,
-            GOLD,
+            ui.COCOA,
         )
         for i, (r, label) in enumerate(
             zip(
@@ -248,26 +348,42 @@ def draw(g, c):
     t = g.time
     port = ALL_PORTS[g.site]
     sea(c, port[2], t, 0)
+    from . import sunport as ui
+    from .atlas import skyline
+
+    backdrop = pg.Surface((640, 260), pg.SRCALPHA)
+    for j in range(7):
+        skyline(backdrop, g.site, j, j * 106 - 18, t)
+    backdrop.set_alpha(145)
+    c.blit(backdrop, (0, 0))
     x = target(g, t)
     y = 237 + 4 * sin(t * 2)
     storm = g.op in ("Badai", "Hembusan") or g.stage > 1
     if storm:
+        light = pg.Surface((640, 277), pg.SRCALPHA)
+        light.fill(
+            (239, 246, 255, 105) if 1.1 < t % 6 < 1.21 else (20, 28, 72, int(62 + 21 * sin(t)))
+        )
+        c.blit(light, (0, 0))
         for j in range(96):
             u = (j * 83 + gust(g, t) * t * 3) % 640
             v = (j * 31 + 190 * t) % 269
             line(c, "#9cbacd", u, v, u + 2, v + 6)
-    if g.goal == 2:
-        second = (189 if not g.stops else 425) + 14 * sin(t * 0.55)
-        ship(c, round(second), t, -1, port[2], round(y - 9))
-    if g.op in ("Sekoci", "Evakuasi"):
-        box(c, INK, x - 32, y, 64, 13)
-        box(c, "#ff8347", x - 31, y + 2, 62, 8)
-        for u in (-21, 19):
-            box(c, GOLD, x + u, y - 13, 7, 13)
-            box(c, WHITE, x + u, y - 19, 7, 6)
-            line(c, WHITE, x + u, y - 8, x + u - 6, y - 13 - 6 * sin(7 * t), 2)
-    else:
-        ship(c, round(x), t, 1, port[2], round(y))
+    active = min(g.stops, g.goal - 1)
+    for index in range(g.goal):
+        u = vessel(g, t, index)[0]
+        if index == 0 and g.op in ("Sekoci", "Evakuasi"):
+            box(c, INK, u - 32, y, 64, 13)
+            box(c, "#ff8347", u - 31, y + 2, 62, 8)
+            for offset in (-21, 19):
+                box(c, GOLD, u + offset, y - 13, 7, 13)
+                box(c, WHITE, u + offset, y - 19, 7, 6)
+                line(c, WHITE, u + offset, y - 8, u + offset - 6, y - 13 - 6 * sin(7 * t), 2)
+        else:
+            ship(c, round(u), t, -1 if index else 1, port[2], round(y), alternate=bool(index))
+        if index != active:
+            panel(c, round(u) - 28, round(y) - 8, 56, 10, ui.COCOA, ui.BRASS)
+            txt(c, "OK" if index < active else "2", u, y - 39, 15, WHITE, True)
     if g.op == "Derek":
         box(c, INK, 563, 52, 8, 205)
         box(c, GOLD, 330, 53, 241, 6)
@@ -284,8 +400,16 @@ def draw(g, c):
         mist.fill((196, 218, 224, 134))
         c.blit(mist, (0, 144 + 20 * sin(t)))
     landing = g.op == "Pendaratan"
-    h = 102 + g.hold * (y - 117) if landing else 102
-    drone(c, round(g.rx), round(h), t, False, 1)
+    h = 102 + g.hold * (y - 100) if landing else 102
+    if g.state == "fly":
+        aim = target(g, t + 0.7)
+        for j in range(6):
+            box(c, ui.SUN, aim - 1, 162 + 7 * j, 3, 4)
+        pg.draw.polygon(c, ui.SUN, [(aim - 6, 205), (aim + 6, 205), (aim, 212)])
+    sprite = pg.Surface((104, 74), pg.SRCALPHA)
+    drone(sprite, 52, 37, t, False, 1)
+    sprite = pg.transform.rotate(sprite, -g.tilt)
+    c.blit(sprite, sprite.get_rect(center=(round(g.rx), round(h))))
     if not landing:
         v = h + 13 + g.hold * (y - h - 17)
         line(c, WHITE, g.rx, h, g.rx, v, 2)
@@ -295,7 +419,7 @@ def draw(g, c):
     txt(c, "Esc  Peta", 20, 18, 13, MINT)
     txt(c, port[0] + "  /  " + g.op, 115, 17, 15, GOLD)
     txt(c, f"{gust(g, t):+.1f} m/s    {max(0, g.limit_time - t):.1f} s", 442, 18, 14)
-    panel(c, 9, 277, 622, 75)
+    panel(c, 9, 277, 622, 75, ui.PINE, ui.BRASS)
     txt(
         c,
         (
@@ -310,7 +434,28 @@ def draw(g, c):
     )
     box(c, "#325871", 255, 294, 338, 7)
     box(c, MINT, 255, 294, 338 * g.hold, 7)
-    txt(c, "← →  Kendali    Spasi  Bidik    Tahan posisi di atas dek    P  Jeda", 23, 321, 13)
+    info = f"Turun {max(0, g.drop_speed) * 100:.0f}%/s" if landing else f"Tegangan {g.tension:.0%}"
+    txt(c, f"{g.signal}     Δv {g.rel:+.0f} px/s     {info}", 24, 311, 13, MINT)
+    txt(c, "← → / klik   Kemudi       Spasi   Turun       P   Jeda", 24, 330, 12)
+    ui.sign(c, pg.Rect(416, 311, 96, 33), "Spasi", g.armed)
+    ui.sign(c, pg.Rect(522, 311, 96, 33), "X  Batal", False, 13, "red")
+    if g.brief:
+        ui.sheet(c, (58, 68, 524, 213), "Latihan operasi", "PILOT")
+        for j, msg in enumerate(
+            (
+                "Panah atau klik untuk bergerak. Kuning = dek 0,7 s lagi.",
+                "Spasi mengaktifkan bantuan penuh."
+                if assist(g)
+                else "Spasi ≤72 px untuk kunci. Tekan lagi saat diminta."
+                if g.choice == 2
+                else "Spasi dalam jarak 32 px, lalu ikuti laju kapal.",
+                "Jaga laju relatif dekat nol. X membatalkan pendekatan.",
+                "Pilih Auto lepas di Pengaturan untuk bantuan penuh.",
+            )
+        ):
+            txt(c, msg, 84, 124 + j * 26, 14, ui.PINE)
+        ui.sign(c, pg.Rect(188, 230, 264, 34), "Enter   Mulai operasi", True)
+        return
     if g.paused or g.state != "fly":
         final = g.stage == 3 and g.state == "clear"
         panel(c, 75, 97, 490, 135)
@@ -333,7 +478,7 @@ def draw(g, c):
             c,
             "Kapten Armada   /   Enam wilayah"
             if final
-            else f"RK45   {g.ev} evaluasi   •   {t:.1f} s",
+            else f"RK45   {g.ev} evaluasi   •   {t:.1f} s     +{g.reward} koin",
             320,
             157,
             14,

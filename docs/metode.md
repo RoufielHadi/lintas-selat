@@ -1,12 +1,12 @@
 # Model pengiriman dan arsitektur
 
-## Navigasi Beyond the Horizon 11.0
+## Navigasi Maritime Legends 12.0
 
 Uji dek menghitung keberhasilan bersyarat setelah melewati rintangan. Z menambah galat posisi normal σ=0,16 m, gangguan angin normal σ=0,15 m/s serta selisih waktu tombol seragam ±0,065 s. Sampel memakai benih sama antaralat. Indikator jalur memeriksa rintangan pada 60 Hz. Sisa pulang = daya awal − prediksi konsumsi − 6 unit. Konsumsi adalah perkiraan terbang datar.
 
-O menguji 12 pasangan tinggi (12, 16, 19, 21 m) dan laju (9, 11, 13 m/s) dengan RK4 langkah 0,08 s dan empat sampel per kandidat. Setelah menyaring konflik, energi, batas dek dan daya, urutkan menurut tujuan. Aman memaksimalkan min(lebar jendela, 0,6 s) + 0,65 × peluang. Hemat meminimalkan konsumsi. Cepat meminimalkan waktu sampai kontak. Komputer menghitung kembali pilihan memakai metode dan banyak sampel pemain. Hasil dapat berbeda dari peringkat awal. Tidak ada jaminan optimum kontinu.
+O menguji 12 pasangan tinggi (12, 16, 19, 21 m) dan laju (9, 11, 13 m/s) dengan RK4 langkah 0,08 s dan empat sampel per kandidat. Setelah menyaring konflik, energi, batas dek dan daya, urutkan menurut tujuan. Pada penyaringan awal, Aman memaksimalkan min(lebar jendela, 0,6 s) + 0,65 × peluang. Hemat meminimalkan konsumsi. Cepat meminimalkan waktu sampai kontak. Maksimal tiga finalis diuji dengan 32 sampel bersama dan kontak RK4 0,005 s. Aman memaksimalkan batas bawah Wilson 95% dan memecahkan seri dengan lebar jendela. Komputer menghitung kembali pilihan memakai metode dan banyak sampel pemain. Hasil dapat berbeda dari peringkat awal. Tidak ada jaminan optimum kontinu.
 
-Pada pelabuhan 19–30, spline kubik alami menambah simpangan 0, +0,28, 0, −0,28, 0 m setiap empat detik, dikalikan skala per pelabuhan dan arah jalur. Turunan spline mengubah kecepatan dek. Di luar interval 0–16 s simpangan dinolkan. Sensor buatan memakai regresi y = ax + b pada lima titik angin dan filter Kalman skalar dengan Q=0,0004 dan R=0,04 pada 12 bacaan laju kapal. Sesudah inisialisasi, instrumen memperbarui filter 5 Hz dengan Q=0,012 dan R=0,04. Laju kapal sasaran berasal dari model ditambah derau sintetis. Estimasi hanya tampil pada instrumen. Kontak memakai model gerak.
+Pada pelabuhan 19–30, spline kubik alami menambah simpangan 0, +0,28, 0, −0,28, 0 m setiap empat detik, dikalikan skala per pelabuhan dan arah jalur. Turunan spline mengubah kecepatan dek. Di luar interval 0–16 s simpangan dinolkan. Sensor buatan memakai regresi y = ax + b pada lima titik angin dan filter Kalman skalar dengan Q=0,0004 dan R=0,04 pada 12 bacaan laju kapal. Sesudah inisialisasi, instrumen memperbarui filter 5 Hz dengan Q=0,012 dan R=0,04. Laju kapal sasaran berasal dari model ditambah derau sintetis. Pada instrumen, waktu tunggu lokal memakai angin terfilter serta jarak dek saat ini dan laju Kalman yang dianggap tetap. Pada [30 rute](../bukti/data/sensor120.csv), di t = 2 s, rata-rata galat absolut laju turun dari 0,174 ke 0,105 m/s dan galat radial rata-rata dari 1,751 ke 1,517 m dibanding GPS mentah. Percobaan mengisolasi laju dengan penerbangan datar tanpa rintangan. Kontak memakai model gerak.
 
 Lab menyertakan Dormand–Prince 5(4) pada dx/dt = v dan dv/dt = k(w−v). Terima langkah bila norma selisih dua orde ≤ 10⁻⁷. Untuk kecepatan tetap angin w, bandingkan x(2) dengan 2w + (v₀−w)(1−exp(−2k))/k. [Data](../bukti/data/navigasi100.csv) berasal dari python uji_global.py.
 
@@ -14,7 +14,7 @@ Lab menyertakan Dormand–Prince 5(4) pada dx/dt = v dan dv/dt = k(w−v). Terim
 
 Di komputer, waktu lepas diperoleh dari solver pilihan. Untuk setiap sampel, dua lintasan memakai posisi, angin dan waktu yang sama. Validasi memakai RK4 0,005 s dan kontak fisik. Hitung proporsi penerimaan dek dengan kapal, radius, energi, waktu dan daya sesuai syarat. Keputusan nominal juga memakai kontak ini. Interval Wilson tetap mengukur ketidakpastian sampel pada model game, bukan ketepatan terhadap data penerbangan nyata.
 
-Operasi memakai koordinat piksel dan detik. Pasangan Dormand–Prince 5(4) mengintegrasikan dx/dt = v dan dv/dt = Tu − 1,4v − 0,006r|r| dengan r = v − 5w. T bernilai 145 atau 92 untuk motor lemah, u dibatasi ±1. Toleransi lokal 10⁻⁵. Batas kendali adalah 31 piksel dari pusat dan laju mutlak di bawah 42 piksel/s. Ini mini-game terpisah dari model paket SI.
+Operasi memakai koordinat piksel dan detik. Pasangan Dormand–Prince 5(4) mengintegrasikan dx/dt = v dan dv/dt = Tu − 1,4v − 0,006r|r| dengan r = v − 5w. T bernilai 145 atau 92 untuk motor lemah, u dibatasi ±1. Toleransi lokal 10⁻⁵. Toleransi posisi 24 piksel di Sulit manual dan 31 piksel pada mode lain. Laju relatif harus di bawah 32 piksel/s untuk kabel. Saat menyentuh dek, batasnya 20 piksel/s, kemiringan 10° dan laju turun 36% tinggi pendekatan per detik. Indikator tegangan adalah rasio empiris, tanpa satuan gaya. Ini mini-game terpisah dari model paket SI.
 
 ## Mekanik sejak versi 9.0
 

@@ -1,6 +1,6 @@
-# Lintas Selat 11.0 — Beyond the Horizon
+# Lintas Selat 12.0 — Maritime Legends
 
-Panduan eksperimen dan permainan versi 11.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
+Panduan eksperimen dan permainan versi 12.0. Pertanyaan permainan yang diuji adalah apakah perubahan angin, gerak kapal, jenis muatan dan rintangan masih memberi pemain waktu untuk melepaskan paket ke dek.
 
 ## Latihan dan pilihan rute
 
@@ -61,7 +61,7 @@ Untuk jarak dua sumbu d dan radius R, skor dasar 100 − round(50d/R) ditambah 1
 
 Buka bengkel di peta dengan B. Harga baterai 150, motor 200, stabilizer 250, navigasi 300, pengait 175, parasut 225 dan rangka 275 koin. Y menampilkan tujuh pencapaian. E memulai Survival dengan rangkaian level, skor kumulatif dan rekor putaran. N mengubah posisi rintangan secara deterministik. Profil pilot ada di pilot4.json dan bintang di campaign.json. Hanya hasil kiriman yang selesai disimpan. R mengulang level dan menghapus checkpoint setelah konfirmasi.
 
-Daya berkurang selama penerbangan. Di dermaga B menjalankan servis selama 1,6 detik. Jika baterai di bawah 48 unit (60 di Ambon), isi ulang sebelum memuat. Kembali otomatis menggunakan enam unit. Pulang manual dapat menambah 25 poin jika berhasil melintasi tiang dan mendarat. Lihat [laporan bagian 3 dan 4](laporan.md) untuk pengujian kontrol, integrasi daya dan regresi.
+Daya berkurang selama penerbangan. Di dermaga B menjalankan servis selama 1,6 detik. Jika baterai di bawah 48 unit (55 untuk winch, 60 di Ambon), isi ulang sebelum memuat. Kembali otomatis menggunakan enam unit. Pulang manual dapat menambah 25 poin jika berhasil melintasi tiang dan mendarat. Lihat [laporan bagian 3 dan 4](laporan.md) untuk pengujian kontrol, integrasi daya dan regresi.
 
 Sesudah misi, V menampilkan lintasan atau alasan gagal sebelum pelepasan. P menjeda, panah menggeser waktu dan mengubah laju. L mengulang bagian akhir penerbangan tanpa mengubah progres. Kesalahan kapal memicu petunjuk T. Grafik Tab memeriksa sasaran, radius dua sumbu, permukaan, energi dan daya.
 
@@ -96,7 +96,7 @@ Tekan **F** saat siap di dermaga untuk mengambil atau membatalkan titipan yang t
 | SAR | Memindai sekoci dengan Q dan memakai winch |
 | Obat | Tiba dalam 10 detik dengan mutu Utuh atau Sempurna |
 
-## Armada dan kontrak Beyond the Horizon
+## Armada dan kontrak Maritime Legends
 
 | Drone | Daya awal | Percepatan vertikal relatif |
 | --- | --- | --- |

@@ -6,11 +6,12 @@ from pathlib import Path
 
 import pygame as pg
 
+from . import sunport as ui
 from . import wharf
-from .art import DECK, GOLD, INK, MINT, WHITE, box, drone, line, panel, sea, ship, title, txt
+from .art import DECK, INK, box, drone, line, panel, sea, ship, title, txt
 
 PAGES = ("help", "about")
-MENU = ("Main", "How to Play", "About", "Exit")
+MENU = ("Main", "Panduan", "Tentang", "Keluar")
 MODES = ("Simulation", "Easy", "Medium", "Hard")
 MAIN_RECTS = tuple(pg.Rect(34, 186 + i * 35, 225, 31) for i in range(4))
 MODE_RECTS = tuple(pg.Rect(64, 75 + i * 53, 512, 47) for i in range(4))
@@ -68,103 +69,110 @@ def backdrop(g, c):
     t = g.clock
     sea(c, 0, t, t * 12)
     wharf.beacon(c, t)
-    ship(c, 440 + 58 * sin(t * 0.35), t, cos(t * 0.35), 0, DECK + round(3 * sin(t * 2)))
-    drone(c, 429 + 31 * sin(t * 0.65), 129 + 4 * sin(t * 2), t, True, 3)
+    # Posisi kapal dan garis air tetap sejajar di atas papan pintasan.
+    c.scroll(dy=-25)
+    c.blit(c, (0, 335), (0, 310, 640, 25))
+    ship(c, 409 + 47 * sin(t * 0.35), t, cos(t * 0.35), 0, DECK - 25 + round(3 * sin(t * 2)))
+    drone(c, 429 + 31 * sin(t * 0.65), 124 + 4 * sin(t * 2), t, True, 3)
+
+
+SHORTCUTS = (
+    (pg.Rect(307, 237, 167, 31), pg.K_w, "W   Atlas dunia"),
+    (pg.Rect(480, 237, 125, 31), pg.K_c, "C   Lanjut"),
+    (pg.Rect(307, 273, 167, 40), pg.K_t, "T   Latihan dasar"),
+    (pg.Rect(480, 273, 125, 40), pg.K_a, "A   Akademi"),
+)
+TRAIN = pg.Rect(64, 296, 220, 28)
+CLASSIC = pg.Rect(301, 296, 132, 28)
+SETTINGS = pg.Rect(278, 330, 172, 29)
 
 
 def menu(g, c):
     backdrop(g, c)
+    hover = getattr(g, "hover", (-1, -1))
     if g.mode != "menu":
-        overlay = pg.Surface(c.get_size(), pg.SRCALPHA)
-        overlay.fill((4, 13, 32, 130))
-        c.blit(overlay, (0, 0))
-        panel(c, 39, 23, 562, 317, "#081327", "#081327")
-        panel(c, 39, 19, 562, 317, NAVY, EDGE)
-        headings = {"select": "Pilih Misi", "help": "How to Play", "about": "About"}
-        box(c, MINT, 64, 36, 4, 18)
-        txt(c, headings[g.mode], 78, 30, 23)
-        txt(c, "LINTAS SELAT   /   11.0", 422, 37, 12, MINT)
-        line(c, EDGE, 64, 63, 575, 63)
+        headings = {
+            "select": "Pilih perjalanan",
+            "help": "Panduan pilot",
+            "about": "Tentang permainan",
+        }
+        ui.sheet(c, (39, 19, 562, 317), headings[g.mode])
         {"select": select, "help": help_page, "about": about}[g.mode](g, c)
-        panel(c, *BACK, STEEL, "#61839d")
-        txt(c, "ESC  Kembali", BACK.centerx, BACK.y + 5, 13, WHITE, True)
+        ui.sign(c, BACK, "Esc  Kembali", BACK.collidepoint(hover), 12, "red")
         return
-    panel(c, 33, 12, 223, 19, INK, EDGE)
-    txt(c, "11.0  /  BEYOND THE HORIZON", 145, 15, 12, MINT, True)
-    for x in (59, 232):
-        box(c, INK, x, 141, 11, 190)
-        box(c, "#a26249", x + 2, 142, 6, 190)
-    title(c, 34, 35)
     from .horizon import latest
 
-    wharf.sign(c, pg.Rect(307, 237, 167, 31), False)
-    txt(c, "W  Atlas dunia", 390, 244, 14, MINT, True)
-    if latest(g):
-        wharf.sign(c, pg.Rect(480, 237, 125, 31), True)
-        txt(c, "C  Lanjut", 542, 244, 14, INK, True)
-    wharf.sign(c, pg.Rect(307, 273, 167, 40), False)
-    wharf.sign(c, pg.Rect(480, 273, 125, 40), False)
-    txt(c, "T  Latihan dasar", 390, 284, 14, MINT, True)
-    txt(c, "A  Akademi", 542, 284, 14, GOLD, True)
-    for i, (label, rect) in enumerate(zip(MENU, MAIN_RECTS)):
+    ui.flags(c, g.clock)
+    panel(c, 33, 9, 226, 21, ui.CORAL, ui.COCOA)
+    txt(c, "12.0   MARITIME LEGENDS", 146, 13, 12, ui.PAPER, True)
+    title(c, 34, 35)
+    for x in (59, 232):
+        box(c, ui.COCOA, x, 174, 11, 158)
+        box(c, "#db8751", x + 2, 175, 6, 158)
+    for i, (r, k, label) in enumerate(SHORTCUTS):
+        if k == pg.K_c and not latest(g):
+            continue
+        ui.sign(c, r, label, r.collidepoint(hover), 14, ("sea", "red", "sand", "sand")[i])
+    for i, (label, r) in enumerate(zip(MENU, MAIN_RECTS)):
         focus = g.cursor == i
-        wharf.sign(c, rect, focus)
-        color = INK if focus else WHITE
-        icon(c, i, rect.x + 18, rect.y + 8, INK if focus else MINT)
-        wharf.lettering(
-            c, ("Main", "Panduan", "Tentang", "Keluar")[i], rect.x + 45, rect.y + 7, color
-        )
+        ink = ui.enamel(c, r, focus, ("sea", "sand", "sand", "red")[i])
+        icon(c, i, r.x + 17, r.y + 7, ui.PINE if not focus and i in (1, 2) else ink)
+        wharf.lettering(c, label, r.x + 46, r.y + 7, ink)
         if focus:
-            x = rect.right - 23 + int(2 * sin(g.clock * 6))
+            x = r.right - 27 + int(2 * sin(g.clock * 6))
             for j in range(5):
-                box(c, INK, x + j, rect.centery - 5 + j, 3, 2)
-                box(c, INK, x + j, rect.centery + 4 - j, 3, 2)
-    box(c, INK, 0, 328, 640, 32)
-    box(c, EDGE, 0, 328, 640, 1)
-    txt(c, "PANAH", 34, 337, 13, MINT)
-    txt(c, "Pilih", 78, 337, 13)
-    txt(c, "ENTER", 141, 337, 13, MINT)
-    txt(c, "Buka", 185, 337, 13)
-    txt(c, "O   Pengaturan", 286, 337, 13, MINT)
-    txt(c, "S   Suara " + ("mati" if g.muted else "aktif"), SOUND.centerx, 337, 13, GOLD, True)
+                box(c, ink, x + j, r.centery - 6 + j, 3, 2)
+                box(c, ink, x + j, r.centery + 3 - j, 3, 2)
+    box(c, ui.COCOA, 0, 328, 640, 32)
+    box(c, ui.BRASS, 0, 328, 640, 2)
+    txt(c, "↑ ↓  Pilih      Enter  Buka", 35, 337, 13, ui.PAPER)
+    for r, label in (
+        (SETTINGS, "O   Pengaturan"),
+        (SOUND, "S   Suara " + ("mati" if g.muted else "aktif")),
+    ):
+        txt(c, label, r.centerx, 337, 13, ui.SUN if r.collidepoint(hover) else ui.PAPER, True)
 
 
 def select(g, c):
     hints = (
-        "Ulangi eksperimen dan bandingkan metode dengan Tab.",
-        "Belajar muat dan terbang. Waktu bidik lebih panjang.",
-        "Angin menguat. Hindari burung, kabel dan tiang.",
-        "Rintangan ganda, badai dan tambahan muatan.",
+        "Bandingkan metode numerik dan amati galat.",
+        "Angin ringan dan waktu bidik lebih panjang.",
+        "Manuver lebih cepat di antara rintangan.",
+        "Badai, muatan ekstra dan dua rintangan.",
     )
-    for i, rect in enumerate(MODE_RECTS):
+    for i, r in enumerate(MODE_RECTS):
         active = i == g.cursor
-        wharf.sign(c, rect, active)
-        ink = INK if active else WHITE
+        ink = ui.enamel(c, r, active, "sand")
+        accent = ui.COCOA if active else (ui.PINE, ui.TEAL, "#97510e", ui.CORAL)[i]
         if i:
             for k in range(3):
                 box(
                     c,
-                    (INK if active else MINT) if k < i else ("#cb8a2c" if active else EDGE),
-                    rect.x + 14 + k * 6,
-                    rect.y + 30 - 5 * k,
+                    accent if k < i else "#d8ab70",
+                    r.x + 17 + k * 6,
+                    r.y + 30 - 5 * k,
                     4,
                     5 + 5 * k,
                 )
         else:
-            icon(c, 1, rect.x + 14, rect.y + 16, INK if active else MINT)
-        wharf.lettering(c, ("Rute   " if i else "") + MODES[i], 106, rect.y + 6, ink)
-        txt(c, hints[i], 106, rect.y + 25, 12, INK if active else PALE, False, False)
-        txt(c, "12 level" if i else "8 upaya", 509, rect.y + 6, 13, INK if active else MINT)
-    panel(c, 64, 296, 220, 28, STEEL, MINT)
-    txt(c, "T   Level 00   /   Latihan", 73, 302, 13, MINT)
-    txt(c, "K   Klasik", 322, 303, 13, PALE)
+            icon(c, 1, r.x + 16, r.y + 15, accent)
+        wharf.lettering(c, ("Simulasi", "Mudah", "Sedang", "Sulit")[i], 112, r.y + 7, ink)
+        txt(c, hints[i], 112, r.y + 24, 12, ink)
+        done = sum(f"{i}-{n}" in g.stars for n in range(30))
+        txt(c, f"{done}/30 level" if i else "8 upaya", 474, r.y + 8, 13, accent)
+        if i:
+            box(c, "#dbac6b", 474, r.y + 28, 81, 4)
+            box(c, accent, 474, r.y + 28, round(done * 81 / 30), 4)
+    ui.sign(c, TRAIN, "T   Latihan dasar", TRAIN.collidepoint(g.hover))
+    if g.cursor:
+        ui.sign(c, CLASSIC, "K   Klasik", CLASSIC.collidepoint(g.hover))
 
 
 def help_page(g, c):
     rows = (
         (
             "01   Persiapan",
-            ("← →", "Pilih peti sesuai order"),
+            ("← →", "Cocokkan peti"),
             ("Enter", "Muat lalu terbang"),
             ("V", "Komputer & kontrak"),
         ),
@@ -189,28 +197,28 @@ def help_page(g, c):
     )
     for i, (heading, *keys) in enumerate(rows):
         x, y = 64 + (i % 2) * 260, 76 + (i // 2) * 107
-        panel(c, x, y, 252, 99, STEEL, EDGE)
-        txt(c, heading, x + 10, y + 7, 15, GOLD)
+        panel(c, x, y, 252, 99, "#fffae6", ui.BRASS)
+        txt(c, heading, x + 10, y + 7, 15, ui.CORAL)
         for j, (key, desc) in enumerate(keys):
-            txt(c, key, x + 10, y + 32 + j * 20, 12, MINT)
-            txt(c, desc, x + 74, y + 32 + j * 20, 12, WHITE, False, False)
-    txt(c, "W Atlas   R Operasi   V Komputer   F Titipan", 64, 304, 13, WHITE)
+            txt(c, key, x + 10, y + 32 + j * 20, 12, ui.PINE)
+            txt(c, desc, x + 74, y + 32 + j * 20, 12, ui.COCOA, False, True)
+    txt(c, "W Atlas   R Operasi   V Komputer   F Titipan", 64, 304, 13, ui.COCOA)
 
 
 def about(g, c):
-    panel(c, 64, 76, 163, 209, STEEL, EDGE)
-    box(c, MINT, 89, 87, 113, 139)
+    panel(c, 64, 76, 163, 209, "#fffae6", ui.BRASS)
+    box(c, ui.PINE, 89, 87, 113, 139)
     img = portrait()
     if img is not None:
         c.blit(img, (91, 89))
     else:
         box(c, INK, 91, 89, 109, 135)
         drone(c, 145, 172, g.clock, True, 1)
-    txt(c, "Roufiel Hadi", 145, 230, 18, WHITE, True)
-    txt(c, "Pengembang", 145, 250, 12, MINT, True)
-    txt(c, "Informatika • POLBAN", 145, 266, 12, MINT, True)
-    txt(c, "Beyond the Horizon", 248, 76, 22, GOLD)
-    txt(c, "Pengiriman logistik dengan drone", 249, 104, 13, MINT)
+    txt(c, "Roufiel Hadi", 145, 230, 18, ui.COCOA, True)
+    txt(c, "Pengembang", 145, 250, 12, ui.PINE, True)
+    txt(c, "Informatika • POLBAN", 145, 266, 12, ui.PINE, True)
+    txt(c, "Maritime Legends", 248, 76, 22, ui.CORAL)
+    txt(c, "Pengiriman logistik dengan drone", 249, 104, 13, ui.PINE)
     for j, s in enumerate(
         (
             "Muat peti dan kirim ke kapal di 30",
@@ -218,9 +226,9 @@ def about(g, c):
             "ombak agar paket mendarat di zona hijau.",
         )
     ):
-        txt(c, s, 249, 128 + j * 16, 14, WHITE, False, False)
-    line(c, EDGE, 249, 185, 575, 185)
-    txt(c, "Di balik simulasi", 249, 194, 15, MINT)
+        txt(c, s, 249, 128 + j * 16, 14, ui.COCOA, False, False)
+    line(c, ui.BRASS, 249, 185, 575, 185)
+    txt(c, "Di balik simulasi", 249, 194, 15, ui.PINE)
     for j, s in enumerate(
         (
             "Biseksi mencari waktu jatuh. Euler dan RK4",
@@ -229,5 +237,5 @@ def about(g, c):
             "menaksir peluang paket masuk saat berangin.",
         )
     ):
-        txt(c, s, 249, 216 + j * 16, 13, WHITE, False, False)
-    txt(c, "KOMPUTASI NUMERIK   /   PYTHON + PYGAME", 64, 304, 12, PALE)
+        txt(c, s, 249, 216 + j * 16, 13, ui.COCOA, False, False)
+    txt(c, "KOMPUTASI NUMERIK   /   PYTHON + PYGAME", 64, 304, 12, ui.COCOA)
