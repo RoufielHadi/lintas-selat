@@ -1,25 +1,59 @@
-# Lintas Selat 15.0 — Ekspedisi Maritim
+<div align="center">
+
+# Lintas Selat 15.0 · Ekspedisi Maritim
+
+**Terbang dari Tanjung Priok ke Sydney. Antar peti ke dek bergerak dan selamatkan awak kapal di tengah badai.**
+
+<a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v15.0.0/LintasSelat.exe"><img src="docs/unduh-exe.svg" width="268" alt="Unduh EXE 15.0 untuk Windows 64-bit (18,5 MB)"></a>
+<a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v15.0.0/Lintas_Selat_150_Windows.zip"><img src="docs/unduh-zip.svg" width="268" alt="Unduh ZIP 15.0 lengkap dengan kode sumber (29,3 MB)"></a>
+
+**Windows 64-bit** · Langsung main tanpa memasang Python
+
+[Catatan rilis](https://github.com/RoufielHadi/lintas-selat/releases/tag/v15.0.0) · [Panduan pemain](docs/ekspedisi15.md) · [Laporan](docs/laporan.md) · [Model numerik](docs/metode.md)
+
+<img src="bukti/gambar/terbang15.png" width="900" alt="Drone membawa peti obat menuju kapal Aruna di Tanjung Priok">
+
+**30 pelabuhan** · **6 wilayah** · **10 bab** · **3 tingkat kesulitan**
+
+</div>
+
+## Mainkan dalam tiga langkah
+
+1. **Unduh** [EXE](https://github.com/RoufielHadi/lintas-selat/releases/download/v15.0.0/LintasSelat.exe) untuk langsung bermain. Jika memilih [ZIP](https://github.com/RoufielHadi/lintas-selat/releases/download/v15.0.0/Lintas_Selat_150_Windows.zip), ekstrak seluruh paket lalu buka `LintasSelat15/dist/LintasSelat.exe`. ZIP juga memuat kode sumber, panduan, dan hasil uji.
+2. **Pilih Main → Mudah → Tanjung Priok.** Cocokkan peti dengan pesanan menggunakan tombol panah. Tekan <kbd>Enter</kbd> untuk memuat, lalu tekan lagi setelah kait terkunci.
+3. **Terbang ke kapal.** Gunakan <kbd>↑</kbd> <kbd>↓</kbd> untuk mengatur ketinggian dan <kbd>←</kbd> <kbd>→</kbd> untuk mengatur laju. Tekan <kbd>Spasi</kbd> saat muncul **LEPAS**.
+
+## Pilih perjalananmu
+
+| Mode | Tantangan |
+| --- | --- |
+| **Ekspedisi** | Tuntaskan 259 pengiriman dan 30 operasi penutup di tiga tingkat kesulitan. Kumpulkan enam sertifikat untuk membuka **Global Rescue**. |
+| **Pengiriman** | Antar 289 peti. Pilih antara jatuh bebas, parasut, dan winch sesuai angin serta batas energi benturan. |
+| **Simulasi** | Lepas peti pada waktu yang sama, lalu bandingkan prediksi Euler dan RK4 terhadap posisi kapal. |
+
+Tekan <kbd>I</kbd> di peta untuk beralih antara Ekspedisi dan Pengiriman pada level baru. Tekan <kbd>C</kbd> di menu utama untuk melanjutkan checkpoint terakhir.
+
+<p align="center">
+  <img src="bukti/gambar/world15.png" width="48%" alt="Atlas enam wilayah dan progres bab">
+  <img src="bukti/gambar/siap2915.png" width="48%" alt="Pengarahan sebelum terbang di Sydney">
+</p>
+
+Di Benoa, kamu bisa naik melewati kawanan burung atau menekan <kbd>Y</kbd> di dermaga untuk memutar dengan biaya 9 daya. Penuhi sasaran tambahan tanpa benturan untuk mendapat **25 poin** dan hingga **9 detik bantuan** pada operasi penutup bab.
+
+## Komputasi numerik di balik permainan
+
+Tekan <kbd>V</kbd> di dermaga untuk merencanakan penerbangan. Setelah melepas peti, tekan <kbd>Tab</kbd> untuk membandingkan galat posisi relatif, waktu kontak, dan energi benturan. Gunakan <kbd>F9</kbd> untuk memantau performa.
+
+<p align="center">
+  <img src="bukti/gambar/parasut15.png" width="48%" alt="Pengiriman dengan parasut">
+  <img src="bukti/gambar/galat15.png" width="48%" alt="Perbandingan Euler, RK4, dan kontak fisik">
+</p>
 
 [![Windows CI](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml/badge.svg)](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml)
-[Build Windows di Artifacts](https://github.com/RoufielHadi/lintas-selat/actions/workflows/test.yml) · [Proposal](docs/proposal.md) · [Laporan](docs/laporan.md) · [Model dan arsitektur](docs/metode.md) · [Lisensi MIT](LICENSE)
+[150 tes otomatis](bukti/data/pengujian150.txt) · [Uji konvergensi](bukti/data/ekspedisi150.csv) · [Proposal](docs/proposal.md) · [Lisensi MIT](LICENSE)
 
-Pilih alat, muat peti, hindari rintangan dan jaga agar paket tiba dalam keadaan utuh. Di 30 pelabuhan dan tiga tingkat kesulitan, Ekspedisi memuat 259 pengiriman dan 30 operasi penutup. Mode Pengiriman mempertahankan 289 peti. Simulation dan Adventure Klasik tetap tersedia untuk praktikum.
-
-![Latihan di Tanjung Priok](bukti/gambar/nusantara.gif)
-
-## Mulai ekspedisi
-
-Jalankan **dist/LintasSelat.exe** atau **python game.py**. Pilih **Main → Mudah → Tanjung Priok**. Di peta, **I** memilih Ekspedisi atau Pengiriman untuk level baru. Checkpoint yang sudah ada melanjutkan aturan aslinya. **C** di menu melanjutkan checkpoint terakhir.
-
-![Terbang di Priok](bukti/gambar/terbang15.png)
-
-- Pilih peti dengan panah, Enter untuk memuat dan Enter lagi untuk terbang. Gunakan ↑ ↓ untuk tinggi dan ← → untuk laju. Tekan Spasi saat petunjuk berubah menjadi LEPAS.
-- **Y** di dermaga menawarkan jalur memutar jika ada rintangan. Biayanya 9 daya saat berangkat. Tekan lagi untuk kembali ke jalur langsung.
-- Baca sasaran +25 di dermaga. Berhasil tanpa benturan memberi tambahan 3 detik untuk operasi bab, maksimum 9 detik dari tiga pengiriman unik per bab dan tingkat.
-- Setiap pelabuhan ketiga mengakhiri bab dengan operasi. Jika waktu habis, Enter mencoba operasi lagi. **W** membuka Atlas. Enam sertifikat membuka Global Rescue.
-- **F9** menampilkan FPS, persentil 95 jeda antar-frame dan waktu pemrosesan pelepasan. **Tab** setelah pelepasan memperlihatkan galat numerik.
-
-[Panduan 15.0 dan hasil pengujian](docs/ekspedisi15.md) · [Atlas](bukti/gambar/world15.png) · [Operasi Belawan](bukti/gambar/operasi15.png)
+<details>
+<summary><strong>Panduan lengkap misi, kendali, dan servis</strong></summary>
 
 ## Kontrak dan servis
 
@@ -35,7 +69,7 @@ Jalankan **dist/LintasSelat.exe** atau **python game.py**. Pilih **Main → Muda
 
 **W** membuka Atlas Dunia. Gunakan panah dan Enter atau pilih wilayah dengan mouse. Di peta, **Z** memperbesar lokasi dan **R** menjalankan operasi di pelabuhan terbuka. **C** di menu melanjutkan checkpoint terakhir jika ada. Tekan **A** untuk enam latihan.
 
-![Atlas dunia](bukti/gambar/world12.png)
+![Atlas dunia](bukti/gambar/world15.png)
 
 Setiap pelabuhan menyediakan satu operasi di luar kampanye. Kendalikan drone dengan panah kiri dan kanan, atau klik posisi yang diinginkan. **Spasi** menurunkan kait atau memulai pendaratan. Mudah mengikuti kapal. Sedang membutuhkan kunci dalam 72 piksel. Tekan Spasi lagi saat diminta untuk melepas kait. Sulit membutuhkan aktivasi dalam 32 piksel dan koreksi manual. Bidik penanda kuning yang memproyeksikan dek 0,7 detik ke depan. Jaga selisih kecepatan tetap kecil. **X** membatalkan pendekatan. Aktifkan Auto lepas di Pengaturan untuk bantuan penuh. P menjeda. Selesaikan final di enam wilayah pada tingkat mana pun untuk membuka **W → F**. Global Rescue melintasi Labuan Bajo, Cape Town dan Sydney.
 
@@ -138,9 +172,9 @@ Peluang di komputer berasal dari skenario angin sintetis dengan penerbangan data
 
 
 
-## Instalasi
+## Menjalankan kode sumber
 
-Jalankan dist/LintasSelat.exe dari paket lokal 15.0. Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
+Untuk efek suara tambahan lihat [panduan WAV](assets/sound/README.md). Untuk menjalankan kode sumber gunakan Python 3.13 dan Pygame 2.6.1 dari folder proyek.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -174,6 +208,11 @@ Pilih **Main → Mudah, Sedang atau Sulit → level**. Gunakan panah dan Enter a
 ![Parasut terbuka](bukti/gambar/alat1.png)
 
 [Petunjuk dan skor](docs/kampanye.md) · [117 kiriman](bukti/data/nusantara.csv) · [Uji reaksi](bukti/data/reaksi.csv) · [Perbandingan alat](bukti/data/metode4.csv) · [Daya](bukti/data/daya.csv) · [Regresi](bukti/data/regresi.csv) · [Uji hambatan](bukti/data/hambatan.csv)
+
+</details>
+
+<details>
+<summary><strong>Praktikum, Adventure Klasik, dan contoh eksperimen</strong></summary>
 
 ## Praktikum dan Adventure Klasik
 
@@ -226,6 +265,11 @@ Dari Main pilih Simulation. Tekan R sebelum setiap percobaan. Di Teluk Pagi, D m
 
 Pada waktu lepas yang identik, prediksi dapat berubah sementara skor tetap konsisten. Tombol C lalu D memperagakan pengaruh fisik parasut pada waktu lepas yang sama. Gunakan Enter untuk memainkan sendiri dan ikuti zona hijau.
 
+</details>
+
+<details>
+<summary><strong>Pengujian dan pembuatan EXE Windows</strong></summary>
+
 ## Pengujian dan distribusi
 
 Jalankan `python uji.py` untuk 150 tes tanpa jendela. Tes memperbarui log, tangkapan layar dan tabel CSV dalam bukti/. Gunakan `python uji_interaktif.py` untuk menggabungkan simulasi, gambar dan mixer audio di 30 pelabuhan, `python uji_visual.py` untuk mengukur pergeseran kamera dan tumpang tindih, serta `python uji_prioritas.py` untuk 180 misi prioritas. Jalankan `python uji_operasi.py` untuk 360 simulasi pada empat frekuensi, `python uji_global.py` untuk navigasi dan `python uji_kontrak.py --global` untuk 450 kombinasi. Tanpa opsi --global, simulasi kontrak terbatas pada 180 kombinasi Indonesia. Nama CSV kontrak60 dan solver60 dipertahankan agar tautan lama tetap berlaku. GitHub Actions juga memeriksa kode dengan Ruff dan menjalankan demo EXE tanpa jendela.
@@ -240,3 +284,5 @@ Berkas Windows ada di dist/. Grafis permainan dan audio dibuat melalui kode. Fot
 [Hasil](bukti/data/hasil.csv) · [Model fisika](bukti/data/fisika.csv) · [Konvergensi](bukti/data/konvergensi.csv) · [Interpolasi](bukti/data/interpolasi.csv) · [Risiko](bukti/data/risiko.csv) · [Optimasi](bukti/data/optimasi.csv) · [Log](bukti/data/pengujian.txt)
 
 [Audit gameplay dan pengujian waktu reaksi](docs/audit-gameplay.md)
+
+</details>
