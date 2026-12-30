@@ -1,15 +1,15 @@
 <div align="center">
 
-# Lintas Selat 15.0 · Ekspedisi Maritim
+# Lintas Selat 15.1 · Ekspedisi Maritim
 
 **Terbang dari Tanjung Priok ke Sydney. Antar peti ke dek bergerak dan selamatkan awak kapal di tengah badai.**
 
-<a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v15.0.0/LintasSelat.exe"><img src="docs/unduh-exe.svg" width="268" alt="Unduh EXE 15.0 untuk Windows 64-bit (18,5 MB)"></a>
-<a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v15.0.0/Lintas_Selat_150_Windows.zip"><img src="docs/unduh-zip.svg" width="268" alt="Unduh ZIP 15.0 lengkap dengan kode sumber (29,3 MB)"></a>
+<a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v15.1.0/LintasSelat.exe"><img src="docs/unduh-exe.svg" width="268" alt="Unduh EXE 15.1 untuk Windows 64-bit (18,5 MB)"></a>
+<a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v15.1.0/Lintas_Selat_151_Windows.zip"><img src="docs/unduh-zip.svg" width="268" alt="Unduh ZIP 15.1 lengkap dengan kode sumber (29,4 MB)"></a>
 
 **Windows 64-bit** · Langsung main tanpa memasang Python
 
-[Catatan rilis](https://github.com/RoufielHadi/lintas-selat/releases/tag/v15.0.0) · [Panduan pemain](docs/ekspedisi15.md) · [Laporan](docs/laporan.md) · [Model numerik](docs/metode.md)
+[Catatan rilis](https://github.com/RoufielHadi/lintas-selat/releases/tag/v15.1.0) · [Panduan pemain](docs/ekspedisi15.md) · [Laporan](docs/laporan.md) · [Model numerik](docs/metode.md)
 
 <img src="bukti/gambar/terbang15.png" width="900" alt="Drone membawa peti obat menuju kapal Aruna di Tanjung Priok">
 
@@ -17,15 +17,15 @@
 
 </div>
 
-## Pembaruan kode sumber 15.1
+## Yang baru di 15.1
 
-Cabang utama memperbaiki kontak di tepi kapal, acuan galat angin dan integrasi daya. Jalankan `python game.py` setelah memasang dependensi untuk mencoba perubahan ini. Tombol unduhan di atas tetap mengarah ke rilis Windows 15.0.
+Peti yang menyentuh tepi kabin kini terdeteksi lebih akurat. Perhitungan baterai mengikuti perubahan angin selama penerbangan. Tekan **Tab** setelah melepas peti untuk membandingkan galat posisi memanjang dan lateral, waktu, serta energi benturan.
 
 [Hasil eksperimen dan grafik](docs/verifikasi151.md) · [Data CSV](bukti/data/numerik) · [Proposal](docs/proposal.md)
 
 ## Mainkan dalam tiga langkah
 
-1. **Unduh** [EXE](https://github.com/RoufielHadi/lintas-selat/releases/download/v15.0.0/LintasSelat.exe) untuk langsung bermain. Jika memilih [ZIP](https://github.com/RoufielHadi/lintas-selat/releases/download/v15.0.0/Lintas_Selat_150_Windows.zip), ekstrak seluruh paket lalu buka `LintasSelat15/dist/LintasSelat.exe`. ZIP juga memuat kode sumber, panduan, dan hasil uji.
+1. **Unduh** [EXE](https://github.com/RoufielHadi/lintas-selat/releases/download/v15.1.0/LintasSelat.exe) untuk langsung bermain. Jika memilih [ZIP](https://github.com/RoufielHadi/lintas-selat/releases/download/v15.1.0/Lintas_Selat_151_Windows.zip), ekstrak seluruh paket lalu buka `LintasSelat15/dist/LintasSelat.exe`. ZIP juga memuat kode sumber, panduan, dan hasil uji.
 2. **Pilih Main → Mudah → Tanjung Priok.** Cocokkan peti dengan pesanan menggunakan tombol panah. Tekan <kbd>Enter</kbd> untuk memuat, lalu tekan lagi setelah kait terkunci.
 3. **Terbang ke kapal.** Gunakan <kbd>↑</kbd> <kbd>↓</kbd> untuk mengatur ketinggian dan <kbd>←</kbd> <kbd>→</kbd> untuk mengatur laju. Tekan <kbd>Spasi</kbd> saat muncul **LEPAS**.
 
@@ -160,7 +160,7 @@ Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memi
 
 ![Lab](bukti/gambar/lab6.png)
 
-## Penerbangan pertama di versi 15.0
+## Penerbangan pertama di versi 15.1
 
 Pilih Main → Mudah → Tanjung Priok. Tekan **V** di dermaga untuk membuka Flight Computer. Pilih kontrak dengan ← →, atur tinggi dengan ↑ ↓ dan laju dengan A/D. Gunakan C untuk alat, N untuk 32 atau 64 sampel, M dan H untuk tantangan metode serta langkah. Enter menerapkan pilihan dan Esc membatalkannya. Pengaturan diterapkan sebelum terbang. Kontrak terkunci sejak lepas landas pertama hingga level berakhir.
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="268" height="66" viewBox="0 0 268 66">
-  <title>Unduh EXE 15.0 — Windows 64-bit · 18,5 MB</title>
+  <title>Unduh EXE 15.1 — Windows 64-bit · 18,5 MB</title>
   <path fill="#b56b27" d="M6 0h256v4h6v56h-6v6H6v-6H0V4h6z"/>
   <path fill="#ffcb47" d="M6 2h256v4h4v48h-4v5H6v-5H2V6h4z"/>
   <path stroke="#fff" opacity=".45" stroke-width="2" d="M9 5h250"/>
@@ -7,7 +7,7 @@
     <path d="M26 15h6v13h7L29 39 19 28h7zM15 38h4v5h20v-5h4v9H15z"/>
     <path opacity=".3" d="M57 13h1v35h-1z"/>
     <g font-family="Arial,Helvetica,sans-serif">
-      <text x="72" y="29" font-size="18" font-weight="bold">Unduh EXE</text>
+      <text x="72" y="29" font-size="18" font-weight="bold">Unduh EXE 15.1</text>
       <text x="72" y="47" font-size="13">Windows 64-bit · 18,5 MB</text>
     </g>
   </g>
