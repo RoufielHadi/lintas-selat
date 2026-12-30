@@ -77,6 +77,7 @@ def backdrop(g, c):
 
 
 SHORTCUTS = (
+    (pg.Rect(307, 195, 298, 34), pg.K_l, "L   Laboratorium numerik"),
     (pg.Rect(307, 237, 167, 31), pg.K_w, "W   Atlas dunia"),
     (pg.Rect(480, 237, 125, 31), pg.K_c, "C   Lanjut"),
     (pg.Rect(307, 273, 167, 40), pg.K_t, "T   Latihan dasar"),
@@ -112,7 +113,7 @@ def menu(g, c):
     for i, (r, k, label) in enumerate(SHORTCUTS):
         if k == pg.K_c and not latest(g):
             continue
-        ui.sign(c, r, label, r.collidepoint(hover), 14, ("sea", "red", "sand", "sand")[i])
+        ui.sign(c, r, label, r.collidepoint(hover), 14, ("sand", "sea", "red", "sand", "sand")[i])
     for i, (label, r) in enumerate(zip(MENU, MAIN_RECTS)):
         focus = g.cursor == i
         ink = ui.enamel(c, r, focus, ("sea", "sand", "sand", "red")[i])

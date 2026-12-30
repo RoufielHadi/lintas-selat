@@ -162,6 +162,18 @@ class Game(Voyage):
         self.mode = "drop"
 
     def key(self, k):
+        if self.mode == "lab":
+            if k == pg.K_ESCAPE:
+                self.mode = "menu"
+                self.lab = None
+                return
+            return self.lab.key(k)
+        if self.mode == "menu" and not self.overlay and k == pg.K_l:
+            from .lab import Lab
+
+            self.lab = Lab()
+            self.mode = "lab"
+            return
         if getattr(self, "drop_job", None):
             if k in (pg.K_p, pg.K_ESCAPE):
                 self.after_release = k
@@ -296,6 +308,14 @@ class Game(Voyage):
                     self.mode = "menu"
 
     def mouse(self, x, y, click):
+        if self.mode == "lab":
+            from .lab import BACK as LAB_BACK
+
+            if click:
+                if LAB_BACK.collidepoint(x, y):
+                    return self.key(pg.K_ESCAPE)
+                return self.lab.click(x, y)
+            return
         from . import lesson
         from .menus import CLASSIC, SETTINGS, SHORTCUTS, TRAIN
 
@@ -469,6 +489,8 @@ class Game(Voyage):
             self.prediction = simulate(self.live, self.wind, self.weather, self.elapsed, self.x)
 
     def update(self, dt):
+        if self.mode == "lab":
+            return self.lab.update(dt)
         delivery.poll_analysis(self)
         job = getattr(self, "drop_job", None)
         if job:
@@ -600,6 +622,8 @@ class Game(Voyage):
         return probability(self.flight.offset(self.route, self.elapsed), self.samples)
 
     def draw(self, c):
+        if self.mode == "lab":
+            return self.lab.draw(c)
         if self.mode in ("world", "rescue"):
             return horizon.draw(self, c)
         if self.mode == "academy":
