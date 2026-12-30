@@ -117,11 +117,11 @@ def comparison(g, c):
         12,
     )
     if g.mission and getattr(g, "metrics", None):
-        for j, (dx, dt, de) in enumerate(g.metrics):
+        for j, (dx, dt, de, dz) in enumerate(g.metrics):
             label = ("Euler", "RK4")[j]
             txt(
                 c,
-                f"{label:5}  Δdek {dx:.1e} m    Δt {dt:.1e} s    ΔE {de:.1e} J",
+                f"{label:5}  Δx {dx:.1e} m  Δz {dz:.1e} m  Δt {dt:.1e} s  ΔE {de:.1e} J",
                 70,
                 233 + 16 * j,
                 11,

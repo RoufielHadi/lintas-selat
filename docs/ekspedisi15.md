@@ -4,6 +4,10 @@ Buka **dist/LintasSelat.exe** di Windows atau jalankan **python game.py** dari f
 
 ![Peta](../bukti/gambar/peta15.png)
 
+## Perubahan kode sumber 15.1
+
+Tekan Tab sesudah melepas peti. Δx mengukur selisih posisi memanjang relatif kapal dan Δz mengukur selisih lateral. Δt dan ΔE menunjukkan selisih waktu dan energi benturan nominal. Lihat [Verifikasi numerik 15.1](verifikasi151.md). Gambar dan tabel perjalanan 15.0 di bawah merupakan arsip pengujian versi rilis.
+
 ## Perjalanan dan keputusan
 
 Pada penerbangan pertama tunggu tanda LEPAS. Di Priok kedua ada kapal tunda. Naik dulu atau rem sebelum 20 m. Di Benoa, pilih apakah menghindari burung dengan kendali ketinggian atau memutar. Selesaikan pendekatan pertama di Belawan dengan menyamakan posisi dan kecepatan drone terhadap kapal.

@@ -1,4 +1,6 @@
-# Laporan • Lintas Selat 15.0 — Ekspedisi Maritim
+# Laporan • Lintas Selat 15.1 — Ekspedisi Maritim
+
+[Verifikasi numerik 15.1](verifikasi151.md) memuat hasil terbaru untuk enam modul dan merupakan bagian dari laporan ini. [Data eksperimen](../bukti/data/numerik) dapat dibuat ulang dengan `python uji_numerik.py`. Gunakan bagian tersebut untuk menilai kode 15.1.
 
 [Adendum versi 15.0](ekspedisi15.md) memuat perubahan kampanye, algoritma dan hasil uji terbaru. Bagian berikut mempertahankan eksperimen versi 13.0 sebagai pembanding untuk mode Pengiriman.
 
@@ -303,10 +305,13 @@ Untuk terbang datar konstan, laju konsumsi P = 1,48 + 0,010v² + 0,00032|v|³ + 
 
 Setiap sublangkah Game.pilot memakai dua laju mendatar. Pada penerbangan biasa, tanjakan, kendali, hembusan dan kerusakan juga memengaruhi beban. Uji terkontrol ini menonaktifkan hembusan.
 
-lintas/gameplay.py   /   baris 443–446
+Implementasi 15.1 pada lintas/gameplay.py, Game.pilot
 
 ```python
-draw = d * (power(u) + power(v)) / 2 * (1 + 0.3 * wear)
+begin = self.elapsed - dt
+p0 = power(v, initial_climb, begin)
+p1 = power(u, climb, begin + d)
+draw = d * (p0 + p1) / 2 * (1 + 0.3 * wear)
 if self.mission.index == 8:
     draw *= 1.27
 from .ports import thermal_step

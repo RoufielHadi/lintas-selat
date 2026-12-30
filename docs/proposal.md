@@ -1,4 +1,4 @@
-# Proposal • Lintas Selat 13.0 — Ports of the World
+# Proposal • Lintas Selat 15.1 — Ekspedisi Maritim
 
 Proyek individu. [Panduan dan demo](../README.md)
 
@@ -88,7 +88,15 @@ Minimalkan J(r) = d(r)² dengan d = Vr + x(T) − S(r + T). Pada ruas berkecepat
 
 Untuk terbang datar konstan, laju konsumsi P = 1,48 + 0,010v² + 0,00032|v|³ + 0,5m unit/s. v adalah laju relatif terhadap angin dalam m/s dan m massa peti dalam kg. Hitung E ≈ Σ Δt(Pᵢ + Pᵢ₊₁)/2.
 
-### Penerapan pada kampanye 13.0
+### Rancangan eksperimen 15.1
+
+Modul 3 memakai Simulasi Teluk Pagi. Ubah hanya toleransi biseksi dari 0,25 ke 0,001 s dan 0,00001 s. Hipotesisnya, batas galat waktu mengecil dan prediksi dapat berpindah melewati radius 1,5 m. Catat residu tinggi, jumlah pembelahan dan keputusan bidik.
+
+Modul 7 memakai Ekspedisi Priok tanpa angin. Ukur x dan y pada detik pertama terhadap solusi analitik. Bagi dua h dari 0,25 hingga 0,015625 s. Hipotesisnya, galat Euler turun sekitar dua kali dan RK4 sekitar 16 kali. Terima orde teramati dalam 0,05 dari teori pada pasangan terakhir.
+
+Periksa pula tepi kabin, angin berubah dan konsumsi daya. Lihat [Verifikasi numerik 15.1](verifikasi151.md) untuk hasil serta batas interpretasi.
+
+### Skenario pembanding dari kampanye 13.0
 
 Di komputer penerbangan, pemain membandingkan biaya Euler dan RK4 terhadap acuan RK4 dengan h = 0,005 s. Satu langkah Euler memerlukan satu evaluasi turunan dan RK4 memerlukan empat. Pilih langkah terbesar yang memenuhi ambang galat dan anggaran kontrak.
 

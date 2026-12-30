@@ -17,6 +17,12 @@
 
 </div>
 
+## Pembaruan kode sumber 15.1
+
+Cabang utama memperbaiki kontak di tepi kapal, acuan galat angin dan integrasi daya. Jalankan `python game.py` setelah memasang dependensi untuk mencoba perubahan ini. Tombol unduhan di atas tetap mengarah ke rilis Windows 15.0.
+
+[Hasil eksperimen dan grafik](docs/verifikasi151.md) · [Data CSV](bukti/data/numerik) · [Proposal](docs/proposal.md)
+
 ## Mainkan dalam tiga langkah
 
 1. **Unduh** [EXE](https://github.com/RoufielHadi/lintas-selat/releases/download/v15.0.0/LintasSelat.exe) untuk langsung bermain. Jika memilih [ZIP](https://github.com/RoufielHadi/lintas-selat/releases/download/v15.0.0/Lintas_Selat_150_Windows.zip), ekstrak seluruh paket lalu buka `LintasSelat15/dist/LintasSelat.exe`. ZIP juga memuat kode sumber, panduan, dan hasil uji.

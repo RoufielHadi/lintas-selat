@@ -420,7 +420,7 @@ class Game(Voyage):
                 u = max(6, min(18, u + d * expedition.wind_accel(self, v, t)))
                 expedition.swing(self, (u - v) / d, v, t, d)
             self.x += (v + u) * d / 2
-            climb = self.live.climb
+            initial_climb = climb = self.live.climb
             acc, rate = (14, 4.5) if self.mission else (8, 3)
             acc *= (1 - 0.4 * wear) * ((1, 1.22, 0.84)[self.airframe] if self.mission else 1)
             climb += max(-acc * d, min(acc * d, rate * self.lift - climb))
@@ -442,16 +442,19 @@ class Game(Voyage):
             )
             if self.mission:
                 # Integrasi trapesium untuk daya dengan muatan dan angin depan.
-                def power(speed):
+                def power(speed, vertical, moment):
                     return delivery.power(
                         speed,
                         self.cfg.mass,
-                        self.wind + self.weather.breeze(self.elapsed),
-                        climb,
+                        self.wind + self.weather.breeze(moment),
+                        vertical,
                         self.throttle,
                     )
 
-                draw = d * (power(u) + power(v)) / 2 * (1 + 0.3 * wear)
+                begin = self.elapsed - dt
+                p0 = power(v, initial_climb, begin)
+                p1 = power(u, climb, begin + d)
+                draw = d * (p0 + p1) / 2 * (1 + 0.3 * wear)
                 if self.mission.index == 8:
                     draw *= 1.27
                 from .ports import thermal_step

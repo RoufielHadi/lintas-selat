@@ -556,7 +556,7 @@ def draw(g, c):
         )
         txt(
             c,
-            "h (s)          Galat (m)           Galat 0 sampai 1 m             Evaluasi",
+            "h (s)          Galat x (m)         Galat 0 sampai 1 m             Evaluasi",
             26,
             95,
             12,
@@ -664,7 +664,7 @@ def draw(g, c):
     txt(c, "I  Mode pilot", 505, 321, 13, MINT)
     txt(
         c,
-        f"{g.solver}   h {STEPS[g.step_index]:g} s   Galat < {ops.tolerance(g):.4f} m   Maks {(480, 320, 520, 900, 720)[g.contract]} evaluasi",
+        f"{g.solver}   h {STEPS[g.step_index]:g} s   Galat x < {ops.tolerance(g):.4f} m   Maks {(480, 320, 520, 900, 720)[g.contract]} evaluasi",
         20,
         321,
         12,

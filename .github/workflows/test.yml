@@ -16,8 +16,9 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install -r requirements.txt pyinstaller==6.12.0 ruff
       - run: ruff check game.py uji.py uji_kontrak.py uji_indikator.py uji_titipan.py uji_nusantara.py uji_global.py uji_operasi.py uji_visual.py uji_interaktif.py uji_prioritas.py lintas tests
-      - run: ruff check uji_ekspedisi.py uji_batas.py uji_gerak.py
+      - run: ruff check uji_ekspedisi.py uji_batas.py uji_gerak.py uji_numerik.py
       - run: python uji.py
+      - run: python uji_numerik.py
       - run: python uji_batas.py
       - run: python game.py --check-expedition
       - run: python uji_nusantara.py

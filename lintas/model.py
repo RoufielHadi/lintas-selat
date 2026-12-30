@@ -188,7 +188,7 @@ class Flight:
 
     @property
     def error(self):
-        if self.weather.swing:
+        if self.weather.swing or self.weather.front:
             ref = horizontal(
                 replace(self.config, method="RK4", h=0.001),
                 self.wind,

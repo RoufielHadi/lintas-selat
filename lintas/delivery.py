@@ -183,12 +183,47 @@ def elevation(g, ship, t, d=0, z=0):
     return g.weather.deck(phase) + sin(pitch) * d + sin(roll) * z
 
 
+HALF_WIDTHS = (0.18, 0.25, 0.22, 0.24, 0.19, 0.14, 0.26)
+
+
+def edge_samples(g, path, j):
+    """Sampel kedua sisi batas kapal sebelum mencari akar tinggi per permukaan."""
+    lo, hi = j * path.h, (j + 1) * path.h
+    half = HALF_WIDTHS[g.cargo]
+    length, width = 11.6 - half, 2.2 - half
+    edges = (-length, -10.9 - half, -6 + half, 6.3 - half, 10.5 + half, length)
+    cuts = set()
+    for ship in range(1 + int(g.convoy)):
+
+        def relative(t, state):
+            moment = path.release + t
+            cx, cz, _ = station(g, ship, moment)
+            return (path.origin + state[0] - cx) * heading(g, ship, moment), state[4] - cz
+
+        left = relative(lo, path.states[j])
+        right = relative(hi, path.states[j + 1])
+        for axis, limits in enumerate((edges, (-width, width))):
+            low, high = sorted((left[axis], right[axis]))
+            for edge in limits:
+                if not low <= edge <= high or low == high:
+                    continue
+                a, b = lo, hi
+                for _ in range(36):
+                    m = (a + b) / 2
+                    if (relative(m, path.sample(m))[axis] < edge) == (left[axis] < right[axis]):
+                        a = m
+                    else:
+                        b = m
+                cuts.update((a, b))
+    return sorted(cuts)
+
+
 def contact_at(g, x, z, t):
     for ship in range(1 + int(g.convoy)):
         cx, cz, _ = station(g, ship, t)
         d = x - cx
         # Setengah lebar peti (m). Pusat alas harus memiliki dukungan penuh.
-        half = (0.18, 0.25, 0.22, 0.24, 0.19, 0.14, 0.26)[g.cargo]
+        half = HALF_WIDTHS[g.cargo]
         if abs(d) + half > 11.6 or abs(z - cz) + half > 2.2:
             continue
         y = elevation(g, ship, t, d, z - cz)
@@ -287,12 +322,22 @@ def trace(g, method="RK4", h=0.06, physical=False, *, _reuse=None):
             state = next_state(state, j * h)
             s = world((j + 1) * h, state)
             states.append(s)
-        if gap((j + 1) * h, s)[0] <= 0:
+        lo, hi = j * h, (j + 1) * h
+        if physical:
+            for cut in edge_samples(g, p, j):
+                if gap(cut, p.sample(cut))[0] <= 0:
+                    hi = cut
+                    break
+                lo = cut
+            else:
+                if gap(hi, s)[0] > 0:
+                    continue
+            break
+        if gap(hi, s)[0] <= 0:
             break
     else:
         raise ValueError("Kontak tidak ditemukan")
     del states[j + 2 :]
-    lo, hi = j * h, (j + 1) * h
     for _ in range(22):
         mid = (lo + hi) / 2
         if gap(mid, p.sample(mid))[0] > 0:
@@ -333,6 +378,7 @@ def analysis_data(g):
             abs(q.offset(g.route, g.release) - reference.offset(g.route, g.release)),
             abs(q.t - reference.t),
             abs(q.energy - reference.energy),
+            abs(q.lateral - reference.lateral),
         )
         for q in g.chart
     ]

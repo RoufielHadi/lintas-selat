@@ -1,5 +1,9 @@
 # Model pengiriman dan arsitektur
 
+## Perubahan 15.1
+
+[Verifikasi numerik 15.1](verifikasi151.md) membahas tujuh tabel percobaan. Dalam `delivery.trace`, deteksi fisik memeriksa kedua sisi batas longitudinal dan lateral sebelum biseksi waktu. Dalam `model.Flight.error`, angin front atau swing mengaktifkan pembanding RK4 dengan h = 0,001 s. Dalam `Game.pilot`, kedua ujung trapesium mengevaluasi angin dan laju vertikal sesuai waktu masing-masing.
+
 ## Perubahan 15.0
 
 Lihat [uji konvergensi, interpolasi Hermite, ayunan dan energi](ekspedisi15.md#model-dan-pengujian). Eksperimen lama dipertahankan sebagai acuan.
