@@ -1,0 +1,46 @@
+"""Grafik dan tabel percobaan lanjutan."""
+from math import isfinite
+import pygame as pg
+from .art import WHITE,MINT,GOLD,RED,txt,line,box
+
+BLUE="#82c5ff"
+DIM="#accbd2"
+COLORS=(GOLD,MINT,BLUE,RED)
+
+def plot(c,title,series,marks=(),fill=False):
+    """Kurva memakai rentang dan skala bersama."""
+    txt(c,title,191,80,12,WHITE)
+    points=[pt for _,data in series for pt in data]
+    xs,ys=zip(*points)
+    xmin,xmax=min(xs),max(xs)
+    ymin,ymax=min(ys),max(ys)
+    if fill:ymin=min(0,ymin)
+    def loc(x,y):
+        return round(256+350*(x-xmin)/max(1e-12,xmax-xmin)),round(180-78*(y-ymin)/max(1e-12,ymax-ymin))
+    for i in range(3):
+        y=ymin+(ymax-ymin)*i/2
+        _,v=loc(xmin,y)
+        line(c,"#325366",256,v,606,v)
+        txt(c,f"{y:.3g}",190,v-6,11,DIM)
+    for x in [xmin,(xmin+xmax)/2,xmax]:
+        txt(c,f"{x:.3g}",loc(x,ymin)[0],184,11,DIM,True)
+    if ymin<0<ymax:
+        pg.draw.line(c,DIM,loc(xmin,0),loc(xmax,0))
+    for color,data in series:
+        pts=[loc(x,y) for x,y in data if isfinite(y)]
+        if len(pts)>1:pg.draw.aalines(c,color,False,pts)
+        for pt in pts if len(pts)<=16 else []:pg.draw.circle(c,color,pt,2)
+    for x,y,color in marks:
+        pg.draw.circle(c,color,loc(x,y),4,1)
+
+def row(c,i,text,color):
+    txt(c,text,191,201+i*22,12,color)
+
+def root_view(c,e):
+    from .model import height
+    points=[(i/20,height(i/20,e.settings.altitude)) for i in range(121)]
+    plot(c,"f(t) dalam m   /   waktu (s)   •   target |f| ≤ ε",[(WHITE,points)],[(data[-1][2],0,color) for (_,data),color in zip(e.roots,COLORS)])
+    for i,(name,data) in enumerate(e.roots):
+        _,_,x,r=data[-1]
+        row(c,i,f"{name:12} n={len(data):2}   T={x:.7f} s   f={r:+.2e} m",COLORS[i])
+    return "Semua metode memakai batas residu (m). D untuk tabel iterasi."

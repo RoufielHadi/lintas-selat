@@ -5,6 +5,7 @@ from math import log10
 
 import pygame as pg
 
+from . import bench
 from . import model as m
 from .art import GOLD, MINT, RED, WHITE, box, line, panel, txt
 from .experiment import Experiment, Settings
@@ -14,9 +15,10 @@ CARD = "#103246"
 GRID = "#265267"
 DIM = "#accbd2"
 BLUE = "#82c5ff"
-TABS = ("Lintasan", "Biseksi", "Galat", "Adaptif", "Risiko")
+TABS = ("Lintasan", "Biseksi", "Galat", "Adaptif", "Risiko", "Akar")
 NEWTON = pg.Rect(13, 233, 157, 28)
 FIELDS = {
+    "root_tol":("Residu ε (m)",(.1,.01,.001,1e-4,1e-5,1e-6)),
     "samples": ("Jumlah sampel", (32, 64, 128, 256, 512, 1024, 2048, 4096)),
     "seed": ("Benih", (42, 73, 101, 150, 321)),
     "drag": ("Redaman k (1/s)", (0.2, 1.0, 2.0, 4.0, 5.0, 6.0, 8.0)),
@@ -33,6 +35,7 @@ ROWS = (
     ("h", "wind"),
     ("h", "drag", "adaptive_tol", "wind"),
     ("release", "wind", "samples", "seed"),
+    ("root_tol","altitude"),
 )
 EXPORT = pg.Rect(354, 6, 84, 24)
 GOAL = pg.Rect(264, 6, 83, 24)
@@ -47,7 +50,7 @@ def button(c, r, name, active=False):
 
 
 def tab_rect(i):
-    return pg.Rect(12 + 124 * i, 37, 120, 28)
+    return pg.Rect(10 + 62 * i, 35, 60, 33)
 
 
 def grid(c):
@@ -109,7 +112,9 @@ class Lab:
             self.goals = not self.goals
         elif k == pg.K_TAB:
             self.select(self.page + 1)
-        elif pg.K_1 <= k < pg.K_1 + len(TABS):
+        elif k==pg.K_0 and len(TABS)==10:
+            self.select(9)
+        elif pg.K_1 <= k <= min(pg.K_9, pg.K_1 + len(TABS)-1):
             self.select(k - pg.K_1)
         elif k in (pg.K_UP, pg.K_DOWN):
             self.row = (self.row + (1 if k == pg.K_DOWN else -1)) % len(ROWS[self.page])
@@ -171,7 +176,11 @@ class Lab:
         else:
             txt(c, f"h = {self.e.settings.h:g} s", 493, 11, 12, MINT, True)
         for i, name in enumerate(TABS):
-            button(c, tab_rect(i), f"{i + 1}  {name}", i == self.page)
+            r=tab_rect(i)
+            active=i==self.page
+            panel(c,*r,MINT if active else CARD,MINT if active else GRID)
+            txt(c,(i+1)%10,r.centerx,36,10,BG if active else DIM,True)
+            txt(c,name,r.centerx,49,11,BG if active else WHITE,True)
         for i, key in enumerate(ROWS[self.page]):
             y = 74 + 38 * i
             active = i == self.row
@@ -183,7 +192,7 @@ class Lab:
                 txt(c, label, x, y + 9, 15, MINT if active else DIM, True)
         button(c, RESET, "R   Atur ulang")
         panel(c, 180, 74, 448, 220, CARD, GRID)
-        hint = (self.trajectory, self.bisection, self.errors, self.adaptive, self.risk)[self.page](
+        hint = (self.trajectory, self.bisection, self.errors, self.adaptive, self.risk, self.roots)[self.page](
             c
         )
         ink = GOLD
@@ -200,6 +209,7 @@ class Lab:
             "p  Orde teramati",
             "Merah  Ditolak",
             "N  Pakai Newton",
+            "D  Iterasi",
         )[self.page]
         txt(c, "Tab  Halaman    ↑↓  Pilih    ←→  Ubah    R  Reset    " + extra, 14, 335, 12, DIM)
 
@@ -392,8 +402,12 @@ class Lab:
         )
         return "Gangguan seragam ±2 m/s. N meminimalkan d² pada angin nominal."
 
+    def roots(self,c):return bench.root_view(c,self.e)
+
     def goal(self):
         e = self.e
+        if self.page==5:
+            return "Capai residu ≤ 0,0001 m pada keempat metode.",all(abs(r[-1][-1])<=1e-4 for _,r in e.roots)
         if self.page == 0:
             return (
                 "Buat Euler dan RK4 sama-sama masuk dek dengan h ≥ 0,125 s.",

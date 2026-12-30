@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from math import exp, log2
 from random import Random
 
+from . import practicum as pr
 from . import model as m
 from .express import wilson
 from .navigation import integrate
@@ -11,6 +12,7 @@ from .navigation import integrate
 
 @dataclass(frozen=True)
 class Settings:
+    root_tol: float = .001
     h: float = 0.5
     tol: float = 0.001
     altitude: int = 16
@@ -51,6 +53,7 @@ class Experiment:
     def __init__(self, settings):
         self.settings = s = settings
         cfg = self.cfg = m.Config(h=s.h, tol=s.tol, altitude=s.altitude)
+        self.roots=list(pr.roots(s))
         self.history = []
         t, _ = m.flight_time(s.altitude, s.tol, cfg, history=self.history)
         self.time = t
@@ -160,6 +163,8 @@ class Experiment:
             )
             table("validasi","offset_m margin_m peluang_eksak masuk",[(self.dx_ref,self.margin,self.exact_p,self.margin>=0)])
             table("propagasi","metode galat_total_m masuk_prediksi",[(r[0],v,abs(r[-1])<=m.RADIUS) for r,v in zip(self.metrics,self.total)])
+            for method,rows in self.roots:
+                table("akar_"+method,"a_s b_s x_s residu_m",rows)
             table("biseksi", "a_s b_s tengah_s f_m", self.history)
             table("hasil", "metode x_m galat_m relatif_persen evaluasi offset_m", self.metrics)
             for f in self.paths:
