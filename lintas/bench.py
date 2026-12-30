@@ -68,3 +68,14 @@ def power(c,e):
         row(c,i,f"{name:10}  E={val:.7f} unit      galat={err:.2e}",COLORS[i])
     row(c,3,f"Acuan analitik {target:.7f} unit    durasi 3 s",WHITE)
     return "Daya kubik dengan laju linear. Bandingkan galat saat n digandakan."
+
+def ships(c,e):
+    rows,point=e.ships
+    series=[(color,[(r[0],r[i]) for r in rows]) for i,color in enumerate((WHITE,*COLORS[:3]),1)]
+    plot(c,"Posisi kapal (m) terhadap waktu (s)  •  putih = acuan",series,[(point[0],point[1],WHITE)])
+    for i,name in enumerate(("Linear","Lagrange","Spline")):
+        val=point[i+2]
+        peak=max(abs(r[i+2]-r[1]) for r in rows)
+        row(c,i,f"{name:9} x={val:6.3f} m   E={abs(val-point[1]):.2e}   maks={peak:.3g}",COLORS[i])
+    row(c,3,f"Acuan {point[1]:.4f} m   •   interval {6/(e.settings.nodes-1):g} s",WHITE)
+    return "Maks = galat terbesar pada 121 waktu uji. Coba titik di antara simpul."

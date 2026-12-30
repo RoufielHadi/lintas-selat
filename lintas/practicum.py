@@ -53,3 +53,29 @@ def energy(s):
     values=[dt*sum(y[:-1]),dt*(sum(y)-(y[0]+y[-1])/2),
             dt/3*(y[0]+y[-1]+4*sum(y[1:-1:2])+2*sum(y[2:-1:2]))]
     return pts,exact,[(name,x,abs(x-exact)) for name,x in zip(("Kiri","Trapesium","Simpson"),values)]
+
+def ship_position(t):
+    from math import sin
+    return 32+2*t+2.5*sin(1.4*t)
+
+def ships(s):
+    # Spline kubik natural, eliminasi tridiagonal untuk kisi seragam.
+    n=s.nodes-1
+    h=6/n
+    y=[ship_position(i*h) for i in range(n+1)]
+    diag=[4.]*(n+1)
+    d=[0.]+[6*(y[i-1]-2*y[i]+y[i+1])/h**2 for i in range(1,n)]+[0.]
+    for i in range(2,n):
+        diag[i]-=1/diag[i-1]
+        d[i]-=d[i-1]/diag[i-1]
+    for i in range(n-1,0,-1):
+        d[i]=(d[i]-d[i+1])/diag[i]
+    def sample(t):
+        from math import prod
+        i=min(n-1,int(t/h))
+        u=t/h-i
+        linear=(1-u)*y[i]+u*y[i+1]
+        poly=sum(v*prod((t/h-j)/(k-j) for j in range(n+1) if j!=k) for k,v in enumerate(y))
+        cubic=linear+h*h/6*(((1-u)**3-(1-u))*d[i]+(u**3-u)*d[i+1])
+        return t,ship_position(t),linear,poly,cubic
+    return [sample(i/20) for i in range(121)],sample(s.track)

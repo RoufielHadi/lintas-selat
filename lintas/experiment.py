@@ -12,6 +12,8 @@ from .navigation import integrate
 
 @dataclass(frozen=True)
 class Settings:
+    nodes:int=4
+    track:float=2.75
     panels:int=4
     acceleration:int=2
     root_tol: float = .001
@@ -55,6 +57,7 @@ class Experiment:
     def __init__(self, settings):
         self.settings = s = settings
         cfg = self.cfg = m.Config(h=s.h, tol=s.tol, altitude=s.altitude)
+        self.ships=pr.ships(s)
         self.energy=pr.energy(s)
         self.roots=list(pr.roots(s))
         self.history = []
@@ -168,6 +171,7 @@ class Experiment:
             )
             table("validasi","offset_m margin_m peluang_eksak masuk",[(self.dx_ref,self.margin,self.exact_p,self.margin>=0)])
             table("propagasi","metode galat_total_m masuk_prediksi",[(r[0],v,abs(r[-1])<=m.RADIUS) for r,v in zip(self.metrics,self.total)])
+            table("kapal","t_s acuan_m linear_m lagrange_m spline_m",self.ships[0])
             table("daya","t_s unit_per_s",self.energy[0])
             table("integral","metode energi galat acuan",[(name,x,err,self.energy[1]) for name,x,err in self.energy[2]])
             for method,rows in self.roots:

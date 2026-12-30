@@ -15,9 +15,11 @@ CARD = "#103246"
 GRID = "#265267"
 DIM = "#accbd2"
 BLUE = "#82c5ff"
-TABS = ("Lintasan", "Biseksi", "Galat", "Adaptif", "Risiko", "Akar", "PDB", "Energi")
+TABS = ("Lintasan", "Biseksi", "Galat", "Adaptif", "Risiko", "Akar", "PDB", "Energi", "Kapal")
 NEWTON = pg.Rect(13, 233, 157, 28)
 FIELDS = {
+    "nodes":("Jumlah simpul",(3,4,5,7,9,11,13)),
+    "track":("Waktu uji (s)",tuple(i/4 for i in range(25))),
     "panels":("Selang n",(2,4,8,16,32,64)),
     "acceleration":("Percepatan m/s²",(0,1,2,3)),
 
@@ -41,6 +43,7 @@ ROWS = (
     ("root_tol","altitude"),
     ("h","wind"),
     ("panels","acceleration","wind"),
+    ("nodes","track"),
 )
 EXPORT = pg.Rect(354, 6, 84, 24)
 GOAL = pg.Rect(264, 6, 83, 24)
@@ -197,7 +200,7 @@ class Lab:
                 txt(c, label, x, y + 9, 15, MINT if active else DIM, True)
         button(c, RESET, "R   Atur ulang")
         panel(c, 180, 74, 448, 220, CARD, GRID)
-        hint = (self.trajectory, self.bisection, self.errors, self.adaptive, self.risk, self.roots, self.odes, self.power)[self.page](
+        hint = (self.trajectory, self.bisection, self.errors, self.adaptive, self.risk, self.roots, self.odes, self.power, self.ships)[self.page](
             c
         )
         ink = GOLD
@@ -215,6 +218,7 @@ class Lab:
             "Merah  Ditolak",
             "N  Pakai Newton",
             "D  Iterasi",
+            "D  Rincian",
             "D  Rincian",
             "D  Rincian",
         )[self.page]
@@ -415,10 +419,13 @@ class Lab:
 
     def power(self,c):return bench.power(c,self.e)
 
+    def ships(self,c):return bench.ships(c,self.e)
+
     def goal(self):
         e = self.e
         if self.page==6:return "Capai galat Heun < 0,001 m dalam ≤ 100 evaluasi.",e.odes[1][1][-1][3]<.001 and e.odes[1][1][-1][4]<=100
         if self.page==7:return "Trapesium: galat < 0,002 unit pada a = 2 m/s².",e.settings.acceleration==2 and e.energy[2][1][2]<.002
+        if self.page==8:return "Turunkan galat maksimum spline di bawah 0,1 m.",max(abs(r[-1]-r[1]) for r in e.ships[0])<.1
         if self.page==5:
             return "Capai residu ≤ 0,0001 m pada keempat metode.",all(abs(r[-1][-1])<=1e-4 for _,r in e.roots)
         if self.page == 0:
