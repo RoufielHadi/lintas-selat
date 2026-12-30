@@ -4,12 +4,12 @@
 
 **Terbang dari Tanjung Priok ke Sydney. Antar peti ke dek bergerak dan selamatkan awak kapal di tengah badai.**
 
-<a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v16.0.0/LintasSelat.exe"><img src="docs/unduh-exe.svg" width="268" alt="Unduh EXE 16.0 untuk Windows 64-bit (18,5 MB)"></a>
-<a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v16.0.0/Lintas_Selat_160_Windows.zip"><img src="docs/unduh-zip.svg" width="268" alt="Unduh ZIP 16.0 lengkap dengan kode sumber (29,5 MB)"></a>
+<a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v17.0.0/LintasSelat.exe"><img src="docs/unduh-exe.svg" width="268" alt="Unduh EXE 17.0 untuk Windows 64-bit (18,6 MB)"></a>
+<a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v17.0.0/Lintas_Selat_170_Windows.zip"><img src="docs/unduh-zip.svg" width="268" alt="Unduh ZIP 17.0 lengkap dengan kode sumber (30,1 MB)"></a>
 
-**Unduhan publik 16.0 untuk Windows 64-bit** · Untuk Mode Dosen gunakan paket lokal 17.0 atau jalankan kode sumber.
+**Windows 64-bit** · Langsung main tanpa memasang Python · ZIP menyertakan laporan Word dan PDF
 
-[Catatan rilis](https://github.com/RoufielHadi/lintas-selat/releases/tag/v16.0.0) · [Laboratorium 17.0](docs/laboratorium17.md) · [Panduan pemain](docs/ekspedisi15.md) · [Laporan](docs/laporan.md) · [Model numerik](docs/metode.md)
+[Catatan rilis](https://github.com/RoufielHadi/lintas-selat/releases/tag/v17.0.0) · [Laboratorium 17.0](docs/laboratorium17.md) · [Panduan pemain](docs/ekspedisi15.md) · [Laporan](docs/laporan.md) · [Model numerik](docs/metode.md)
 
 <img src="bukti/gambar/terbang15.png" width="900" alt="Drone membawa peti obat menuju kapal Aruna di Tanjung Priok">
 
@@ -19,11 +19,14 @@
 
 ## Presentasi dan eksperimen 17.0
 
-Buka `dist/LintasSelat.exe` dari paket 17.0 atau jalankan `python game.py` setelah memasang dependensi. Tekan **L → 7 → D** untuk presentasi RK4. Tekan **T** untuk tabel, **← →** untuk langkah dan **D** untuk kembali. Di laboratorium, **A** menyimpan percobaan, **B** membandingkan dan **E** mengekspor CSV serta laporan Markdown.
+Buka `LintasSelat.exe`. Dari menu utama, pilih **L** untuk menjelajahi 10 topik laboratorium. Tekan **L → 7 → D** untuk presentasi RK4. Tekan **T** untuk tabel, **← →** untuk langkah dan **D** untuk kembali. Di laboratorium, **A** menyimpan percobaan, **B** membandingkan dan **E** mengekspor CSV serta laporan Markdown.
 
 [Petunjuk 10 topik](docs/laboratorium17.md) · [Contoh perbandingan A/B](bukti/data/lab17/biseksi_B.md) · [Log 172 tes](bukti/data/pengujian170.txt)
 
 ![Presentasi tahapan RK4](bukti/gambar/lab17_d6.png)
+
+<details>
+<summary>Arsip laboratorium 16.0 dan perbaikan penerbangan 15.1</summary>
 
 ## Arsip laboratorium 16.0
 
@@ -39,9 +42,11 @@ Peti yang menyentuh tepi kabin kini terdeteksi lebih akurat. Perhitungan baterai
 
 [Hasil eksperimen dan grafik](docs/verifikasi151.md) · [Data CSV](bukti/data/numerik) · [Proposal](docs/proposal.md)
 
+</details>
+
 ## Mainkan dalam tiga langkah
 
-1. **Unduh** [EXE](https://github.com/RoufielHadi/lintas-selat/releases/download/v16.0.0/LintasSelat.exe) untuk langsung bermain. Jika memilih [ZIP](https://github.com/RoufielHadi/lintas-selat/releases/download/v16.0.0/Lintas_Selat_160_Windows.zip), ekstrak seluruh paket lalu buka `LintasSelat16/dist/LintasSelat.exe`. ZIP juga memuat kode sumber, panduan, dan hasil uji.
+1. **Unduh** [EXE](https://github.com/RoufielHadi/lintas-selat/releases/download/v17.0.0/LintasSelat.exe) untuk langsung bermain. Jika memilih [ZIP](https://github.com/RoufielHadi/lintas-selat/releases/download/v17.0.0/Lintas_Selat_170_Windows.zip), ekstrak seluruh paket lalu buka `LintasSelat17/dist/LintasSelat.exe`. Buka `LintasSelat17/docs/Format_GMBTD_170/` untuk laporan Word dan PDF. ZIP juga memuat kode sumber, contoh CSV, dan hasil uji.
 2. **Pilih Main → Mudah → Tanjung Priok.** Cocokkan peti dengan pesanan menggunakan tombol panah. Tekan <kbd>Enter</kbd> untuk memuat, lalu tekan lagi setelah kait terkunci.
 3. **Terbang ke kapal.** Gunakan <kbd>↑</kbd> <kbd>↓</kbd> untuk mengatur ketinggian dan <kbd>←</kbd> <kbd>→</kbd> untuk mengatur laju. Tekan <kbd>Spasi</kbd> saat muncul **LEPAS**.
 
@@ -176,7 +181,7 @@ Di dermaga tekan **V**, kemudian **G** untuk membuka lab. Tekan **M** untuk memi
 
 ![Lab](bukti/gambar/lab6.png)
 
-## Penerbangan pertama di versi 16.0
+## Penerbangan pertama di versi 17.0
 
 Pilih Main → Mudah → Tanjung Priok. Tekan **V** di dermaga untuk membuka Flight Computer. Pilih kontrak dengan ← →, atur tinggi dengan ↑ ↓ dan laju dengan A/D. Gunakan C untuk alat, N untuk 32 atau 64 sampel, M dan H untuk tantangan metode serta langkah. Enter menerapkan pilihan dan Esc membatalkannya. Pengaturan diterapkan sebelum terbang. Kontrak terkunci sejak lepas landas pertama hingga level berakhir.
 
