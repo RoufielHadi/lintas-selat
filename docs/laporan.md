@@ -1,4 +1,6 @@
-# Laporan • Lintas Selat 15.1 — Ekspedisi Maritim
+# Laporan • Lintas Selat 16.0 — Laboratorium Numerik
+
+[Laporan eksperimen 16.0](laboratorium16.md) mencakup tahapan 15.2 hingga 16.0, lima tampilan laboratorium, hasil uji model Teluk Pagi dan cara mereproduksi eksperimen. Angka kampanye pada bagian terdahulu tetap diberi konteks versi masing-masing.
 
 [Verifikasi numerik 15.1](verifikasi151.md) memuat hasil terbaru untuk enam modul dan merupakan bagian dari laporan ini. [Data eksperimen](../bukti/data/numerik) dapat dibuat ulang dengan `python uji_numerik.py`. Gunakan bagian tersebut untuk menilai kode 15.1.
 

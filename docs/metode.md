@@ -1,5 +1,9 @@
 # Model pengiriman dan arsitektur
 
+## Laboratorium 16.0
+
+[Lima eksperimen interaktif](laboratorium16.md) menggunakan fungsi simulasi dan RK45 yang sama dengan game. Pencatatan selang biseksi dan percobaan RK45 bersifat opsional. Kampanye tetap memakai aturan penyelesaian kontak 15.1.
+
 ## Perubahan 15.1
 
 [Verifikasi numerik 15.1](verifikasi151.md) membahas tujuh tabel percobaan. Dalam `delivery.trace`, deteksi fisik memeriksa kedua sisi batas longitudinal dan lateral sebelum biseksi waktu. Dalam `model.Flight.error`, angin front atau swing mengaktifkan pembanding RK4 dengan h = 0,001 s. Dalam `Game.pilot`, kedua ujung trapesium mengevaluasi angin dan laju vertikal sesuai waktu masing-masing.

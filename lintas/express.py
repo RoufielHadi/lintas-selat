@@ -30,7 +30,9 @@ def fleet(g, c):
 def wilson(p, n):
     a = 1.96**2 / n
     b = 1.96 * sqrt(p * (1 - p) / n + a / (4 * n))
-    return max(0, (p + a / 2 - b) / (1 + a)), min(1, (p + a / 2 + b) / (1 + a))
+    lower = max(0, (p + a / 2 - b) / (1 + a))
+    upper = min(1, (p + a / 2 + b) / (1 + a))
+    return min(p, lower), max(p, upper)
 
 
 def dashboard(g, c):

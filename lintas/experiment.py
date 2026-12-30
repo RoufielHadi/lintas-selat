@@ -4,8 +4,8 @@ from dataclasses import dataclass, replace
 from math import log2
 
 from . import model as m
-from .navigation import integrate
 from .express import wilson
+from .navigation import integrate
 
 
 @dataclass(frozen=True)
@@ -68,26 +68,85 @@ class Experiment:
         self.series = list(convergence(cfg, s.wind))
 
         # Uji stabilitas terpisah, durasi dua detik, v' = k(w-v).
-        self.attempts=[]
-        x,v,cost=integrate(cfg.speed,lambda t,v:s.drag*(s.wind-v),2,s.adaptive_tol,history=self.attempts)
-        test=replace(cfg,mass=m.K/s.drag)
-        target=m.exact_x(2,cfg.speed,s.wind,test)
-        self.adaptive=(x,abs(x-target),cost)
-        z=-s.drag*s.h
-        self.stability=[]
-        for name,gain in (("Euler",1+z),("RK4",1+z+z*z/2+z**3/6+z**4/24)):
-            path=m.horizontal(replace(test,method=name),s.wind,2,m.Weather(),0)
-            self.stability.append((name,abs(gain),abs(path[-1][1]-target),(len(path)-1)*(4 if name=="RK4" else 1)))
+        self.attempts = []
+        x, v, cost = integrate(
+            cfg.speed, lambda t, v: s.drag * (s.wind - v), 2, s.adaptive_tol, history=self.attempts
+        )
+        test = replace(cfg, mass=m.K / s.drag)
+        target = m.exact_x(2, cfg.speed, s.wind, test)
+        self.adaptive = (x, abs(x - target), cost)
+        z = -s.drag * s.h
+        self.stability = []
+        for name, gain in (("Euler", 1 + z), ("RK4", 1 + z + z * z / 2 + z**3 / 6 + z**4 / 24)):
+            path = m.horizontal(replace(test, method=name), s.wind, 2, m.Weather(), 0)
+            self.stability.append(
+                (
+                    name,
+                    abs(gain),
+                    abs(path[-1][1] - target),
+                    (len(path) - 1) * (4 if name == "RK4" else 1),
+                )
+            )
 
-        flight=self.paths[1]
-        self.optimum=m.optimal_release(self.route,flight)
-        self.offset=flight.offset(self.route,s.release)
-        self.best_offset=flight.offset(self.route,self.optimum)
-        self.draws=m.wind_samples(self.route,flight,s.samples,s.seed)
-        self.risk=[]
-        for n in (32,64,128,256,512,1024,2048,4096):
-            if n>s.samples:
+        flight = self.paths[1]
+        self.optimum = m.optimal_release(self.route, flight)
+        self.offset = flight.offset(self.route, s.release)
+        self.best_offset = flight.offset(self.route, self.optimum)
+        self.draws = m.wind_samples(self.route, flight, s.samples, s.seed)
+        self.risk = []
+        for n in (32, 64, 128, 256, 512, 1024, 2048, 4096):
+            if n > s.samples:
                 break
-            p=m.probability(self.offset,self.draws[:n])
-            self.risk.append((n,p,*wilson(p,n)))
-        self.best_probability=m.probability(self.best_offset,self.draws)
+            p = m.probability(self.offset, self.draws[:n])
+            self.risk.append((n, p, *wilson(p, n)))
+        self.best_probability = m.probability(self.best_offset, self.draws)
+
+    def export(self, folder=None):
+        """Satu berkas panjang dengan satu baris per besaran dan indeks iterasi."""
+        import csv
+        from dataclasses import asdict
+        from datetime import datetime
+        from pathlib import Path
+
+        folder = folder or Path.home() / "LintasSelat" / "Lab"
+        folder.mkdir(parents=True, exist_ok=True)
+        dest = folder / datetime.now().strftime("LS16_%Y%m%d_%H%M%S_%f.csv")
+        with dest.open("x", newline="", encoding="utf-8-sig") as file:
+            writer = csv.writer(file)
+            writer.writerow(["bagian", "indeks", "besaran", "nilai"])
+
+            def table(section, names, rows):
+                for i, row in enumerate(rows, 1):
+                    for key, val in zip(names.split(), row, strict=True):
+                        writer.writerow([section, i, key, val])
+
+            cfg = asdict(self.settings)
+            table("parameter", " ".join(cfg), [cfg.values()])
+            table(
+                "kontak",
+                "T_s acuan_s galat_s residu_m x_analitik_m",
+                [
+                    (
+                        self.time,
+                        self.reference,
+                        abs(self.time - self.reference),
+                        self.residual,
+                        self.exact,
+                    )
+                ],
+            )
+            table("biseksi", "a_s b_s tengah_s f_m", self.history)
+            table("hasil", "metode x_m galat_m relatif_persen evaluasi offset_m", self.metrics)
+            for f in self.paths:
+                table(f.config.method, "t_s x_m v_m_s", f.states)
+            table("konvergensi", "metode h_s galat_m orde evaluasi", self.series)
+            table("stabilitas", "metode penguatan galat_m evaluasi", self.stability)
+            table("RK45", "t_s h_s estimasi diterima", self.attempts)
+            table("adaptif", "x_m galat_m evaluasi", [self.adaptive])
+            table("peluang", "N p bawah95 atas95", self.risk)
+            table(
+                "Newton",
+                "waktu_s offset_m peluang",
+                [(self.optimum, self.best_offset, self.best_probability)],
+            )
+        return dest

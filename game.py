@@ -16,6 +16,22 @@ def main():
     pg.init()
     import sys
 
+    if "--check-lab" in sys.argv:
+        from lintas.lab import TABS
+
+        g = Game()
+        g.key(pg.K_l)
+        canvas = pg.Surface((640, 360))
+        for i in range(len(TABS)):
+            g.key(pg.K_1 + i)
+            g.key(pg.K_RIGHT)
+            g.update(0.25)
+            g.draw(canvas)
+        g.key(pg.K_n)
+        ok = g.mode == "lab" and abs(g.lab.e.offset) < 1e-8
+        g.key(pg.K_ESCAPE)
+        pg.quit()
+        raise SystemExit(0 if ok and g.mode == "menu" else 1)
     if "--check-expedition" in sys.argv:
         from lintas import horizon
 
@@ -174,7 +190,7 @@ def main():
     )
     window = pg.display.set_mode((width, width * 9 // 16))
     canvas = pg.Surface((640, 360))
-    pg.display.set_caption("Lintas Selat 15.0 — Ekspedisi Maritim")
+    pg.display.set_caption("Lintas Selat 16.0 — Ekspedisi Maritim")
     from collections import deque
     from time import perf_counter
 

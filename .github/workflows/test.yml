@@ -20,6 +20,7 @@ jobs:
       - run: python uji.py
       - run: python uji_numerik.py
       - run: python uji_batas.py
+      - run: python game.py --check-lab
       - run: python game.py --check-expedition
       - run: python uji_nusantara.py
       - run: python uji_global.py

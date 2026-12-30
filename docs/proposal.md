@@ -1,4 +1,4 @@
-# Proposal • Lintas Selat 15.1 — Ekspedisi Maritim
+# Proposal • Lintas Selat 16.0 — Laboratorium Numerik
 
 Proyek individu. [Panduan dan demo](../README.md)
 
@@ -87,6 +87,10 @@ Minimalkan J(r) = d(r)² dengan d = Vr + x(T) − S(r + T). Pada ruas berkecepat
 ### Modul 5   /   Trapesium majemuk
 
 Untuk terbang datar konstan, laju konsumsi P = 1,48 + 0,010v² + 0,00032|v|³ + 0,5m unit/s. v adalah laju relatif terhadap angin dalam m/s dan m massa peti dalam kg. Hitung E ≈ Σ Δt(Pᵢ + Pᵢ₊₁)/2.
+
+### Rancangan eksperimen 16.0
+
+Gunakan [laboratorium interaktif](laboratorium16.md) untuk menguji pengaruh toleransi waktu terhadap residu (Modul 3) dan pengaruh h terhadap keputusan pendaratan serta orde (Modul 7). Hipotesis tambahan untuk uji stabilitas adalah gangguan kecepatan Euler meluruh ketika 0 < kh < 2. Tetapkan k = 5 s⁻¹ dan durasi dua detik, lalu bandingkan h = 0,5 dengan 0,25 s. Simpan parameter, faktor penguatan, galat dan jumlah evaluasi melalui ekspor CSV. Eksperimen 15.1 berikut tetap menjadi pembanding untuk kampanye.
 
 ### Rancangan eksperimen 15.1
 

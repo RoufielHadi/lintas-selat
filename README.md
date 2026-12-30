@@ -1,13 +1,13 @@
 <div align="center">
 
-# Lintas Selat 15.1 · Ekspedisi Maritim
+# Lintas Selat 16.0 · Laboratorium Numerik
 
 **Terbang dari Tanjung Priok ke Sydney. Antar peti ke dek bergerak dan selamatkan awak kapal di tengah badai.**
 
 <a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v15.1.0/LintasSelat.exe"><img src="docs/unduh-exe.svg" width="268" alt="Unduh EXE 15.1 untuk Windows 64-bit (18,5 MB)"></a>
 <a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v15.1.0/Lintas_Selat_151_Windows.zip"><img src="docs/unduh-zip.svg" width="268" alt="Unduh ZIP 15.1 lengkap dengan kode sumber (29,4 MB)"></a>
 
-**Windows 64-bit** · Langsung main tanpa memasang Python
+**Rilis publik 15.1 · Windows 64-bit** · Untuk laboratorium 16.0 gunakan kode sumber atau paket lokal 16.0.
 
 [Catatan rilis](https://github.com/RoufielHadi/lintas-selat/releases/tag/v15.1.0) · [Panduan pemain](docs/ekspedisi15.md) · [Laporan](docs/laporan.md) · [Model numerik](docs/metode.md)
 
@@ -16,6 +16,14 @@
 **30 pelabuhan** · **6 wilayah** · **10 bab** · **3 tingkat kesulitan**
 
 </div>
+
+## Laboratorium interaktif 16.0
+
+Jalankan `python game.py` dengan dependensi proyek atau buka EXE dari paket 16.0. Tekan **L** di menu utama untuk membandingkan Euler dan RK4, memutar ulang biseksi, menguji stabilitas dan mencoba optimasi waktu lepas. Tekan **M** untuk misi dan **E** untuk menyimpan data CSV.
+
+[Petunjuk eksperimen](docs/laboratorium16.md) · [Uji otomatis](tests/test_lab.py)
+
+![Laboratorium numerik](bukti/gambar/lab16_0.png)
 
 ## Yang baru di 15.1
 

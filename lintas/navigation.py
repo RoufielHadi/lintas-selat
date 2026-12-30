@@ -167,7 +167,7 @@ def integrate(speed, acceleration, duration, tol=1e-7, *, history=None):
         err = hypot(a - u, b - w)
         n += 7
         if history is not None:
-            history.append((t,h,err,err<=tol))
+            history.append((t, h, err, err <= tol))
         if err <= tol:
             t, x, v = t + h, u, w
         if n > 7000:
