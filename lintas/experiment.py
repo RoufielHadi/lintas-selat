@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from math import log2
 
 from . import model as m
+from .navigation import integrate
 
 
 @dataclass(frozen=True)
@@ -13,6 +14,8 @@ class Settings:
     altitude: int = 16
     wind: int = 0
     release: float = 2.625
+    drag: float = 5.0
+    adaptive_tol: float = 1e-5
 
 
 def convergence(cfg, wind):
@@ -60,3 +63,15 @@ class Experiment:
                 )
             )
         self.series = list(convergence(cfg, s.wind))
+
+        # Uji stabilitas terpisah, durasi dua detik, v' = k(w-v).
+        self.attempts=[]
+        x,v,cost=integrate(cfg.speed,lambda t,v:s.drag*(s.wind-v),2,s.adaptive_tol,history=self.attempts)
+        test=replace(cfg,mass=m.K/s.drag)
+        target=m.exact_x(2,cfg.speed,s.wind,test)
+        self.adaptive=(x,abs(x-target),cost)
+        z=-s.drag*s.h
+        self.stability=[]
+        for name,gain in (("Euler",1+z),("RK4",1+z+z*z/2+z**3/6+z**4/24)):
+            path=m.horizontal(replace(test,method=name),s.wind,2,m.Weather(),0)
+            self.stability.append((name,abs(gain),abs(path[-1][1]-target),(len(path)-1)*(4 if name=="RK4" else 1)))

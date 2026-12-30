@@ -139,7 +139,7 @@ def adaptive(speed, wind, k, duration, tol=1e-7):
     return x, n
 
 
-def integrate(speed, acceleration, duration, tol=1e-7):
+def integrate(speed, acceleration, duration, tol=1e-7, *, history=None):
     """Langkah adaptif untuk posisi dan laju satu sumbu."""
     rows = (
         (1 / 5,),
@@ -166,6 +166,8 @@ def integrate(speed, acceleration, duration, tol=1e-7):
         a, b = advance(low)
         err = hypot(a - u, b - w)
         n += 7
+        if history is not None:
+            history.append((t,h,err,err<=tol))
         if err <= tol:
             t, x, v = t + h, u, w
         if n > 7000:

@@ -5,7 +5,7 @@ from math import log10
 import pygame as pg
 
 from . import model as m
-from .art import GOLD, MINT, WHITE, box, line, panel, txt
+from .art import GOLD, MINT, RED, WHITE, box, line, panel, txt
 from .experiment import Experiment, Settings
 
 BG="#081d2c"
@@ -13,15 +13,17 @@ CARD="#103246"
 GRID="#265267"
 DIM="#accbd2"
 BLUE="#82c5ff"
-TABS=("Lintasan","Biseksi","Galat")
+TABS=("Lintasan","Biseksi","Galat","Adaptif")
 FIELDS={
+"drag":("Redaman k (1/s)",(.2,1.,2.,4.,5.,6.,8.)),
+"adaptive_tol":("Toleransi RK45",(1e-2,1e-3,1e-4,1e-5,1e-6,1e-7,1e-8)),
 "h":("Langkah h (s)",(.5,.25,.125,.0625,.03125,.015625)),
 "tol":("Toleransi (s)",(.25,.1,.01,.001,.0001,.00001)),
 "altitude":("Tinggi (m)",(10,12,14,16,18,20,22,24)),
 "wind":("Angin (m/s)",(-6,-4,-2,0,2,4,6)),
 "release":("Lepas (s)",tuple(i/8 for i in range(8,41))),
 }
-ROWS=(("h","tol","altitude","wind","release"),("tol","altitude"),("h","wind"))
+ROWS=(("h","tol","altitude","wind","release"),("tol","altitude"),("h","wind"),("h","drag","adaptive_tol","wind"))
 BACK=pg.Rect(554,6,74,24)
 RESET=pg.Rect(13,267,157,27)
 PLAY=pg.Rect(445,6,101,24)
@@ -127,7 +129,7 @@ class Lab:
                 txt(c,label,x,y+9,15,MINT if active else DIM,True)
         button(c,RESET,"R   Atur ulang")
         panel(c,180,74,448,220,CARD,GRID)
-        hint=(self.trajectory,self.bisection,self.errors)[self.page](c)
+        hint=(self.trajectory,self.bisection,self.errors,self.adaptive)[self.page](c)
         txt(c,self.message or hint,14,303,12,GOLD)
         box(c,GRID,0,326,640,1)
         txt(c,"Tab  Halaman    ↑↓  Pilih    ←→  Ubah    Spasi  Jeda",14,335,12,DIM)
@@ -203,3 +205,24 @@ class Lab:
                     txt(c,f"{name:5}  E={err:.2e} m   p={order}   {cost:3} evaluasi",192,229+25*i,12,color)
             pg.draw.aalines(c,color,False,pts)
         return "p = log2(E(h) / E(h/2)). Target orde Euler 1 dan RK4 4."
+
+    def adaptive(self,c):
+        e=self.e
+        txt(c,"RK45   h (s) per percobaan",192,81,12,WHITE)
+        txt(c,"Diterima",445,81,12,MINT)
+        txt(c,"Ditolak",537,81,12,RED)
+        grid(c)
+        scale=max(a[1] for a in e.attempts)
+        txt(c,f"{scale:.2g}",185,95,11,DIM)
+        txt(c,"0",196,189,11,DIM)
+        w=390/len(e.attempts)
+        for i,(_,h,_,ok) in enumerate(e.attempts):
+            size=max(2,95*h/scale)
+            box(c,MINT if ok else RED,219+i*w,196-size,max(1,w-1),size)
+        accepted=sum(a[-1] for a in e.attempts)
+        _,err,n=e.adaptive
+        txt(c,f"RK45   {accepted} lolos / {len(e.attempts)-accepted} ditolak   E={err:.1e} m   {n} eval",190,207,12,MINT)
+        for i,(name,gain,error,cost) in enumerate(e.stability):
+            state="Stabil" if gain<1 else ("Batas" if gain==1 else "Tak stabil")
+            txt(c,f"{name:5} |R|={gain:.3f}  {state:10} E={error:.1e} m   {cost} eval",190,235+i*23,12,GOLD if gain<1 else RED)
+        return "Uji 2 s: v' = k(w-v). Kecilkan h sampai |R| < 1 untuk kedua metode."
