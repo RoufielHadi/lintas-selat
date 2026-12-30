@@ -23,10 +23,11 @@ def main():
         g.key(pg.K_l)
         canvas = pg.Surface((640, 360))
         for i in range(len(TABS)):
-            g.key(pg.K_1 + i)
+            g.key(pg.K_1 + i if i<9 else pg.K_0)
             g.key(pg.K_RIGHT)
             g.update(0.25)
             g.draw(canvas)
+        g.key(pg.K_5)
         g.key(pg.K_n)
         ok = g.mode == "lab" and abs(g.lab.e.offset) < 1e-8
         g.key(pg.K_ESCAPE)

@@ -79,3 +79,46 @@ def ships(s):
         cubic=linear+h*h/6*(((1-u)**3-(1-u))*d[i]+(u**3-u)*d[i+1])
         return t,ship_position(t),linear,poly,cubic
     return [sample(i/20) for i in range(121)],sample(s.track)
+
+def objective(s,t,r):
+    """Biaya tak berdimensi: simpangan/1m, waktu/1s, energi pra-lepas/10 unit."""
+    from math import sin,cos
+    a=t-5*(1-exp(-.2*t))
+    w=s.wind+2*sin(2*r)
+    d=10*r+10*(t-a)+a*w-ship_position(r+t)
+    dp=8+4*a*cos(2*r)-3.5*cos(1.4*(r+t))
+    dd=-8*a*sin(2*r)+4.9*sin(1.4*(r+t))
+    power=3+.08*s.wind**2
+    penalty=s.weight*(1+power/10)
+    return d*d+penalty*r,2*d*dp+penalty,2*(dp*dp+d*dd),d,power*r
+
+def optimize(s,t):
+    def f(r):return objective(s,t,r)
+    curve=[(i/40,f(i/40)[0]) for i in range(201)]
+    trials=[]
+    for name in ("Newton","Gradien"):
+        r=s.start
+        rows=[]
+        status="Batas iterasi"
+        for _ in range(101):
+            j,g,curvature,d,energy=f(r)
+            rows.append((r,j,g,curvature,d,energy))
+            if abs(g)<1e-6 or (r==0 and g>0) or (r==5 and g<0):
+                status="Stasioner" if 0<r<5 else "Batas domain"
+                break
+            if name=="Newton":
+                if curvature<=1e-10:
+                    status="Kurva nonkonveks"
+                    break
+                step=1/curvature
+            else:step=.01
+            for _ in range(30):
+                nxt=max(0,min(5,r-step*g))
+                if f(nxt)[0]<=j+.0001*g*(nxt-r):break
+                step*=.5
+            else:
+                status="Langkah gagal"
+                break
+            r=nxt
+        trials.append((name,rows,status))
+    return curve,trials

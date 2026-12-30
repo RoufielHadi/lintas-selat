@@ -12,6 +12,8 @@ from .navigation import integrate
 
 @dataclass(frozen=True)
 class Settings:
+    start:float=1.5
+    weight:float=.5
     nodes:int=4
     track:float=2.75
     panels:int=4
@@ -65,6 +67,7 @@ class Experiment:
         self.time = t
         self.residual = m.height(t, s.altitude, cfg)
         self.reference = reference_time(s.altitude)
+        self.optim=pr.optimize(s,self.reference)
         self.exact = m.exact_x(t, cfg.speed, s.wind, cfg)
         self.route = m.ROUTES[0]
         self.paths = [
@@ -176,6 +179,8 @@ class Experiment:
             )
             table("validasi","offset_m margin_m peluang_eksak masuk",[(self.dx_ref,self.margin,self.exact_p,self.margin>=0)])
             table("propagasi","metode galat_total_m masuk_prediksi",[(r[0],v,abs(r[-1])<=m.RADIUS) for r,v in zip(self.metrics,self.total)])
+            for solver,rows,status in self.optim[1]:
+                table("optim_"+solver,"r_s J turunan kelengkungan offset_m energi status_akhir",[(*r,status) for r in rows])
             table("kapal","t_s acuan_m linear_m lagrange_m spline_m",self.ships[0])
             table("daya","t_s unit_per_s",self.energy[0])
             table("integral","metode energi galat acuan",[(name,x,err,self.energy[1]) for name,x,err in self.energy[2]])

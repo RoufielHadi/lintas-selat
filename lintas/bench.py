@@ -99,3 +99,15 @@ def histogram(c,e):
     for i,(seed,p) in enumerate(e.seeds):
         txt(c,f"{seed}: {p:.1%}",192+i*103,250,12,COLORS[i])
     return f"H  Wilson   •   24 kelas, maksimum {max(bins)} sampel. Merah = luar."
+
+def optim(c,e):
+    curve,trials=e.optim
+    marks=[(r,j,COLORS[i]) for i,(_,rows,_) in enumerate(trials) for r,j,*_ in rows]
+    plot(c,"Biaya J vs lepas r (s)  •  lingkaran = iterasi",[(WHITE,curve)],marks)
+    for i,(name,rows,status) in enumerate(trials):
+        r,j,*_=rows[-1]
+        row(c,i,f"{name:7} {len(rows)-1:3}x  r={r:.4f}  J={j:.4f}  {status}",COLORS[i])
+    r,j=min(curve,key=lambda p:p[1])
+    row(c,2,f"Minimum kisi 0,025 s    r={r:.3f} s    J={j:.5f}",WHITE)
+    row(c,3,"J = d² + bobot × (r + energi/10)   •   0 ≤ r ≤ 5 s",DIM)
+    return "Kapal bermanuver, angin berubah. Coba tebakan lain jika Newton gagal."
