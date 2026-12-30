@@ -74,6 +74,7 @@ def dot(c, x, y, color, r=3):
 
 class Lab:
     def __init__(self):
+        self.histogram=False
         self.details=False
         self.goals = False
         self.page = 0
@@ -107,7 +108,9 @@ class Lab:
 
     def key(self, k):
         self.message = ""
-        if k==pg.K_p:
+        if k==pg.K_h and self.page==4:
+            self.histogram=not self.histogram
+        elif k==pg.K_p:
             self.details=not self.details
         elif k == pg.K_e:
             try:
@@ -216,7 +219,7 @@ class Lab:
             "Spasi  Jeda",
             "p  Orde teramati",
             "Merah  Ditolak",
-            "N  Pakai Newton",
+            "H Histogram · N Newton",
             "D  Iterasi",
             "D  Rincian",
             "D  Rincian",
@@ -390,6 +393,7 @@ class Lab:
     def risk(self, c):
         button(c, NEWTON, "N   Pakai Newton")
         e = self.e
+        if self.histogram:return bench.histogram(c,e)
         n, p, lo, hi = e.checked[-1]
         txt(c, f"H={e.settings.altitude} m  T={e.time:.3f} s", 498, 80, 11, DIM)
         txt(c, f"Acuan Wilson 95%   ε={e.settings.tol:g} s", 192, 80, 12, WHITE)
@@ -411,7 +415,7 @@ class Lab:
             12,
             GOLD,
         )
-        return "Gangguan seragam ±2 m/s. N meminimalkan d² pada angin nominal."
+        return f"H  Histogram   •   p eksak {e.exact_p:.2%}   •   N meminimalkan d² nominal."
 
     def roots(self,c):return bench.root_view(c,self.e)
 

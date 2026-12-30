@@ -79,3 +79,23 @@ def ships(c,e):
         row(c,i,f"{name:9} x={val:6.3f} m   E={abs(val-point[1]):.2e}   maks={peak:.3g}",COLORS[i])
     row(c,3,f"Acuan {point[1]:.4f} m   •   interval {6/(e.settings.nodes-1):g} s",WHITE)
     return "Maks = galat terbesar pada 121 waktu uji. Coba titik di antara simpul."
+
+def histogram(c,e):
+    values=e.verified
+    low,high=min(-1.6,min(values)),max(1.6,max(values))
+    def x(v):return 208+391*(v-low)/(high-low)
+    bins=[0]*24
+    for v in values:
+        bins[min(23,int(24*(v-low)/(high-low)))]+=1
+    txt(c,"Offset acuan (m)    •    arsiran = zona masuk ±1,5 m",192,81,12,WHITE)
+    box(c,"#1a5657",x(-1.5),101,x(1.5)-x(-1.5),98)
+    for i,count in enumerate(bins):
+        h=60*count/max(bins)
+        box(c,BLUE,208+391*i/24,163-h,14,h)
+    for i,v in enumerate(values[:256]):
+        pg.draw.circle(c,MINT if abs(v)<=1.5 else RED,(round(x(v)),170+i%26),1)
+    for val in [low,high]:txt(c,f"{val:.2f}",x(val),199,11,DIM,True)
+    txt(c,f"p eksak {e.exact_p:.2%}   Sebaran {min(256,len(values))} titik   p per benih",191,218,12,WHITE)
+    for i,(seed,p) in enumerate(e.seeds):
+        txt(c,f"{seed}: {p:.1%}",192+i*103,250,12,COLORS[i])
+    return f"H  Wilson   •   24 kelas, maksimum {max(bins)} sampel. Merah = luar."

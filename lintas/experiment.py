@@ -124,6 +124,11 @@ class Experiment:
         self.margin=m.RADIUS-abs(self.dx_ref)
         self.total=[abs(r[-1]-self.dx_ref) for r in self.metrics]
         self.exact_p=max(0,min(2,(m.RADIUS-self.dx_ref)/self.sensitivity)-max(-2,(-m.RADIUS-self.dx_ref)/self.sensitivity))/4
+        self.seeds=[]
+        for seed in dict.fromkeys((s.seed,42,73,101)):
+            rng=Random(seed)
+            rate=sum(abs(self.dx_ref+self.sensitivity*rng.uniform(-2,2))<=m.RADIUS for _ in range(s.samples))/s.samples
+            self.seeds.append((seed,rate))
         self.checked=[]
         self.risk = []
         for n in (32, 64, 128, 256, 512, 1024, 2048, 4096):
@@ -187,6 +192,10 @@ class Experiment:
             table("tahap_RK4","k1x k1v k2x k2v k3x k3v k4x k4v",self.stages)
             table("RK45", "t_s h_s estimasi diterima", self.attempts)
             table("adaptif", "x_m galat_m evaluasi", [self.adaptive])
+            table("benih","seed p_acuan",self.seeds)
+            table("sampel","angin_delta_m_s prediksi_m acuan_m masuk_prediksi masuk_acuan",
+                  [(w,self.offset+x,d,abs(self.offset+x)<=m.RADIUS,abs(d)<=m.RADIUS) for w,x,d in zip(self.gusts,self.draws,self.verified)])
+            table("wilson_acuan","N p bawah95 atas95",self.checked)
             table("peluang", "N p bawah95 atas95", self.risk)
             table(
                 "Newton",
