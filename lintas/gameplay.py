@@ -164,6 +164,8 @@ class Game(Voyage):
     def key(self, k):
         if self.mode == "lab" and k not in (pg.K_s, pg.K_F11):
             if k == pg.K_ESCAPE:
+                if self.lab.teacher:
+                    return self.lab.key(pg.K_d)
                 if self.lab.comparing:
                     self.lab.comparing=False
                     return
@@ -315,7 +317,7 @@ class Game(Voyage):
             from .lab import BACK as LAB_BACK
 
             if click:
-                if LAB_BACK.collidepoint(x, y):
+                if not self.lab.teacher and LAB_BACK.collidepoint(x, y):
                     return self.key(pg.K_ESCAPE)
                 return self.lab.click(x, y)
             return

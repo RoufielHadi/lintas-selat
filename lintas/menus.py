@@ -105,7 +105,7 @@ def menu(g, c):
 
     ui.flags(c, g.clock)
     panel(c, 33, 9, 226, 21, ui.CORAL, ui.COCOA)
-    txt(c, "16.0   EKSPEDISI MARITIM", 146, 13, 12, ui.PAPER, True)
+    txt(c, "17.0   EKSPEDISI MARITIM", 146, 13, 12, ui.PAPER, True)
     title(c, 34, 35)
     for x in (59, 232):
         box(c, ui.COCOA, x, 174, 11, 158)

@@ -1,4 +1,6 @@
-# Laporan • Lintas Selat 16.0 — Laboratorium Numerik
+# Laporan • Lintas Selat 17.0 — Laboratorium dan Mode Presentasi Dosen
+
+[Laporan praktikum 17.0](laboratorium17.md) menjadi acuan untuk versi ini. Lihat [pengaruh toleransi](../bukti/data/lab17/biseksi_B.md), [pengaruh langkah waktu](../bukti/data/lab17/langkah_B.md) dan [hasil regresi](../bukti/data/pengujian170.txt). Pada 17.0, misi Risiko memakai sampel acuan. Untuk mengulang perhitungan jalankan `python uji_lab17.py`. Bagian berikut mendokumentasikan versi sebelumnya.
 
 [Laporan eksperimen 16.0](laboratorium16.md) mencakup tahapan 15.2 hingga 16.0, lima tampilan laboratorium, hasil uji model Teluk Pagi dan cara mereproduksi eksperimen. Angka kampanye pada bagian terdahulu tetap diberi konteks versi masing-masing.
 

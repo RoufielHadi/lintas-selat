@@ -24,7 +24,7 @@ def wheel(c, x, y, r, col):
     pg.draw.circle(c, col, (x, y), 3)
 
 
-def sheet(c, r, heading, tag="LINTAS SELAT    16.0"):
+def sheet(c, r, heading, tag="LINTAS SELAT    17.0"):
     x, y, w, h = r
     panel(c, x - 2, y + 3, w + 4, h + 1, COCOA, COCOA)
     panel(c, x, y, w, h, BRASS, COCOA)

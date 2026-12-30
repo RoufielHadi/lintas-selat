@@ -1,15 +1,15 @@
 <div align="center">
 
-# Lintas Selat 16.0 · Laboratorium Numerik
+# Lintas Selat 17.0 · Laboratorium dan Mode Presentasi Dosen
 
 **Terbang dari Tanjung Priok ke Sydney. Antar peti ke dek bergerak dan selamatkan awak kapal di tengah badai.**
 
 <a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v16.0.0/LintasSelat.exe"><img src="docs/unduh-exe.svg" width="268" alt="Unduh EXE 16.0 untuk Windows 64-bit (18,5 MB)"></a>
 <a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v16.0.0/Lintas_Selat_160_Windows.zip"><img src="docs/unduh-zip.svg" width="268" alt="Unduh ZIP 16.0 lengkap dengan kode sumber (29,5 MB)"></a>
 
-**Windows 64-bit** · Langsung main tanpa memasang Python · Tekan **L** untuk membuka laboratorium.
+**Unduhan publik 16.0 untuk Windows 64-bit** · Untuk Mode Dosen gunakan paket lokal 17.0 atau jalankan kode sumber.
 
-[Catatan rilis](https://github.com/RoufielHadi/lintas-selat/releases/tag/v16.0.0) · [Laboratorium](docs/laboratorium16.md) · [Panduan pemain](docs/ekspedisi15.md) · [Laporan](docs/laporan.md) · [Model numerik](docs/metode.md)
+[Catatan rilis](https://github.com/RoufielHadi/lintas-selat/releases/tag/v16.0.0) · [Laboratorium 17.0](docs/laboratorium17.md) · [Panduan pemain](docs/ekspedisi15.md) · [Laporan](docs/laporan.md) · [Model numerik](docs/metode.md)
 
 <img src="bukti/gambar/terbang15.png" width="900" alt="Drone membawa peti obat menuju kapal Aruna di Tanjung Priok">
 
@@ -17,7 +17,15 @@
 
 </div>
 
-## Laboratorium interaktif 16.0
+## Presentasi dan eksperimen 17.0
+
+Buka `dist/LintasSelat.exe` dari paket 17.0 atau jalankan `python game.py` setelah memasang dependensi. Tekan **L → 7 → D** untuk presentasi RK4. Tekan **T** untuk tabel, **← →** untuk langkah dan **D** untuk kembali. Di laboratorium, **A** menyimpan percobaan, **B** membandingkan dan **E** mengekspor CSV serta laporan Markdown.
+
+[Petunjuk 10 topik](docs/laboratorium17.md) · [Contoh perbandingan A/B](bukti/data/lab17/biseksi_B.md) · [Log 172 tes](bukti/data/pengujian170.txt)
+
+![Presentasi tahapan RK4](bukti/gambar/lab17_d6.png)
+
+## Arsip laboratorium 16.0
 
 Buka `LintasSelat.exe`. Tekan **L** di menu utama untuk membandingkan Euler dan RK4, memutar ulang biseksi, menguji stabilitas dan mencoba optimasi waktu lepas. Tekan **M** untuk misi dan **E** untuk menyimpan data CSV.
 

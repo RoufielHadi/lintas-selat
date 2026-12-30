@@ -153,19 +153,19 @@ def step(x, v, wind, dt, method, cfg=None, weather=Weather(), time=0, *, stages=
     a, b = slope(v, 0)
     if method == "Euler":
         return x + dt * a, v + dt * b
-    if method=="Heun":
-        c,d=slope(v+dt*b,dt)
-        return x+dt*(a+c)/2,v+dt*(b+d)/2
-    if method=="Midpoint":
-        c,d=slope(v+dt*b/2,dt/2)
-        return x+dt*c,v+dt*d
+    if method == "Heun":
+        c, d = slope(v + dt * b, dt)
+        return x + dt * (a + c) / 2, v + dt * (b + d) / 2
+    if method == "Midpoint":
+        c, d = slope(v + dt * b / 2, dt / 2)
+        return x + dt * c, v + dt * d
     if method != "RK4":
         raise ValueError("Metode tidak dikenal")
     c, d = slope(v + dt * b / 2, dt / 2)
     e, f = slope(v + dt * d / 2, dt / 2)
     g, j = slope(v + dt * f, dt)
     if stages is not None:
-        stages.append((a,b,c,d,e,f,g,j))
+        stages.append((a, b, c, d, e, f, g, j))
     return x + dt * (a + 2 * c + 2 * e + g) / 6, v + dt * (b + 2 * d + 2 * f + j) / 6
 
 

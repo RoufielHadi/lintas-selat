@@ -5,7 +5,7 @@ from math import log10
 
 import pygame as pg
 
-from . import bench, notebook
+from . import bench, lecture, notebook
 from . import model as m
 from .art import GOLD, MINT, RED, WHITE, box, line, panel, txt
 from .experiment import Experiment, Settings
@@ -15,17 +15,27 @@ CARD = "#103246"
 GRID = "#265267"
 DIM = "#accbd2"
 BLUE = "#82c5ff"
-TABS = ("Lintasan", "Biseksi", "Galat", "Adaptif", "Risiko", "Akar", "PDB", "Energi", "Kapal", "Optim")
+TABS = (
+    "Lintasan",
+    "Biseksi",
+    "Galat",
+    "Adaptif",
+    "Risiko",
+    "Akar",
+    "PDB",
+    "Energi",
+    "Kapal",
+    "Optim",
+)
 NEWTON = pg.Rect(13, 233, 157, 28)
 FIELDS = {
-    "start":("Tebakan r (s)",tuple(i/2 for i in range(11))),
-    "weight":("Bobot biaya",(0.,.1,.5,1.,2.,5.,10.)),
-    "nodes":("Jumlah simpul",(3,4,5,7,9,11,13)),
-    "track":("Waktu uji (s)",tuple(i/4 for i in range(25))),
-    "panels":("Selang n",(2,4,8,16,32,64)),
-    "acceleration":("Percepatan m/s²",(0,1,2,3)),
-
-    "root_tol":("Residu ε (m)",(.1,.01,.001,1e-4,1e-5,1e-6)),
+    "start": ("Tebakan r (s)", tuple(i / 2 for i in range(11))),
+    "weight": ("Bobot biaya", (0.0, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0)),
+    "nodes": ("Jumlah simpul", (3, 4, 5, 7, 9, 11, 13)),
+    "track": ("Waktu uji (s)", tuple(i / 4 for i in range(25))),
+    "panels": ("Selang n", (2, 4, 8, 16, 32, 64)),
+    "acceleration": ("Percepatan m/s²", (0, 1, 2, 3)),
+    "root_tol": ("Residu ε (m)", (0.1, 0.01, 0.001, 1e-4, 1e-5, 1e-6)),
     "samples": ("Jumlah sampel", (32, 64, 128, 256, 512, 1024, 2048, 4096)),
     "seed": ("Benih", (42, 73, 101, 150, 321)),
     "drag": ("Redaman k (1/s)", (0.2, 1.0, 2.0, 4.0, 5.0, 6.0, 8.0)),
@@ -42,11 +52,11 @@ ROWS = (
     ("h", "wind"),
     ("h", "drag", "adaptive_tol", "wind"),
     ("release", "wind", "samples", "seed"),
-    ("root_tol","altitude"),
-    ("h","wind"),
-    ("panels","acceleration","wind"),
-    ("nodes","track"),
-    ("start","weight","wind","altitude"),
+    ("root_tol", "altitude"),
+    ("h", "wind"),
+    ("panels", "acceleration", "wind"),
+    ("nodes", "track"),
+    ("start", "weight", "wind", "altitude"),
 )
 EXPORT = pg.Rect(354, 6, 84, 24)
 GOAL = pg.Rect(264, 6, 83, 24)
@@ -77,16 +87,19 @@ def dot(c, x, y, color, r=3):
 
 class Lab:
     def __init__(self):
-        self.comparing=False
-        self.baseline=None
-        self.histogram=False
-        self.details=False
+        self.table=False
+        self.teacher = False
+        self.comparing = False
+        self.baseline = None
+        self.histogram = False
+        self.details = False
         self.goals = False
         self.page = 0
         self.row = 0
         self.rebuild(Settings())
 
     def rebuild(self, settings):
+        self.cursor = 0
         self.e = Experiment(settings)
         self.elapsed = 0
         self.playing = True
@@ -100,58 +113,79 @@ class Lab:
         key = ROWS[self.page][self.row]
         options = FIELDS[key][1]
         s = self.e.settings
-        options = sorted(set(options) | {getattr(s, key),self.e.optimum}) if key == "release" else options
+        options = (
+            sorted(set(options) | {getattr(s, key), self.e.optimum})
+            if key == "release"
+            else options
+        )
         index = options.index(getattr(s, key))
         self.rebuild(replace(s, **{key: options[(index + direction) % len(options)]}))
 
     def select(self, i):
+        self.cursor = self.variant = 0
         self.page = i % len(TABS)
         self.row = 0
         self.elapsed = 0
         self.message = ""
         self.playing = True
 
-    def recall(self,i):
-        self.record=i%len(self.records)
-        self.scroll=0
-        self.baseline=Experiment(self.records[self.record][1])
+    def recall(self, i):
+        self.record = i % len(self.records)
+        self.scroll = 0
+        self.baseline = Experiment(self.records[self.record][1])
 
     def key(self, k):
         self.message = ""
-        if k==pg.K_b:
+        if k == pg.K_d and not self.comparing:
+            self.table=False
+            self.teacher = not self.teacher
+            self.cursor = self.variant = 0
+            return
+        if self.teacher and (lecture.key(self, k) or k in (pg.K_b, pg.K_m)):
+            return
+        if k == pg.K_b:
             if self.comparing:
-                self.comparing=False
+                self.comparing = False
                 return
-            self.records=notebook.history(FIELDS)
+            self.records = notebook.history(FIELDS)
             if not self.records:
-                self.message="Tekan A untuk menyimpan percobaan pertama."
+                self.message = "Tekan A untuk menyimpan percobaan pertama."
                 return
             self.recall(0)
-            self.comparing=True
+            self.comparing = True
             return
-        if self.comparing and k!=pg.K_e:
-            if k in (pg.K_LEFT,pg.K_RIGHT):self.recall(self.record+(1 if k==pg.K_RIGHT else -1))
-            if k in (pg.K_UP,pg.K_DOWN):self.scroll=max(0,min(len(notebook.values(self.e))-9,self.scroll+(1 if k==pg.K_DOWN else -1)))
-            if k==pg.K_RETURN:
+        if self.comparing and k != pg.K_e:
+            if k in (pg.K_LEFT, pg.K_RIGHT):
+                self.recall(self.record + (1 if k == pg.K_RIGHT else -1))
+            if k in (pg.K_UP, pg.K_DOWN):
+                self.scroll = max(
+                    0,
+                    min(
+                        len(notebook.values(self.e)) - 9,
+                        self.scroll + (1 if k == pg.K_DOWN else -1),
+                    ),
+                )
+            if k == pg.K_RETURN:
                 self.rebuild(self.baseline.settings)
                 self.select(self.records[self.record][2])
-                self.comparing=False
+                self.comparing = False
             return
-        if k==pg.K_a:
+        if k == pg.K_a:
             try:
                 notebook.save(self)
-                self.baseline=self.e
-                self.message="A tersimpan. Ubah parameter lalu tekan B untuk membandingkan."
-            except OSError:self.message="Gagal menyimpan riwayat."
-        elif k==pg.K_h and self.page==4:
-            self.histogram=not self.histogram
-        elif k==pg.K_p:
-            self.details=not self.details
+                self.baseline = self.e
+                self.message = "A tersimpan. Ubah parameter lalu tekan B untuk membandingkan."
+            except OSError:
+                self.message = "Gagal menyimpan riwayat."
+        elif k == pg.K_h and self.page == 4:
+            self.histogram = not self.histogram
+        elif k == pg.K_p:
+            self.details = not self.details
         elif k == pg.K_e:
             try:
-                self.comparing=False
+                self.comparing = False
                 path = self.e.export()
-                notebook.report(path,self)
+                notebook.report(path, self)
                 self.message = f"CSV + MD: ~/LintasSelat/Lab/{path.name}"
             except OSError:
                 self.message = "CSV gagal disimpan. Periksa izin folder pengguna dan ruang disk."
@@ -160,9 +194,9 @@ class Lab:
             self.goals = not self.goals
         elif k == pg.K_TAB:
             self.select(self.page + 1)
-        elif k==pg.K_0 and len(TABS)==10:
+        elif k == pg.K_0 and len(TABS) == 10:
             self.select(9)
-        elif pg.K_1 <= k <= min(pg.K_9, pg.K_1 + len(TABS)-1):
+        elif pg.K_1 <= k <= min(pg.K_9, pg.K_1 + len(TABS) - 1):
             self.select(k - pg.K_1)
         elif k in (pg.K_UP, pg.K_DOWN):
             self.row = (self.row + (1 if k == pg.K_DOWN else -1)) % len(ROWS[self.page])
@@ -185,7 +219,14 @@ class Lab:
             )
 
     def click(self, x, y):
-        if self.comparing:return
+        if self.teacher:
+            if lecture.EXIT.collidepoint(x, y):
+                self.key(pg.K_d)
+            return
+        if self.comparing:
+            return
+        if lecture.OPEN.collidepoint(x, y):
+            return self.key(pg.K_d)
         for i in range(len(TABS)):
             if tab_rect(i).collidepoint(x, y):
                 return self.select(i)
@@ -213,10 +254,16 @@ class Lab:
         return min(int(self.elapsed * 2), len(self.e.history) - 1)
 
     def draw(self, c):
-        if self.comparing:return notebook.comparison(self,c)
+        if self.comparing:
+            return notebook.comparison(self, c)
+        if self.teacher:
+            field = ROWS[self.page][self.row]
+            return lecture.draw(
+                self, c, TABS[self.page], (FIELDS[field][0], getattr(self.e.settings, field))
+            )
         c.fill(BG)
         txt(c, "LAB NUMERIK", 14, 9, 16, MINT)
-        txt(c, "/  Teluk Pagi", 144, 11, 12, DIM)
+        button(c, lecture.OPEN, "D   Mode Dosen")
         button(c, GOAL, "M  Misi", self.goals)
         button(c, EXPORT, "E  CSV")
         button(c, BACK, "Esc Menu")
@@ -226,11 +273,11 @@ class Lab:
         else:
             txt(c, f"h = {self.e.settings.h:g} s", 493, 11, 12, MINT, True)
         for i, name in enumerate(TABS):
-            r=tab_rect(i)
-            active=i==self.page
-            panel(c,*r,MINT if active else CARD,MINT if active else GRID)
-            txt(c,(i+1)%10,r.centerx,36,10,BG if active else DIM,True)
-            txt(c,name,r.centerx,49,11,BG if active else WHITE,True)
+            r = tab_rect(i)
+            active = i == self.page
+            panel(c, *r, MINT if active else CARD, MINT if active else GRID)
+            txt(c, (i + 1) % 10, r.centerx, 36, 10, BG if active else DIM, True)
+            txt(c, name, r.centerx, 49, 11, BG if active else WHITE, True)
         for i, key in enumerate(ROWS[self.page]):
             y = 74 + 38 * i
             active = i == self.row
@@ -242,9 +289,18 @@ class Lab:
                 txt(c, label, x, y + 9, 15, MINT if active else DIM, True)
         button(c, RESET, "R   Atur ulang")
         panel(c, 180, 74, 448, 220, CARD, GRID)
-        hint = (self.trajectory, self.bisection, self.errors, self.adaptive, self.risk, self.roots, self.odes, self.power, self.ships, self.optim)[self.page](
-            c
-        )
+        hint = (
+            self.trajectory,
+            self.bisection,
+            self.errors,
+            self.adaptive,
+            self.risk,
+            self.roots,
+            self.odes,
+            self.power,
+            self.ships,
+            self.optim,
+        )[self.page](c)
         ink = GOLD
         if self.goals:
             hint, done = self.goal()
@@ -265,7 +321,14 @@ class Lab:
             "D  Rincian",
             "D  Rincian",
         )[self.page]
-        txt(c, "A Simpan  B Riwayat  D Dosen  ↑↓ Pilih  ←→ Ubah  R Reset   " + extra, 14, 335, 12, DIM)
+        txt(
+            c,
+            "A Simpan  B Riwayat  D Dosen  ↑↓ Pilih  ←→ Ubah  R Reset   " + extra,
+            14,
+            335,
+            12,
+            DIM,
+        )
 
     def trajectory(self, c):
         e = self.e
@@ -277,40 +340,80 @@ class Lab:
         grid(c)
         target = e.route.ship(s.release + e.time) - s.release * e.cfg.speed
         left = min(0, target - m.RADIUS)
-        contact=m.exact_x(e.reference,10,s.wind,e.cfg)
-        right = max(contact,target + m.RADIUS, *(f.distance for f in e.paths))
+        contact = m.exact_x(e.reference, 10, s.wind, e.cfg)
+        right = max(contact, target + m.RADIUS, *(f.distance for f in e.paths))
 
         def px(x):
             return round(218 + 392 * (x - left) / (right - left))
 
-        low=min(0,e.residual)
-        deck=round(100+96*s.altitude/(s.altitude-low))
-        line(c,DIM,218,deck,610,deck)
-        box(c,BLUE,px(target-m.RADIUS),deck-1,px(target+m.RADIUS)-px(target-m.RADIUS),4)
+        low = min(0, e.residual)
+        deck = round(100 + 96 * s.altitude / (s.altitude - low))
+        line(c, DIM, 218, deck, 610, deck)
+        box(
+            c,
+            BLUE,
+            px(target - m.RADIUS),
+            deck - 1,
+            px(target + m.RADIUS) - px(target - m.RADIUS),
+            4,
+        )
         for x in (left, right):
             txt(c, f"{x:.1f}", px(x), 201, 10, DIM, True)
         txt(c, s.altitude, 191, 95, 11, DIM)
-        txt(c, "0", 199, deck-8, 11, DIM)
+        txt(c, "0", 199, deck - 8, 11, DIM)
         t = min(e.time, self.elapsed % (e.time + 1))
-        def sample(path,t):
-            return px(path.point(t)[0]),round(100+96*(s.altitude-m.height(t,s.altitude,e.cfg))/(s.altitude-low))
-        for i in range(0,96,3):
-            u=e.reference*i/96
-            dot(c,px(m.exact_x(u,10,s.wind,e.cfg)),100+96*(s.altitude-m.height(u,s.altitude,e.cfg))/(s.altitude-low),WHITE,1)
+
+        def sample(path, t):
+            return px(path.point(t)[0]), round(
+                100 + 96 * (s.altitude - m.height(t, s.altitude, e.cfg)) / (s.altitude - low)
+            )
+
+        for i in range(0, 96, 3):
+            u = e.reference * i / 96
+            dot(
+                c,
+                px(m.exact_x(u, 10, s.wind, e.cfg)),
+                100 + 96 * (s.altitude - m.height(u, s.altitude, e.cfg)) / (s.altitude - low),
+                WHITE,
+                1,
+            )
         for path, color in zip(e.paths, (GOLD, MINT)):
-            points = [sample(path,e.time*i/96) for i in range(97)]
+            points = [sample(path, e.time * i / 96) for i in range(97)]
             pg.draw.aalines(c, color, False, points)
-            x,y=sample(path,t)
-            if color==GOLD:dot(c,x,y,color,4)
-            else:box(c,color,x-2,y-2,5,5)
-            x,y=points[-1]
-            for u in range(min(deck,y),max(deck,y),4):
-                line(c,RED,x,u,x,u+1)
-        pg.draw.circle(c,WHITE,(px(contact),deck),5,1)
+            x, y = sample(path, t)
+            if color == GOLD:
+                dot(c, x, y, color, 4)
+            else:
+                box(c, color, x - 2, y - 2, 5, 5)
+            x, y = points[-1]
+            for u in range(min(deck, y), max(deck, y), 4):
+                line(c, RED, x, u, x, u + 1)
+        pg.draw.circle(c, WHITE, (px(contact), deck), 5, 1)
         if self.details:
-            txt(c,f"T*={e.reference:.6f} s   |ΔT|={abs(e.time-e.reference):.3g} s   f(T)={e.residual:+.4g} m",191,215,12,WHITE)
-            txt(c,f"Offset acuan {e.dx_ref:+.4f} m    Margin {e.margin:+.4f} m",191,240,12,MINT if e.margin>=0 else RED)
-            txt(c,f"Galat total (m)   Euler {e.total[0]:.3g}   RK4 {e.total[1]:.3g}",191,265,12,GOLD)
+            txt(
+                c,
+                f"T*={e.reference:.6f} s   |ΔT|={abs(e.time - e.reference):.3g} s   f(T)={e.residual:+.4g} m",
+                191,
+                215,
+                12,
+                WHITE,
+            )
+            txt(
+                c,
+                f"Offset acuan {e.dx_ref:+.4f} m    Margin {e.margin:+.4f} m",
+                191,
+                240,
+                12,
+                MINT if e.margin >= 0 else RED,
+            )
+            txt(
+                c,
+                f"Galat total (m)   Euler {e.total[0]:.3g}   RK4 {e.total[1]:.3g}",
+                191,
+                265,
+                12,
+                GOLD,
+            )
             return "P  Kembali   •   Lingkaran putih = kontak acuan. Margin negatif = luar."
         txt(c, "Metode    x (m)    |galat| m     Relatif   Eval   Bidik", 191, 218, 12, DIM)
         for i, (name, x, err, pct, cost, dx) in enumerate(e.metrics):
@@ -322,8 +425,11 @@ class Lab:
                 12,
                 (GOLD, MINT)[i],
             )
-        mismatch=any((abs(r[-1])<=m.RADIUS)!=(e.margin>=0) for r in e.metrics)
-        return f"P  Galat total   T={e.time:.5f} s   Acuan: {'Masuk' if e.margin>=0 else 'Luar'}   "+("Prediksi berbeda!" if mismatch else "Dek ±1,5 m")
+        mismatch = any((abs(r[-1]) <= m.RADIUS) != (e.margin >= 0) for r in e.metrics)
+        return (
+            f"P  Galat total   T={e.time:.5f} s   Acuan: {'Masuk' if e.margin >= 0 else 'Luar'}   "
+            + ("Prediksi berbeda!" if mismatch else "Dek ±1,5 m")
+        )
 
     def bisection(self, c):
         e = self.e
@@ -433,7 +539,8 @@ class Lab:
     def risk(self, c):
         button(c, NEWTON, "N   Pakai Newton")
         e = self.e
-        if self.histogram:return bench.histogram(c,e)
+        if self.histogram:
+            return bench.histogram(c, e)
         n, p, lo, hi = e.checked[-1]
         txt(c, f"H={e.settings.altitude} m  T={e.time:.3f} s", 498, 80, 11, DIM)
         txt(c, f"Acuan Wilson 95%   ε={e.settings.tol:g} s", 192, 80, 12, WHITE)
@@ -446,10 +553,17 @@ class Lab:
             dot(c, x, 196 - val * 96, MINT, 4)
             txt(c, count, x, 199, 10, DIM, True)
         txt(c, f"N={n}   p={p:.2%}   IK 95% [{lo:.2%}, {hi:.2%}]", 192, 218, 12, MINT)
-        txt(c, f"Prediksi {e.risk[-1][1]:.1%}   Acuan {p:.1%}   Residu {e.residual:+.4f} m",192,241,12,RED if abs(p-e.risk[-1][1])>.05 else WHITE)
         txt(
             c,
-            f"Newton  r={e.optimum:.5f} s    d={e.best_offset:+.3f} m    p={e.best_probability:.1%}",
+            f"Prediksi {e.risk[-1][1]:.1%}   Acuan {p:.1%}   Residu {e.residual:+.4f} m",
+            192,
+            241,
+            12,
+            RED if abs(p - e.risk[-1][1]) > 0.05 else WHITE,
+        )
+        txt(
+            c,
+            f"Newton r={e.optimum:.5f} s   prediksi {e.best_probability:.1%}   acuan {e.newton_checked:.1%}",
             192,
             265,
             12,
@@ -457,28 +571,52 @@ class Lab:
         )
         return f"H  Histogram   •   p eksak {e.exact_p:.2%}   •   N meminimalkan d² nominal."
 
-    def roots(self,c):return bench.root_view(c,self.e)
+    def roots(self, c):
+        return bench.root_view(c, self.e)
 
-    def odes(self,c):return bench.odes(c,self.e)
+    def odes(self, c):
+        return bench.odes(c, self.e)
 
-    def power(self,c):return bench.power(c,self.e)
+    def power(self, c):
+        return bench.power(c, self.e)
 
-    def ships(self,c):return bench.ships(c,self.e)
+    def ships(self, c):
+        return bench.ships(c, self.e)
 
-    def optim(self,c):return bench.optim(c,self.e)
+    def optim(self, c):
+        return bench.optim(c, self.e)
 
     def goal(self):
         e = self.e
-        if self.page==6:return "Capai galat Heun < 0,001 m dalam ≤ 100 evaluasi.",e.odes[1][1][-1][3]<.001 and e.odes[1][1][-1][4]<=100
-        if self.page==7:return "Trapesium: galat < 0,002 unit pada a = 2 m/s².",e.settings.acceleration==2 and e.energy[2][1][2]<.002
-        if self.page==8:return "Turunkan galat maksimum spline di bawah 0,1 m.",max(abs(r[-1]-r[1]) for r in e.ships[0])<.1
-        if self.page==9:return "Capai J Newton ≤ minimum kisi + 0,001 dengan bobot ≥ 1.",e.settings.weight>=1 and e.optim[1][0][1][-1][1]<=min(v for _,v in e.optim[0])+.001
-        if self.page==5:
-            return "Capai residu ≤ 0,0001 m pada keempat metode.",all(abs(r[-1][-1])<=1e-4 for _,r in e.roots)
+        if self.page == 6:
+            return "Capai galat Heun < 0,001 m dalam ≤ 100 evaluasi.", e.odes[1][1][-1][
+                3
+            ] < 0.001 and e.odes[1][1][-1][4] <= 100
+        if self.page == 7:
+            return (
+                "Trapesium: galat < 0,002 unit pada a = 2 m/s².",
+                e.settings.acceleration == 2 and e.energy[2][1][2] < 0.002,
+            )
+        if self.page == 8:
+            return "Turunkan galat maksimum spline di bawah 0,1 m.", max(
+                abs(r[-1] - r[1]) for r in e.ships[0]
+            ) < 0.1
+        if self.page == 9:
+            return (
+                "Capai J Newton ≤ minimum kisi + 0,001 dengan bobot ≥ 1.",
+                e.settings.weight >= 1
+                and e.optim[1][0][1][-1][1] <= min(v for _, v in e.optim[0]) + 0.001,
+            )
+        if self.page == 5:
+            return "Capai residu ≤ 0,0001 m pada keempat metode.", all(
+                abs(r[-1][-1]) <= 1e-4 for _, r in e.roots
+            )
         if self.page == 0:
             return (
                 "Buat Euler dan RK4 sama-sama masuk dek dengan h ≥ 0,125 s.",
-                abs(e.dx_ref)<=m.RADIUS and e.settings.h >= 0.125 and all(abs(r[-1]) <= m.RADIUS for r in e.metrics),
+                abs(e.dx_ref) <= m.RADIUS
+                and e.settings.h >= 0.125
+                and all(abs(r[-1]) <= m.RADIUS for r in e.metrics),
             )
         if self.page == 1:
             return "Capai |residu| < 0,002 m dalam maksimal 16 pembelahan.", abs(

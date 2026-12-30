@@ -165,13 +165,13 @@ def integrate(speed, acceleration, duration, tol=1e-7, *, history=None, rtol=Non
             stages.append((w, acceleration(t + sum(row) * h, w)))
         a, b = advance(low)
         if rtol is None:
-            err=hypot(a-u,b-w)
+            err = hypot(a - u, b - w)
         else:
             # atol_x = tol m, atol_v = tol m/s. Simpan tol * norma agar
             # pengendali langkah dan riwayat tetap membandingkan err dengan tol.
-            sx=tol+rtol*max(abs(x),abs(u))
-            sv=tol+rtol*max(abs(v),abs(w))
-            err=tol*hypot((a-u)/sx,(b-w)/sv)
+            sx = tol + rtol * max(abs(x), abs(u))
+            sv = tol + rtol * max(abs(v), abs(w))
+            err = tol * hypot((a - u) / sx, (b - w) / sv)
         n += 7
         if history is not None:
             history.append((t, h, err, err <= tol))

@@ -1,4 +1,4 @@
-# Proposal • Lintas Selat 16.0 — Laboratorium Numerik
+# Proposal • Lintas Selat 17.0 — Laboratorium dan Mode Presentasi Dosen
 
 Proyek individu. [Panduan dan demo](../README.md)
 
@@ -87,6 +87,12 @@ Minimalkan J(r) = d(r)² dengan d = Vr + x(T) − S(r + T). Pada ruas berkecepat
 ### Modul 5   /   Trapesium majemuk
 
 Untuk terbang datar konstan, laju konsumsi P = 1,48 + 0,010v² + 0,00032|v|³ + 0,5m unit/s. v adalah laju relatif terhadap angin dalam m/s dan m massa peti dalam kg. Hitung E ≈ Σ Δt(Pᵢ + Pᵢ₊₁)/2.
+
+### Rancangan eksperimen 17.0
+
+Gunakan [laboratorium 17.0](laboratorium17.md) untuk menguji dua hipotesis pokok. Pada Modul 3, batas galat waktu mengecil ketika toleransi diperketat. Bandingkan toleransi 0,25 s dengan 0,00001 s pada tinggi 10 m, lepas 3 s, h 0,5 s, angin 0 m/s, N 128 dan benih 42. Ukur residu, peluang simulasi dan kesesuaiannya dengan hasil analitik. Kriteria misi adalah batas bawah Wilson acuan minimal 95% dengan maksimal 128 sampel. Pada Modul 7, galat posisi pada 2 s turun saat h berubah dari 0,5 s ke 0,25 s pada angin nol. Periksa orde dengan langkah lebih halus dan laporkan biaya evaluasi.
+
+Rencana pengayaan mencakup pembanding empat metode akar, RK2, RK45 ternormalisasi, integrasi daya, pelacakan kapal serta optimasi nonlinear. Gunakan A untuk menyimpan konfigurasi, B untuk membandingkan, lalu E untuk ekspor.
 
 ### Rancangan eksperimen 16.0
 

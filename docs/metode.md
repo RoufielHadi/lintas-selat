@@ -1,5 +1,9 @@
 # Model pengiriman dan arsitektur
 
+## Versi 17.0
+
+[Laporan metode dan eksperimen](laboratorium17.md) membedakan waktu biseksi dari acuan Newton independen. RK45 laboratorium memakai toleransi komponen. RK45 operasi kampanye tetap memakai pengaturan 16.0. Lihat [perhitungan](../lintas/practicum.py), [validasi](../lintas/experiment.py), [presentasi](../lintas/lecture.py) dan [arsip](../lintas/notebook.py).
+
 ## Laboratorium 16.0
 
 [Lima eksperimen interaktif](laboratorium16.md) menggunakan fungsi simulasi dan RK45 yang sama dengan game. Pencatatan selang biseksi dan percobaan RK45 bersifat opsional. Kampanye tetap memakai aturan penyelesaian kontak 15.1.
