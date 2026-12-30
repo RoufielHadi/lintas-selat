@@ -29,3 +29,13 @@ def roots(s):
             elif value>0:a=x
             else:b=x
         yield name,rows
+
+def odes(s,stages):
+    for method,cost in (("Euler",1),("Heun",2),("Midpoint",2),("RK4",4)):
+        x,v=0.,10.
+        rows=[(0.,x,v,0.,0)]
+        for i in range(1,round(2/s.h)+1):
+            x,v=m.step(x,v,s.wind,s.h,method,stages=stages)
+            t=i*s.h
+            rows.append((t,x,v,abs(x-m.exact_x(t,10,s.wind)),i*cost))
+        yield method,rows,cost

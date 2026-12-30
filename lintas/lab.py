@@ -15,9 +15,10 @@ CARD = "#103246"
 GRID = "#265267"
 DIM = "#accbd2"
 BLUE = "#82c5ff"
-TABS = ("Lintasan", "Biseksi", "Galat", "Adaptif", "Risiko", "Akar")
+TABS = ("Lintasan", "Biseksi", "Galat", "Adaptif", "Risiko", "Akar", "PDB")
 NEWTON = pg.Rect(13, 233, 157, 28)
 FIELDS = {
+
     "root_tol":("Residu ε (m)",(.1,.01,.001,1e-4,1e-5,1e-6)),
     "samples": ("Jumlah sampel", (32, 64, 128, 256, 512, 1024, 2048, 4096)),
     "seed": ("Benih", (42, 73, 101, 150, 321)),
@@ -36,6 +37,7 @@ ROWS = (
     ("h", "drag", "adaptive_tol", "wind"),
     ("release", "wind", "samples", "seed"),
     ("root_tol","altitude"),
+    ("h","wind"),
 )
 EXPORT = pg.Rect(354, 6, 84, 24)
 GOAL = pg.Rect(264, 6, 83, 24)
@@ -192,7 +194,7 @@ class Lab:
                 txt(c, label, x, y + 9, 15, MINT if active else DIM, True)
         button(c, RESET, "R   Atur ulang")
         panel(c, 180, 74, 448, 220, CARD, GRID)
-        hint = (self.trajectory, self.bisection, self.errors, self.adaptive, self.risk, self.roots)[self.page](
+        hint = (self.trajectory, self.bisection, self.errors, self.adaptive, self.risk, self.roots, self.odes)[self.page](
             c
         )
         ink = GOLD
@@ -210,6 +212,7 @@ class Lab:
             "Merah  Ditolak",
             "N  Pakai Newton",
             "D  Iterasi",
+            "D  Rincian",
         )[self.page]
         txt(c, "Tab  Halaman    ↑↓  Pilih    ←→  Ubah    R  Reset    " + extra, 14, 335, 12, DIM)
 
@@ -404,8 +407,11 @@ class Lab:
 
     def roots(self,c):return bench.root_view(c,self.e)
 
+    def odes(self,c):return bench.odes(c,self.e)
+
     def goal(self):
         e = self.e
+        if self.page==6:return "Capai galat Heun < 0,001 m dalam ≤ 100 evaluasi.",e.odes[1][1][-1][3]<.001 and e.odes[1][1][-1][4]<=100
         if self.page==5:
             return "Capai residu ≤ 0,0001 m pada keempat metode.",all(abs(r[-1][-1])<=1e-4 for _,r in e.roots)
         if self.page == 0:

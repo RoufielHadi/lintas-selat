@@ -139,7 +139,7 @@ def adaptive(speed, wind, k, duration, tol=1e-7):
     return x, n
 
 
-def integrate(speed, acceleration, duration, tol=1e-7, *, history=None):
+def integrate(speed, acceleration, duration, tol=1e-7, *, history=None, rtol=None):
     """Langkah adaptif untuk posisi dan laju satu sumbu."""
     rows = (
         (1 / 5,),
@@ -164,7 +164,14 @@ def integrate(speed, acceleration, duration, tol=1e-7, *, history=None):
             u, w = advance(row)
             stages.append((w, acceleration(t + sum(row) * h, w)))
         a, b = advance(low)
-        err = hypot(a - u, b - w)
+        if rtol is None:
+            err=hypot(a-u,b-w)
+        else:
+            # atol_x = tol m, atol_v = tol m/s. Simpan tol * norma agar
+            # pengendali langkah dan riwayat tetap membandingkan err dengan tol.
+            sx=tol+rtol*max(abs(x),abs(u))
+            sv=tol+rtol*max(abs(v),abs(w))
+            err=tol*hypot((a-u)/sx,(b-w)/sv)
         n += 7
         if history is not None:
             history.append((t, h, err, err <= tol))

@@ -44,3 +44,13 @@ def root_view(c,e):
         _,_,x,r=data[-1]
         row(c,i,f"{name:12} n={len(data):2}   T={x:.7f} s   f={r:+.2e} m",COLORS[i])
     return "Semua metode memakai batas residu (m). D untuk tabel iterasi."
+
+def odes(c,e):
+    from math import log10
+    series=[]
+    for i,(method,rows,cost) in enumerate(e.odes):
+        series.append((COLORS[i],[(t,log10(max(err,1e-16))) for t,_,_,err,_ in rows[1:]]))
+        t,x,v,err,n=rows[-1]
+        row(c,i,f"{method:8} x={x:8.5f} m    E={err:.2e} m   {n:3} eval",COLORS[i])
+    plot(c,"log10 |galat x| (m) terhadap waktu (s)",series)
+    return "Heun dan titik tengah berimpit pada PDB linear ini. D untuk k1–k4."

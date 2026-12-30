@@ -79,12 +79,14 @@ class Experiment:
                     f.offset(self.route, s.release),
                 )
             )
+        self.stages=[]
+        self.odes=list(pr.odes(s,self.stages))
         self.series = list(convergence(cfg, s.wind))
 
         # Uji stabilitas terpisah, durasi dua detik, v' = k(w-v).
         self.attempts = []
         x, v, cost = integrate(
-            cfg.speed, lambda t, v: s.drag * (s.wind - v), 2, s.adaptive_tol, history=self.attempts
+            cfg.speed, lambda t, v: s.drag * (s.wind - v), 2, s.adaptive_tol, rtol=.1*s.adaptive_tol,history=self.attempts
         )
         test = replace(cfg, mass=m.K / s.drag)
         target = m.exact_x(2, cfg.speed, s.wind, test)
@@ -171,6 +173,9 @@ class Experiment:
                 table(f.config.method, "t_s x_m v_m_s", f.states)
             table("konvergensi", "metode h_s galat_m orde evaluasi", self.series)
             table("stabilitas", "metode penguatan galat_m evaluasi", self.stability)
+            for method,rows,cost in self.odes:
+                table("ode_"+method,"t_s x_m v_m_s galat_m evaluasi",rows)
+            table("tahap_RK4","k1x k1v k2x k2v k3x k3v k4x k4v",self.stages)
             table("RK45", "t_s h_s estimasi diterima", self.attempts)
             table("adaptif", "x_m galat_m evaluasi", [self.adaptive])
             table("peluang", "N p bawah95 atas95", self.risk)
