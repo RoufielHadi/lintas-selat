@@ -1,0 +1,62 @@
+"""Eksperimen terkontrol untuk Teluk Pagi, tanpa status kampanye."""
+
+from dataclasses import dataclass, replace
+from math import log2
+
+from . import model as m
+
+
+@dataclass(frozen=True)
+class Settings:
+    h: float = 0.5
+    tol: float = 0.001
+    altitude: int = 16
+    wind: int = 0
+    release: float = 2.625
+
+
+def convergence(cfg, wind):
+    # T tetap dan simpul akhir sama. Jangan campur galat waktu kontak.
+    end = 2.0
+    exact = m.exact_x(end, cfg.speed, wind, cfg)
+    for method in ("Euler", "RK4"):
+        last = None
+        for n in (4, 8, 16, 32, 64, 128):
+            h = end / n
+            path = m.horizontal(replace(cfg, method=method, h=h), wind, end, m.Weather(), 0)
+            err = abs(path[-1][1] - exact)
+            order = log2(last / err) if last and err else None
+            yield (method, h, err, order, n * (4 if method == "RK4" else 1))
+            last = err
+
+
+class Experiment:
+    def __init__(self, settings):
+        self.settings = s = settings
+        cfg = self.cfg = m.Config(h=s.h, tol=s.tol, altitude=s.altitude)
+        self.history = []
+        t, _ = m.flight_time(s.altitude, s.tol, cfg, history=self.history)
+        self.time = t
+        self.residual = m.height(t, s.altitude, cfg)
+        self.reference = m.flight_time(s.altitude, 1e-12, cfg)[0]
+        self.exact = m.exact_x(t, cfg.speed, s.wind, cfg)
+        self.route = m.ROUTES[0]
+        self.paths = [
+            m.simulate(replace(cfg, method=name), s.wind, release=s.release)
+            for name in ("Euler", "RK4")
+        ]
+        self.metrics = []
+        for f in self.paths:
+            error = abs(f.distance - self.exact)
+            cost = (len(f.states) - 1) * (4 if f.config.method == "RK4" else 1)
+            self.metrics.append(
+                (
+                    f.config.method,
+                    f.distance,
+                    error,
+                    100 * error / abs(self.exact),
+                    cost,
+                    f.offset(self.route, s.release),
+                )
+            )
+        self.series = list(convergence(cfg, s.wind))

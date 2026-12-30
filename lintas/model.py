@@ -109,7 +109,7 @@ def height(t, altitude, cfg=None):
     return altitude - log(cosh(omega * t) - v / terminal * sinh(omega * t)) / k
 
 
-def flight_time(altitude, tol, cfg=None, weather=Weather(), release=0.0):
+def flight_time(altitude, tol, cfg=None, weather=Weather(), release=0.0, *, history=None):
     field = cfg is not None and cfg.field
     a, b, n = 0.0, 12.0 if field else 6.0, 0
 
@@ -125,7 +125,10 @@ def flight_time(altitude, tol, cfg=None, weather=Weather(), release=0.0):
     while (b - a) / 2 > tol:
         m = (a + b) / 2
         n += 1
-        if gap(m) > 0:
+        value = gap(m)
+        if history is not None:
+            history.append((a, b, m, value))
+        if value > 0:
             a = m
         else:
             b = m
