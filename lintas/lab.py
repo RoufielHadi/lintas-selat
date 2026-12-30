@@ -82,7 +82,7 @@ class Lab:
         key = ROWS[self.page][self.row]
         options = FIELDS[key][1]
         s = self.e.settings
-        options = sorted(set(options) | {getattr(s, key)}) if key == "release" else options
+        options = sorted(set(options) | {getattr(s, key),self.e.optimum}) if key == "release" else options
         index = options.index(getattr(s, key))
         self.rebuild(replace(s, **{key: options[(index + direction) % len(options)]}))
 
@@ -215,19 +215,21 @@ class Lab:
         def px(x):
             return round(218 + 392 * (x - left) / (right - left))
 
-        def pos(x, y):
-            return px(x), round(196 - 96 * max(0, y) / s.altitude)
-
-        box(c, BLUE, px(target - m.RADIUS), 195, px(target + m.RADIUS) - px(target - m.RADIUS), 5)
+        low=min(0,e.residual)
+        deck=round(100+96*s.altitude/(s.altitude-low))
+        line(c,DIM,218,deck,610,deck)
+        box(c,BLUE,px(target-m.RADIUS),deck-1,px(target+m.RADIUS)-px(target-m.RADIUS),4)
         for x in (left, right):
             txt(c, f"{x:.1f}", px(x), 201, 10, DIM, True)
         txt(c, s.altitude, 191, 95, 11, DIM)
-        txt(c, "0", 199, 188, 11, DIM)
+        txt(c, "0", 199, deck-8, 11, DIM)
         t = min(e.time, self.elapsed % (e.time + 1))
+        def sample(path,t):
+            return px(path.point(t)[0]),round(100+96*(s.altitude-m.height(t,s.altitude,e.cfg))/(s.altitude-low))
         for path, color in zip(e.paths, (GOLD, MINT)):
-            points = [pos(*path.point(e.time * i / 96)) for i in range(97)]
+            points = [sample(path,e.time*i/96) for i in range(97)]
             pg.draw.aalines(c, color, False, points)
-            dot(c, *pos(*path.point(t)), color, 4 if color == GOLD else 3)
+            dot(c, *sample(path,t), color, 4 if color == GOLD else 3)
         txt(c, "Metode    x (m)    |galat| m     Relatif   Eval   Bidik", 191, 218, 12, DIM)
         for i, (name, x, err, pct, cost, dx) in enumerate(e.metrics):
             txt(
@@ -348,19 +350,19 @@ class Lab:
     def risk(self, c):
         button(c, NEWTON, "N   Pakai Newton")
         e = self.e
-        n, p, lo, hi = e.risk[-1]
+        n, p, lo, hi = e.checked[-1]
         txt(c, f"H={e.settings.altitude} m  T={e.time:.3f} s", 498, 80, 11, DIM)
-        txt(c, "Peluang masuk  •  RK4  •  Wilson 95%", 192, 80, 12, WHITE)
+        txt(c, f"Acuan Wilson 95%   ε={e.settings.tol:g} s", 192, 80, 12, WHITE)
         grid(c)
         for i, text in enumerate(("100%", "50%", "0%")):
             txt(c, text, 188, 94 + i * 48, 11, DIM)
-        for i, (count, val, lower, upper) in enumerate(e.risk):
+        for i, (count, val, lower, upper) in enumerate(e.checked):
             x = 242 + 48 * i
             line(c, BLUE, x, 196 - upper * 96, x, 196 - lower * 96, 3)
             dot(c, x, 196 - val * 96, MINT, 4)
             txt(c, count, x, 199, 10, DIM, True)
         txt(c, f"N={n}   p={p:.2%}   IK 95% [{lo:.2%}, {hi:.2%}]", 192, 218, 12, MINT)
-        txt(c, f"Saat ini   d={e.offset:+.3f} m    J=d²={e.offset**2:.4f} m²", 192, 241, 12, WHITE)
+        txt(c, f"Prediksi {e.risk[-1][1]:.1%}   Acuan {p:.1%}   Residu {e.residual:+.4f} m",192,241,12,RED if abs(p-e.risk[-1][1])>.05 else WHITE)
         txt(
             c,
             f"Newton  r={e.optimum:.5f} s    d={e.best_offset:+.3f} m    p={e.best_probability:.1%}",
@@ -376,7 +378,7 @@ class Lab:
         if self.page == 0:
             return (
                 "Buat Euler dan RK4 sama-sama masuk dek dengan h ≥ 0,125 s.",
-                e.settings.h >= 0.125 and all(abs(r[-1]) <= m.RADIUS for r in e.metrics),
+                abs(e.dx_ref)<=m.RADIUS and e.settings.h >= 0.125 and all(abs(r[-1]) <= m.RADIUS for r in e.metrics),
             )
         if self.page == 1:
             return "Capai |residu| < 0,002 m dalam maksimal 16 pembelahan.", abs(
@@ -392,6 +394,6 @@ class Lab:
                 "Stabilkan Euler dan RK4 pada k ≥ 5 tanpa mengubah durasi.",
                 e.settings.drag >= 5 and all(r[1] < 1 for r in e.stability),
             )
-        return "Capai batas bawah Wilson ≥ 95% dengan maksimal 128 sampel.", e.risk[-1][
+        return "Capai batas bawah Wilson ≥ 95% dengan maksimal 128 sampel.", e.checked[-1][
             2
         ] >= 0.95 and e.settings.samples <= 128

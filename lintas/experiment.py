@@ -1,7 +1,8 @@
 """Eksperimen terkontrol untuk Teluk Pagi, tanpa status kampanye."""
 
 from dataclasses import dataclass, replace
-from math import log2
+from math import exp, log2
+from random import Random
 
 from . import model as m
 from .express import wilson
@@ -36,6 +37,16 @@ def convergence(cfg, wind):
             last = err
 
 
+def reference_time(height):
+    # Solusi independen untuk model linear di Teluk Pagi.
+    t = 2.
+    for _ in range(12):
+        decay=exp(-.2*t)
+        y=height+49.05*(5*(1-decay)-t)
+        t-=y/(49.05*(decay-1))
+    return t
+
+
 class Experiment:
     def __init__(self, settings):
         self.settings = s = settings
@@ -44,7 +55,7 @@ class Experiment:
         t, _ = m.flight_time(s.altitude, s.tol, cfg, history=self.history)
         self.time = t
         self.residual = m.height(t, s.altitude, cfg)
-        self.reference = m.flight_time(s.altitude, 1e-12, cfg)[0]
+        self.reference = reference_time(s.altitude)
         self.exact = m.exact_x(t, cfg.speed, s.wind, cfg)
         self.route = m.ROUTES[0]
         self.paths = [
@@ -93,11 +104,20 @@ class Experiment:
         self.offset = flight.offset(self.route, s.release)
         self.best_offset = flight.offset(self.route, self.optimum)
         self.draws = m.wind_samples(self.route, flight, s.samples, s.seed)
+        tstar=self.reference
+        self.sensitivity=tstar-5*(1-exp(-.2*tstar))
+        self.dx_ref=8*s.release+50*(1-exp(-.2*tstar))+self.sensitivity*s.wind-32-2*tstar
+        rng=Random(s.seed)
+        self.gusts=[rng.uniform(-2,2) for _ in range(s.samples)]
+        self.verified=[self.dx_ref+self.sensitivity*w for w in self.gusts]
+        self.checked=[]
         self.risk = []
         for n in (32, 64, 128, 256, 512, 1024, 2048, 4096):
             if n > s.samples:
                 break
             p = m.probability(self.offset, self.draws[:n])
+            q=sum(abs(d)<=m.RADIUS for d in self.verified[:n])/n
+            self.checked.append((n,q,*wilson(q,n)))
             self.risk.append((n, p, *wilson(p, n)))
         self.best_probability = m.probability(self.best_offset, self.draws)
 
