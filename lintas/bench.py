@@ -54,3 +54,17 @@ def odes(c,e):
         row(c,i,f"{method:8} x={x:8.5f} m    E={err:.2e} m   {n:3} eval",COLORS[i])
     plot(c,"log10 |galat x| (m) terhadap waktu (s)",series)
     return "Heun dan titik tengah berimpit pada PDB linear ini. D untuk k1–k4."
+
+def power(c,e):
+    data,target,results=e.energy
+    plot(c,"Daya (unit/s) terhadap waktu (s)   •   Arsiran kiri",[(WHITE,data)],fill=True)
+    peak=max(v for _,v in data)
+    for i,(_,value) in enumerate(data[:-1]):
+        x=256+350*i/(len(data)-1)
+        h=78*value/peak
+        for j in range(0,int(350/(len(data)-1)),3):
+            line(c,"#2a7475",x+j,180,x+j,182-h)
+    for i,(name,val,err) in enumerate(results):
+        row(c,i,f"{name:10}  E={val:.7f} unit      galat={err:.2e}",COLORS[i])
+    row(c,3,f"Acuan analitik {target:.7f} unit    durasi 3 s",WHITE)
+    return "Daya kubik dengan laju linear. Bandingkan galat saat n digandakan."

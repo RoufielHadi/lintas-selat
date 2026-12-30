@@ -39,3 +39,17 @@ def odes(s,stages):
             t=i*s.h
             rows.append((t,x,v,abs(x-m.exact_x(t,10,s.wind)),i*cost))
         yield method,rows,cost
+
+def energy(s):
+    # Drone sehat, laju awal 9 m/s, percepatan konstan nonnegatif, peti 0.8 kg.
+    from .delivery import power
+    v,a,n=9-s.wind,s.acceleration,s.panels
+    dt=3/n
+    pts=[(i*dt,power(9+a*i*dt,.8,s.wind)) for i in range(n+1)]
+    def integral(p):
+        return ((v+3*a)**(p+1)-v**(p+1))/(a*(p+1)) if a else 3*v**p
+    exact=3*1.88+.01*integral(2)+.00032*integral(3)
+    y=[val for _,val in pts]
+    values=[dt*sum(y[:-1]),dt*(sum(y)-(y[0]+y[-1])/2),
+            dt/3*(y[0]+y[-1]+4*sum(y[1:-1:2])+2*sum(y[2:-1:2]))]
+    return pts,exact,[(name,x,abs(x-exact)) for name,x in zip(("Kiri","Trapesium","Simpson"),values)]
