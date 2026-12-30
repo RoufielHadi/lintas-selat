@@ -13,8 +13,11 @@ CARD="#103246"
 GRID="#265267"
 DIM="#accbd2"
 BLUE="#82c5ff"
-TABS=("Lintasan","Biseksi","Galat","Adaptif")
+TABS=("Lintasan","Biseksi","Galat","Adaptif","Risiko")
+NEWTON=pg.Rect(13,233,157,28)
 FIELDS={
+"samples":("Jumlah sampel",(32,64,128,256,512,1024,2048,4096)),
+"seed":("Benih",(42,73,101,150,321)),
 "drag":("Redaman k (1/s)",(.2,1.,2.,4.,5.,6.,8.)),
 "adaptive_tol":("Toleransi RK45",(1e-2,1e-3,1e-4,1e-5,1e-6,1e-7,1e-8)),
 "h":("Langkah h (s)",(.5,.25,.125,.0625,.03125,.015625)),
@@ -23,7 +26,7 @@ FIELDS={
 "wind":("Angin (m/s)",(-6,-4,-2,0,2,4,6)),
 "release":("Lepas (s)",tuple(i/8 for i in range(8,41))),
 }
-ROWS=(("h","tol","altitude","wind","release"),("tol","altitude"),("h","wind"),("h","drag","adaptive_tol","wind"))
+ROWS=(("h","tol","altitude","wind","release"),("tol","altitude"),("h","wind"),("h","drag","adaptive_tol","wind"),("release","wind","samples","seed"))
 BACK=pg.Rect(554,6,74,24)
 RESET=pg.Rect(13,267,157,27)
 PLAY=pg.Rect(445,6,101,24)
@@ -64,6 +67,7 @@ class Lab:
         key=ROWS[self.page][self.row]
         options=FIELDS[key][1]
         s=self.e.settings
+        options=sorted(set(options)|{getattr(s,key)}) if key=="release" else options
         index=options.index(getattr(s,key))
         self.rebuild(replace(s,**{key:options[(index+direction)%len(options)]}))
 
@@ -83,6 +87,8 @@ class Lab:
             self.row=(self.row+(1 if k==pg.K_DOWN else -1))%len(ROWS[self.page])
         elif k in (pg.K_LEFT,pg.K_RIGHT):
             self.change(1 if k==pg.K_RIGHT else -1)
+        elif k==pg.K_n and self.page==4:
+            self.rebuild(replace(self.e.settings,release=self.e.optimum))
         elif k==pg.K_r:
             self.rebuild(Settings())
         elif k==pg.K_SPACE:
@@ -101,6 +107,8 @@ class Lab:
                 if x<49 or x>135:
                     self.change(1 if x>135 else -1)
                 return
+        if self.page==4 and NEWTON.collidepoint(x,y):
+            self.key(pg.K_n)
         if RESET.collidepoint(x,y):
             self.key(pg.K_r)
         if PLAY.collidepoint(x,y):
@@ -129,7 +137,7 @@ class Lab:
                 txt(c,label,x,y+9,15,MINT if active else DIM,True)
         button(c,RESET,"R   Atur ulang")
         panel(c,180,74,448,220,CARD,GRID)
-        hint=(self.trajectory,self.bisection,self.errors,self.adaptive)[self.page](c)
+        hint=(self.trajectory,self.bisection,self.errors,self.adaptive,self.risk)[self.page](c)
         txt(c,self.message or hint,14,303,12,GOLD)
         box(c,GRID,0,326,640,1)
         txt(c,"Tab  Halaman    ↑↓  Pilih    ←→  Ubah    Spasi  Jeda",14,335,12,DIM)
@@ -226,3 +234,21 @@ class Lab:
             state="Stabil" if gain<1 else ("Batas" if gain==1 else "Tak stabil")
             txt(c,f"{name:5} |R|={gain:.3f}  {state:10} E={error:.1e} m   {cost} eval",190,235+i*23,12,GOLD if gain<1 else RED)
         return "Uji 2 s: v' = k(w-v). Kecilkan h sampai |R| < 1 untuk kedua metode."
+
+    def risk(self,c):
+        button(c,NEWTON,"N   Pakai Newton")
+        e=self.e
+        n,p,lo,hi=e.risk[-1]
+        txt(c,"Peluang masuk  •  RK4  •  Interval Wilson 95%",192,80,12,WHITE)
+        grid(c)
+        for i,text in enumerate(("100%","50%","0%")):
+            txt(c,text,188,94+i*48,11,DIM)
+        for i,(count,val,lower,upper) in enumerate(e.risk):
+            x=242+48*i
+            line(c,BLUE,x,196-upper*96,x,196-lower*96,3)
+            dot(c,x,196-val*96,MINT,4)
+            txt(c,count,x,199,10,DIM,True)
+        txt(c,f"N={n}   p={p:.2%}   IK 95% [{lo:.2%}, {hi:.2%}]",192,218,12,MINT)
+        txt(c,f"Saat ini   d={e.offset:+.3f} m    J=d²={e.offset**2:.4f} m²",192,241,12,WHITE)
+        txt(c,f"Newton  r={e.optimum:.5f} s    d={e.best_offset:+.3f} m    p={e.best_probability:.1%}",192,265,12,GOLD)
+        return "Gangguan seragam ±2 m/s. N meminimalkan d² pada angin nominal."

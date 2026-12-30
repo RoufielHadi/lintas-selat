@@ -5,6 +5,7 @@ from math import log2
 
 from . import model as m
 from .navigation import integrate
+from .express import wilson
 
 
 @dataclass(frozen=True)
@@ -14,6 +15,8 @@ class Settings:
     altitude: int = 16
     wind: int = 0
     release: float = 2.625
+    samples: int = 256
+    seed: int = 42
     drag: float = 5.0
     adaptive_tol: float = 1e-5
 
@@ -75,3 +78,16 @@ class Experiment:
         for name,gain in (("Euler",1+z),("RK4",1+z+z*z/2+z**3/6+z**4/24)):
             path=m.horizontal(replace(test,method=name),s.wind,2,m.Weather(),0)
             self.stability.append((name,abs(gain),abs(path[-1][1]-target),(len(path)-1)*(4 if name=="RK4" else 1)))
+
+        flight=self.paths[1]
+        self.optimum=m.optimal_release(self.route,flight)
+        self.offset=flight.offset(self.route,s.release)
+        self.best_offset=flight.offset(self.route,self.optimum)
+        self.draws=m.wind_samples(self.route,flight,s.samples,s.seed)
+        self.risk=[]
+        for n in (32,64,128,256,512,1024,2048,4096):
+            if n>s.samples:
+                break
+            p=m.probability(self.offset,self.draws[:n])
+            self.risk.append((n,p,*wilson(p,n)))
+        self.best_probability=m.probability(self.best_offset,self.draws)
