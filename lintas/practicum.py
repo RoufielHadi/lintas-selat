@@ -1,5 +1,6 @@
 """Percobaan pelengkap untuk laboratorium. Waktu dalam s, jarak dalam m."""
 from math import exp
+
 from . import model as m
 
 ROOTS=("Biseksi","Newton","Secant","Regula Falsi")
@@ -82,7 +83,7 @@ def ships(s):
 
 def objective(s,t,r):
     """Biaya tak berdimensi: simpangan/1m, waktu/1s, energi pra-lepas/10 unit."""
-    from math import sin,cos
+    from math import cos, sin
     a=t-5*(1-exp(-.2*t))
     w=s.wind+2*sin(2*r)
     d=10*r+10*(t-a)+a*w-ship_position(r+t)

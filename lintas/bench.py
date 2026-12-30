@@ -1,7 +1,9 @@
 """Grafik dan tabel percobaan lanjutan."""
 from math import isfinite
+
 import pygame as pg
-from .art import WHITE,MINT,GOLD,RED,txt,line,box
+
+from .art import GOLD, MINT, RED, WHITE, box, line, txt
 
 BLUE="#82c5ff"
 DIM="#accbd2"

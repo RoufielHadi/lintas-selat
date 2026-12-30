@@ -5,7 +5,7 @@ from math import log10
 
 import pygame as pg
 
-from . import bench
+from . import bench, notebook
 from . import model as m
 from .art import GOLD, MINT, RED, WHITE, box, line, panel, txt
 from .experiment import Experiment, Settings
@@ -77,6 +77,8 @@ def dot(c, x, y, color, r=3):
 
 class Lab:
     def __init__(self):
+        self.comparing=False
+        self.baseline=None
         self.histogram=False
         self.details=False
         self.goals = False
@@ -109,16 +111,48 @@ class Lab:
         self.message = ""
         self.playing = True
 
+    def recall(self,i):
+        self.record=i%len(self.records)
+        self.scroll=0
+        self.baseline=Experiment(self.records[self.record][1])
+
     def key(self, k):
         self.message = ""
-        if k==pg.K_h and self.page==4:
+        if k==pg.K_b:
+            if self.comparing:
+                self.comparing=False
+                return
+            self.records=notebook.history(FIELDS)
+            if not self.records:
+                self.message="Tekan A untuk menyimpan percobaan pertama."
+                return
+            self.recall(0)
+            self.comparing=True
+            return
+        if self.comparing and k!=pg.K_e:
+            if k in (pg.K_LEFT,pg.K_RIGHT):self.recall(self.record+(1 if k==pg.K_RIGHT else -1))
+            if k in (pg.K_UP,pg.K_DOWN):self.scroll=max(0,min(len(notebook.values(self.e))-9,self.scroll+(1 if k==pg.K_DOWN else -1)))
+            if k==pg.K_RETURN:
+                self.rebuild(self.baseline.settings)
+                self.select(self.records[self.record][2])
+                self.comparing=False
+            return
+        if k==pg.K_a:
+            try:
+                notebook.save(self)
+                self.baseline=self.e
+                self.message="A tersimpan. Ubah parameter lalu tekan B untuk membandingkan."
+            except OSError:self.message="Gagal menyimpan riwayat."
+        elif k==pg.K_h and self.page==4:
             self.histogram=not self.histogram
         elif k==pg.K_p:
             self.details=not self.details
         elif k == pg.K_e:
             try:
+                self.comparing=False
                 path = self.e.export()
-                self.message = f"Tersimpan: ~/LintasSelat/Lab/{path.name}"
+                notebook.report(path,self)
+                self.message = f"CSV + MD: ~/LintasSelat/Lab/{path.name}"
             except OSError:
                 self.message = "CSV gagal disimpan. Periksa izin folder pengguna dan ruang disk."
         elif k == pg.K_m:
@@ -151,6 +185,7 @@ class Lab:
             )
 
     def click(self, x, y):
+        if self.comparing:return
         for i in range(len(TABS)):
             if tab_rect(i).collidepoint(x, y):
                 return self.select(i)
@@ -178,6 +213,7 @@ class Lab:
         return min(int(self.elapsed * 2), len(self.e.history) - 1)
 
     def draw(self, c):
+        if self.comparing:return notebook.comparison(self,c)
         c.fill(BG)
         txt(c, "LAB NUMERIK", 14, 9, 16, MINT)
         txt(c, "/  Teluk Pagi", 144, 11, 12, DIM)
@@ -229,7 +265,7 @@ class Lab:
             "D  Rincian",
             "D  Rincian",
         )[self.page]
-        txt(c, "Tab  Halaman    ↑↓  Pilih    ←→  Ubah    R  Reset    " + extra, 14, 335, 12, DIM)
+        txt(c, "A Simpan  B Riwayat  D Dosen  ↑↓ Pilih  ←→ Ubah  R Reset   " + extra, 14, 335, 12, DIM)
 
     def trajectory(self, c):
         e = self.e

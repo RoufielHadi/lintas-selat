@@ -4,8 +4,8 @@ from dataclasses import dataclass, replace
 from math import exp, log2
 from random import Random
 
-from . import practicum as pr
 from . import model as m
+from . import practicum as pr
 from .express import wilson
 from .navigation import integrate
 
@@ -152,7 +152,7 @@ class Experiment:
 
         folder = folder or Path.home() / "LintasSelat" / "Lab"
         folder.mkdir(parents=True, exist_ok=True)
-        dest = folder / datetime.now().strftime("LS16_%Y%m%d_%H%M%S_%f.csv")
+        dest = folder / datetime.now().strftime("LS17_%Y%m%d_%H%M%S_%f.csv")
         with dest.open("x", newline="", encoding="utf-8-sig") as file:
             writer = csv.writer(file)
             writer.writerow(["bagian", "indeks", "besaran", "nilai"])
@@ -162,6 +162,8 @@ class Experiment:
                     for key, val in zip(names.split(), row, strict=True):
                         writer.writerow([section, i, key, val])
 
+            table("model","versi v0_m_s g_m_s2 k_lintasan_s_inv radius_m rentang_angin_m_s rtol_RK45", [("17.0",10,9.81,.2,m.RADIUS,2,.1*self.settings.adaptive_tol)])
+            table("putusan","sukses_prediksi sukses_acuan lulus_risiko",[(round(self.risk[-1][1]*self.settings.samples),round(self.checked[-1][1]*self.settings.samples),self.checked[-1][2]>=.95 and self.settings.samples<=128)])
             cfg = asdict(self.settings)
             table("parameter", " ".join(cfg), [cfg.values()])
             table(

@@ -164,6 +164,9 @@ class Game(Voyage):
     def key(self, k):
         if self.mode == "lab" and k not in (pg.K_s, pg.K_F11):
             if k == pg.K_ESCAPE:
+                if self.lab.comparing:
+                    self.lab.comparing=False
+                    return
                 self.mode = "menu"
                 self.lab = None
                 return
