@@ -63,6 +63,7 @@ def dot(c, x, y, color, r=3):
 
 class Lab:
     def __init__(self):
+        self.details=False
         self.goals = False
         self.page = 0
         self.row = 0
@@ -95,7 +96,9 @@ class Lab:
 
     def key(self, k):
         self.message = ""
-        if k == pg.K_e:
+        if k==pg.K_p:
+            self.details=not self.details
+        elif k == pg.K_e:
             try:
                 path = self.e.export()
                 self.message = f"Tersimpan: ~/LintasSelat/Lab/{path.name}"
@@ -210,7 +213,8 @@ class Lab:
         grid(c)
         target = e.route.ship(s.release + e.time) - s.release * e.cfg.speed
         left = min(0, target - m.RADIUS)
-        right = max(target + m.RADIUS, *(f.distance for f in e.paths))
+        contact=m.exact_x(e.reference,10,s.wind,e.cfg)
+        right = max(contact,target + m.RADIUS, *(f.distance for f in e.paths))
 
         def px(x):
             return round(218 + 392 * (x - left) / (right - left))
@@ -226,10 +230,24 @@ class Lab:
         t = min(e.time, self.elapsed % (e.time + 1))
         def sample(path,t):
             return px(path.point(t)[0]),round(100+96*(s.altitude-m.height(t,s.altitude,e.cfg))/(s.altitude-low))
+        for i in range(0,96,3):
+            u=e.reference*i/96
+            dot(c,px(m.exact_x(u,10,s.wind,e.cfg)),100+96*(s.altitude-m.height(u,s.altitude,e.cfg))/(s.altitude-low),WHITE,1)
         for path, color in zip(e.paths, (GOLD, MINT)):
             points = [sample(path,e.time*i/96) for i in range(97)]
             pg.draw.aalines(c, color, False, points)
-            dot(c, *sample(path,t), color, 4 if color == GOLD else 3)
+            x,y=sample(path,t)
+            if color==GOLD:dot(c,x,y,color,4)
+            else:box(c,color,x-2,y-2,5,5)
+            x,y=points[-1]
+            for u in range(min(deck,y),max(deck,y),4):
+                line(c,RED,x,u,x,u+1)
+        pg.draw.circle(c,WHITE,(px(contact),deck),5,1)
+        if self.details:
+            txt(c,f"T*={e.reference:.6f} s   |ΔT|={abs(e.time-e.reference):.3g} s   f(T)={e.residual:+.4g} m",191,215,12,WHITE)
+            txt(c,f"Offset acuan {e.dx_ref:+.4f} m    Margin {e.margin:+.4f} m",191,240,12,MINT if e.margin>=0 else RED)
+            txt(c,f"Galat total (m)   Euler {e.total[0]:.3g}   RK4 {e.total[1]:.3g}",191,265,12,GOLD)
+            return "P  Kembali   •   Lingkaran putih = kontak acuan. Margin negatif = luar."
         txt(c, "Metode    x (m)    |galat| m     Relatif   Eval   Bidik", 191, 218, 12, DIM)
         for i, (name, x, err, pct, cost, dx) in enumerate(e.metrics):
             txt(
@@ -240,7 +258,8 @@ class Lab:
                 12,
                 (GOLD, MINT)[i],
             )
-        return f"T = {e.time:.6f} s   •   Garis biru = dek ±1,5 m. Coba perkecil h."
+        mismatch=any((abs(r[-1])<=m.RADIUS)!=(e.margin>=0) for r in e.metrics)
+        return f"P  Galat total   T={e.time:.5f} s   Acuan: {'Masuk' if e.margin>=0 else 'Luar'}   "+("Prediksi berbeda!" if mismatch else "Dek ±1,5 m")
 
     def bisection(self, c):
         e = self.e

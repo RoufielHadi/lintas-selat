@@ -110,6 +110,9 @@ class Experiment:
         rng=Random(s.seed)
         self.gusts=[rng.uniform(-2,2) for _ in range(s.samples)]
         self.verified=[self.dx_ref+self.sensitivity*w for w in self.gusts]
+        self.margin=m.RADIUS-abs(self.dx_ref)
+        self.total=[abs(r[-1]-self.dx_ref) for r in self.metrics]
+        self.exact_p=max(0,min(2,(m.RADIUS-self.dx_ref)/self.sensitivity)-max(-2,(-m.RADIUS-self.dx_ref)/self.sensitivity))/4
         self.checked=[]
         self.risk = []
         for n in (32, 64, 128, 256, 512, 1024, 2048, 4096):
@@ -155,6 +158,8 @@ class Experiment:
                     )
                 ],
             )
+            table("validasi","offset_m margin_m peluang_eksak masuk",[(self.dx_ref,self.margin,self.exact_p,self.margin>=0)])
+            table("propagasi","metode galat_total_m masuk_prediksi",[(r[0],v,abs(r[-1])<=m.RADIUS) for r,v in zip(self.metrics,self.total)])
             table("biseksi", "a_s b_s tengah_s f_m", self.history)
             table("hasil", "metode x_m galat_m relatif_persen evaluasi offset_m", self.metrics)
             for f in self.paths:
