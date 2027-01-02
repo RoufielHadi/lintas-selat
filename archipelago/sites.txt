@@ -1,0 +1,30 @@
+-6.104 106.886 0 Tanjung Priok | Kolam sejajar, peti kemas dan tangki di timur
+-8.743 115.213 160 Benoa | Marina di sisi barat, jalan tol melintasi teluk
+3.791 98.700 0 Belawan | Dermaga 104 menghadap muara berhutan
+-5.116 119.404 280 Makassar | Pulau Khayangan di depan pesisir kota
+-8.491 119.876 270 Labuan Bajo | Alur sempit dekat Pulau Monyet
+-1.274 116.804 240 Balikpapan | Tanjung dekat Melawai dan alur kapal
+1.439 125.194 180 Bitung | Dermaga memanjang di sisi utara Selat Lembeh
+-0.880 131.254 190 Sorong | Pulau Doom di barat daya kota
+-3.693 128.176 315 Ambon | Pesisir kota diagonal di tepi teluk
+-2.540 140.710 100 Jayapura | Teluk kecil di kaki lereng berhutan
+-10.193 123.526 270 Kupang | Tenau, tebing pantai dan dermaga sisi barat
+-7.197 112.733 350 Tanjung Perak | Dermaga menjorok ke Selat Madura
+1.266 103.835 180 Singapura | Keppel Harbour di antara daratan dan Brani
+13.077 100.884 240 Laem Chabang | Tanjung hijau di utara terminal
+16.119 108.218 225 Da Nang | Tiên Sa, dua dermaga di kaki bukit
+14.595 120.957 350 Manila | Terminal di utara muara Pasig
+35.112 129.049 120 Busan | North Port dan permukiman lereng
+35.453 139.648 45 Yokohama | Gudang bata merah dan dermaga bercabang
+38.702 -9.170 165 Lisboa | Alcântara di tepi Sungai Tejo
+51.953 4.054 355 Rotterdam | Maasvlakte, terminal di antara kanal
+60.163 24.960 130 Helsinki | Pelabuhan selatan dan pulau kecil
+40.682 -74.012 315 New York | Red Hook menghadap Governors Island
+8.952 -79.570 245 Balboa | Dua tepi Kanal Panama
+-23.957 -46.300 60 Santos | Lengkung estuari di depan Macuco
+35.890 -5.503 325 Tanger Med | Pemecah gelombang melengkung
+14.680 -17.430 75 Dakar | Kolam dermaga di timur kota
+-33.902 18.432 25 Cape Town | Tanggul panjang di utara waterfront
+-32.047 115.743 135 Fremantle | Muara Swan mengarah ke barat daya
+-12.473 130.847 155 Darwin | Fort Hill Wharf dan Stokes Hill
+-33.858 151.211 0 Sydney | Sydney Cove di timur jembatan pelabuhan

@@ -2,6 +2,12 @@
 
 # Lintas Selat 17.0 · Laboratorium dan Mode Presentasi Dosen
 
+**Pratinjau 3D · Archipelago Expedition**
+
+[Panduan Godot 4.8](archipelago/README_3D.md) · [Atlas 30 pelabuhan](archipelago/ATLAS.md) · [Google Earth KML](archipelago/pelabuhan.kml) · [Laporan 3D](docs/laporan.md#ekspedisi-3d)
+
+Untuk mencoba versi 3D, buka `archipelago/project.godot` di Godot 4.8 dan tekan F5. Unduhan Windows 17.0 di bawah berisi versi Pygame.
+
 **Terbang dari Tanjung Priok ke Sydney. Antar peti ke dek bergerak dan selamatkan awak kapal di tengah badai.**
 
 <a href="https://github.com/RoufielHadi/lintas-selat/releases/download/v17.0.0/LintasSelat.exe"><img src="docs/unduh-exe.svg" width="268" alt="Unduh EXE 17.0 untuk Windows 64-bit (18,6 MB)"></a>

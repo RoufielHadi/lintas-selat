@@ -1,5 +1,30 @@
 # Laporan • Lintas Selat 17.0 — Laboratorium dan Mode Presentasi Dosen
 
+## Ekspedisi 3D
+
+Prototipe [Archipelago Expedition](../archipelago/README_3D.md) menggunakan Godot 4.8 dengan renderer Forward+. Tujuan percobaan adalah menguji apakah medan pesisir berbasis data geografis dapat digunakan untuk latihan pengiriman paket ke kapal bergerak. Versi Python tetap menjadi acuan laboratorium dan kampanye 17.0.
+
+### Data geografis
+
+Peninjauan Google Earth mencakup 30 kawasan dalam enam wilayah. Elevasi Mapzen dan klasifikasi tutupan lahan ESA WorldCover 2021 membentuk kisi 193 × 193 dengan jarak sampel sekitar 19–38 m. Algoritma memilih area air di sekitar pusat acuan dan mengutamakan pantai di belakang drone. [Atlas](../archipelago/ATLAS.md) mencatat jarak dan tautan kedua titik. [Berkas KML](../archipelago/pelabuhan.kml) memuat 60 penanda. Bangunan dan dermaga merupakan model prosedural. Resolusi kisi membatasi representasi dermaga kecil dan perubahan garis pantai. [Sumber dan atribusi](../archipelago/ASSET_LICENSES.md)
+
+![Medan Labuan Bajo dalam Godot](../archipelago/preview4.png)
+
+### Metode dan hasil pengujian
+
+RK4 menghitung posisi dan kecepatan setiap 1/120 detik. Setelah pelepasan, paket mewarisi kecepatan drone. Biseksi memperkirakan saat dasar paket melintasi bidang dek miring hingga lebar selang waktu paling besar 1 µs. Keberhasilan ditentukan oleh jarak terhadap pusat sasaran berjari-jari 3 m. Toleransi biseksi hanya mengukur lebar selang pencarian.
+
+| Pengujian | Hasil | Batas interpretasi |
+|---|---|---|
+| Regresi Python 17.0 | 172 tes lulus | Dijalankan pada salinan terisolasi versi lama |
+| Integrator Python dan Godot | Selisih absolut maksimum 4,45 × 10⁻¹⁴ atau kurang | Satu kasus linier, 100 langkah, empat metode |
+| Pelepasan terkendali | 30 dari 30 paket diterima | Kondisi awal ditetapkan langsung saat jatuh |
+| Penerbangan Tanjung Priok | Paket diterima setelah 940 langkah kendali dan pelepasan | Satu skenario dari titik awal |
+
+Hasil ini mendukung penggunaan prototipe untuk demonstrasi pengiriman. Kesetaraan simulasi tiga dimensi secara umum, performa lintas perangkat dan migrasi seluruh laboratorium masih perlu diuji. Lihat [parameter, hasil terperinci dan cara reproduksi](../archipelago/VALIDASI_PYTHON_GODOT.md).
+
+## Laporan versi Python
+
 [Laporan praktikum 17.0](laboratorium17.md) menjadi acuan untuk versi ini. Lihat [pengaruh toleransi](../bukti/data/lab17/biseksi_B.md), [pengaruh langkah waktu](../bukti/data/lab17/langkah_B.md) dan [hasil regresi](../bukti/data/pengujian170.txt). Pada 17.0, misi Risiko memakai sampel acuan. Untuk mengulang perhitungan jalankan `python uji_lab17.py`. Bagian berikut mendokumentasikan versi sebelumnya.
 
 [Laporan eksperimen 16.0](laboratorium16.md) mencakup tahapan 15.2 hingga 16.0, lima tampilan laboratorium, hasil uji model Teluk Pagi dan cara mereproduksi eksperimen. Angka kampanye pada bagian terdahulu tetap diberi konteks versi masing-masing.
