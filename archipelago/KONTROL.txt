@@ -1,0 +1,11 @@
+Lintas Selat 3D | Ekspedisi Maritim
+Pilih dengan panah dan Enter. Esc kembali.
+Tanjung Priok, Mudah, tanpa alat tambahan
+Tekan Enter lima kali dari menu utama hingga drone siap terbang.
+Tahan W dan D bersama selama 1,7 detik. Lepaskan D, tetap tahan W.
+Saat petunjuk lepas menyala, tekan Spasi. Ulangi untuk peti kedua.
+WASD bergerak, Q turun, E naik, C kamera, H prediksi, Tab atlas.
+P atau Esc jeda, R ulang, F1 panduan, F2 numerik, F3 performa.
+Hindari derek kiri. Terbang setinggi 5 sampai 80 meter.
+Misi SAR memerlukan penjemputan di rakit sebelum pelepasan.
+Data disimpan di folder pengguna Godot. G membuka Google Earth melalui internet.

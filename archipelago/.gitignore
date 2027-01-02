@@ -1,2 +1,5 @@
 .godot/
 *.log
+
+*.png.import
+*.uid

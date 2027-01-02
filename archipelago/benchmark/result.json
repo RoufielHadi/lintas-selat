@@ -1,0 +1,17 @@
+{
+  "calls": 437.45241688762,
+  "cpu": "AMD Ryzen 5 7535HS with Radeon Graphics",
+  "fps": 401.887848290167,
+  "frames": 24515,
+  "gpu": "NVIDIA GeForce RTX 2050",
+  "low1": 312.608809468743,
+  "memory_MB": 148.848002,
+  "p50_ms": 2.403,
+  "p95_ms": 2.911,
+  "p99_ms": 2.97,
+  "primitives": 853018.028635529,
+  "renderer": "forward_plus",
+  "seconds": 60.9996049999998,
+  "simulation_ms_frame": 0.0312933714052621,
+  "size": "(1280, 720)"
+}

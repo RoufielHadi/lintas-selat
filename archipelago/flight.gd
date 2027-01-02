@@ -49,24 +49,24 @@ static func point(q: PackedFloat64Array) -> Vector3:
 static func wave(x: float,z: float,t: float) -> float:
 	return 0.28*sin(0.19*x+0.13*z+1.6*t)+0.12*sin(0.37*z-1.9*t)
 
-static func deck(t: float) -> Vector3:
-	var x := 11.0*sin(t*0.19)
+static func deck(t: float,rate:=.19) -> Vector3:
+	var x := 11.0*sin(t*rate)
 	return Vector3(x,1.8+wave(x,-54,t),-54)
 
-static func relative(p: Vector3,t: float) -> Vector3:
+static func relative(p: Vector3,t: float,rate:=.19) -> Vector3:
 	var attitude := Basis.from_euler(Vector3(.025*cos(t*1.9),0,.04*sin(t*1.6)))
-	return attitude.transposed()*(p-Vector3.UP*.475-deck(t))
+	return attitude.transposed()*(p-Vector3.UP*.475-deck(t,rate))
 
-static func clearance(p: Vector3,t: float) -> float:
-	return relative(p,t).y
+static func clearance(p: Vector3,t: float,rate:=.19) -> float:
+	return relative(p,t,rate).y
 
-static func crossing(a: Vector3,b: Vector3,t: float,h: float) -> float:
-	assert(clearance(a,t)>=0 and clearance(b,t+h)<=0)
+static func crossing(a: Vector3,b: Vector3,t: float,h: float,rate:=.19) -> float:
+	assert(clearance(a,t,rate)>=0 and clearance(b,t+h,rate)<=0)
 	var lo := 0.0
 	var hi := 1.0
 	while (hi-lo)*h > 0.000001:
 		var mid := (lo+hi)*.5
-		if clearance(a.lerp(b,mid),t+h*mid)>0:
+		if clearance(a.lerp(b,mid),t+h*mid,rate)>0:
 			lo = mid
 		else:
 			hi = mid

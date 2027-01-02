@@ -10,7 +10,6 @@ var drone := Node3D.new()
 var boat := Node3D.new()
 var cargo := Node3D.new()
 var camera := Camera3D.new()
-var hud := Label.new()
 var ocean := ShaderMaterial.new()
 var blades: Array
 var pilot := Flight.new()
@@ -26,7 +25,38 @@ var save_path := "user://ekspedisi.cfg"
 var paused := false
 var zoom := 1.0
 var orbit := 0.0
-var marker := Label.new()
+var ui
+var sun := DirectionalLight3D.new()
+var campaign: Array
+var mode := "menu"
+var level := 0
+var leg := 0
+var practice := false
+var expedition := true
+var scenario := false
+var tools := 0
+var contract := 0
+var saved_ok := true
+var quality := 1
+var assist := true
+var follow := true
+var obstacles := Node3D.new()
+var aim := Vector3.ZERO
+var error_m := -1.0
+var release_time := 0.0
+var target_rate := .19
+var settings := ConfigFile.new()
+
+var survivor := Node3D.new()
+var target_time := 0.0
+var rescued := false
+var lab
+var crew := false
+var difficulty := ["Mudah","Sedang","Sulit"]
+var gear := ["Standar","Baterai +25%","Parasut","Winch"]
+var contracts := ["Reguler","Prioritas • 24 detik","Titipan • tambahan 0,3 kg"]
+var keys := [KEY_W,KEY_S,KEY_A,KEY_D,KEY_Q,KEY_E]
+var actions := ["maju","mundur","kiri","kanan","turun","naik"]
 var rig := 0
 
 func _ready():
@@ -35,7 +65,9 @@ func _ready():
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
-	env.sky.sky_material = ProceduralSkyMaterial.new()
+	var sky_mat=ShaderMaterial.new()
+	sky_mat.shader=preload("res://sky.gdshader")
+	env.sky.sky_material=sky_mat
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
@@ -44,8 +76,7 @@ func _ready():
 	env.tonemap_exposure = .78
 	camera.environment = env
 	camera.far = 15000
-	camera.fov = 53
-	var sun := DirectionalLight3D.new()
+	camera.fov = 58
 	sun.rotation_degrees = Vector3(-46,-34,0)
 	sun.shadow_enabled = true
 	sun.light_energy = 1.15
@@ -54,7 +85,7 @@ func _ready():
 	var water := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(280,280)
-	plane.subdivide_width = 256
+	plane.subdivide_width = 184
 	plane.subdivide_depth = 256
 	water.mesh = plane
 	ocean.shader = preload("res://ocean.gdshader")
@@ -68,22 +99,25 @@ func _ready():
 	for i in 2:
 		Fleet.part(cargo,Vector3(0,0,.505),Vector3(.66,.2,.03),"d74334").rotation.z=i*PI/2
 	Fleet.part(drone,Vector3(0,-.8,0),Vector3(.05,1.2,.05),"1d384b")
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("092438e8")
-	style.set_corner_radius_all(12)
-	style.set_content_margin_all(16)
-	panel.add_theme_stylebox_override("panel",style)
-	panel.position = Vector2(24,22)
-	panel.add_child(hud)
-	add_child(panel)
-	hud.add_theme_font_size_override("font_size",17)
-	hud.add_theme_color_override("font_color",Color("fff4d5"))
-	marker.text = "▼"
-	marker.add_theme_color_override("font_color",Color("ffc54a"))
-	marker.add_theme_constant_override("outline_size",6)
-	marker.add_theme_font_size_override("font_size",25)
-	add_child(marker)
+	add_child(obstacles)
+	add_child(survivor)
+	Fleet.part(survivor,Vector3.ZERO,Vector3(2.4,.4,2.4),"ff7416",true)
+	Fleet.part(survivor,Vector3.UP*.65,Vector3(.6,1,.6),"ffbf3c",true)
+	Fleet.part(survivor,Vector3.UP*1.3,Vector3(.43,.44,.43),"cd9069",true)
+	survivor.position=Vector3(4,.4,-26)
+	campaign = JSON.parse_string(FileAccess.get_file_as_string("res://campaign.json"))
+	settings.load("user://pilihan.cfg")
+	for i in actions.size():
+		if not InputMap.has_action(actions[i]):InputMap.add_action(actions[i])
+		map_key(i,settings.get_value("tombol",actions[i],keys[i]))
+	ui = preload("res://console.gd").new()
+	ui.game = self
+	add_child(ui)
+	lab = preload("res://lab.gd").new()
+	quality = settings.get_value("grafis","mutu",1)
+	if "--low" in OS.get_cmdline_user_args():
+		quality = 0
+	apply_quality()
 	pilot.mass = 6
 	pilot.drag = .09
 	select(0)
@@ -93,6 +127,8 @@ func select(i: int):
 	orbit = 0
 	if terrain:
 		terrain.free()
+	for child in obstacles.get_children():
+		child.free()
 	terrain = Landscape.new()
 	add_child(terrain)
 	terrain.build(ports[index])
@@ -102,6 +138,10 @@ func select(i: int):
 	reset()
 
 func reset():
+	survivor.visible=false
+	drone.rotation=Vector3.ZERO
+	boat.rotation=Vector3.ZERO
+	ocean.set_shader_parameter("seconds",0.)
 	q = PackedFloat64Array([0,14,0,0,0,0])
 	drop.clear()
 	result = ""
@@ -113,39 +153,162 @@ func reset():
 	drone.position = Flight.point(q)
 	cargo.position = drone.position-Vector3.UP*1.75
 
-func _unhandled_key_input(e: InputEvent):
-	if not e.pressed or e.echo:
-		return
-	match e.keycode:
-		KEY_UP: zoom = maxf(.25, zoom-.15)
-		KEY_DOWN: zoom = minf(1.25, zoom+.15)
-		KEY_N: orbit = deg_to_rad(ports[index].bearing)
-		KEY_G: OS.shell_open(ports[index].mission_url)
-		KEY_C: rig = (rig+1)%3
-		KEY_RIGHT: select(index+1)
-		KEY_LEFT: select(index-1)
-		KEY_TAB: overview = not overview
-		KEY_R: reset()
-		KEY_P: paused = not paused
-		KEY_SPACE:
-			if drop.is_empty() and result.is_empty() and not paused and not overview:
-				drop = q.duplicate()
-				drop[1] -= 1.75
-		KEY_ESCAPE: get_tree().quit()
+func map_key(i:int,k:int):
+	var e := InputEventKey.new()
+	e.keycode = k
+	keys[i]=k
+	InputMap.action_erase_events(actions[i])
+	InputMap.action_add_event(actions[i],e)
 
-func _physics_process(_delta):
+func apply_quality():
+	sun.shadow_enabled = quality>0
+	sun.directional_shadow_max_distance = [50,120,250][quality]
+	get_viewport().scaling_3d_scale = [.72,1.,1.][quality]
+	get_viewport().msaa_3d = [0,1,2][quality]
+	Engine.max_fps = [30,45,60][quality]
+	camera.far = [5500,9000,15000][quality]
+	camera.environment.ssao_enabled = quality==2 and RenderingServer.get_current_rendering_method()=="forward_plus"
+	ocean.set_shader_parameter("detail",quality>0)
+
+func route() -> Dictionary:
+	return campaign[level][index]
+
+func freight() -> Dictionary:
+	return route().legs[leg]
+
+func code(i:int) -> String:
+	return "%d-%d"%[level+1,i]
+
+func unlocked() -> bool:
+	return practice or route().start or completed.has_section_key("bintang",code(index-1))
+
+func record(next:int):
+	if practice or scenario:
+		return
+	completed.set_value("posisi",code(index),next)
+	completed.set_value("terakhir","data",[index,level,next,expedition,tools,contract])
+	saved_ok = completed.save(save_path)==OK
+
+func resume_game():
+	var data = completed.get_value("terakhir","data",[0,0,0,true,0,0])
+	level = data[1]
+	leg = data[2]
+	expedition = data[3]
+	tools = data[4]
+	contract = data[5]
+	practice = false
+	select(data[0])
+	screen("brief")
+
+func screen(next:String):
+	mode = next
+	overview = next!="flight"
+	paused = next=="pause"
+	ui.cursor=0
+	ui.overlay=0
+	if next=="lab" or next=="talk":
+		lab.page=0
+		lab.restart(self)
+	if next=="menu" or next=="map":
+		for node in obstacles.get_children():node.free()
+		reset()
+		overview=true
+
+func launch():
+	reset()
+	screen("flight")
+	var data := route()
+	target_rate = .19 if scenario else .19*float(data.speed)/.4
+	parcel.mass = 1.0 if scenario else freight().mass+(.3 if contract==2 else 0.)
+	parcel.drag = .09 if tools==2 else .019
+	battery = 125 if tools==1 else 100
+	assist = level<2
+	error_m = -1.
+	crew = not scenario and expedition and (index==4 or (index==8 and leg==data.legs.size()-1))
+	for child in obstacles.get_children():
+		child.free()
+	rescued=false
+	survivor.visible=crew
+	if not scenario:
+		for kind in freight().obstacles:
+			var obj := Node3D.new()
+			obstacles.add_child(obj)
+			obj.name = kind
+			if kind=="M":
+				Fleet.part(obj,Vector3(0,9,0),Vector3(.65,18,.65),"fa6245",true)
+				for j in 5:
+					Fleet.part(obj,Vector3(0,3*j+3,0),Vector3(.68,1,.68),"ffffff",true)
+			elif kind=="K":
+				Fleet.part(obj,Vector3(0,14,0),Vector3(20,.16,.16),"eb9328")
+				for side in [-10,10]:
+					Fleet.part(obj,Vector3(side,8,0),Vector3(.3,16,.3),"424952")
+			else:
+				for j in 6:
+					Fleet.part(obj,Vector3(j-3,16+.4*sin(j),0),Vector3(.85,.12,.26),"eeeeea").rotation.z=sin(j)*.35
+			obj.position.z=-17-23*(obj.get_index())
+		record(leg)
+	camera.environment.fog_density = {"Cerah":.000035,"Gerimis":.00065,"Badai":.002}[data.weather]
+	sun.light_energy = {"Cerah":1.15,"Gerimis":.86,"Badai":.64}[data.weather]
+
+func release():
+	if not drop.is_empty() or result!="":
+		return
+	if crew and not rescued:
+		return
+	release_time=elapsed
+	drop = q.duplicate()
+	drop[1] -= 1.75
+
+func _unhandled_key_input(e: InputEvent):
+	if e.pressed and not e.echo:
+		ui.press(e.keycode)
+
+func _physics_process(dt):
+	if mode=="lab" or mode=="talk":
+		lab.update(self,dt)
 	if overview or paused or result!="":
 		return
-	advance(Vector3(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_E))-int(Input.is_key_pressed(KEY_Q)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W))))
+	advance(Vector3(Input.get_axis("kiri","kanan"),Input.get_axis("turun","naik"),Input.get_axis("maju","mundur")))
+	if result!="":
+		screen("result")
+
+func forecast():
+	var path := q.duplicate()
+	path[1]-=1.75
+	for i in 120:
+		path=parcel.step(path,Vector3.ZERO,.05)
+		if tools==3:
+			path[4]=-2.5
+			path[0]=q[0]
+			path[2]=q[2]
+		target_time=elapsed+(i+1)*.05
+		if path[1]<=Flight.deck(target_time,target_rate).y+.475:
+			break
+	aim=Flight.point(path)
 
 func advance(stick: Vector3):
 	var h := Flight.H
 	elapsed += h
 	ocean.set_shader_parameter("seconds",elapsed)
-	boat.position = Flight.deck(elapsed)
+	boat.position = Flight.deck(elapsed,target_rate)
 	boat.rotation.z = .04*sin(elapsed*1.6)
 	boat.rotation.x = .025*cos(elapsed*1.9)
+	if crew and not rescued and Vector2(q[0]-4,q[2]+26).length()<4 and q[1]<=10:
+		rescued=true
+		survivor.visible=false
+	if contract==1 and elapsed>24:
+		result="Waktu kontrak habis"
+		return
 	if drop.is_empty():
+		for obj in obstacles.get_children():
+			if obj.name=="B":
+				obj.position.x=5*sin(elapsed*1.8)
+				obj.position.y=.6*sin(3*elapsed)
+			if abs(q[2]-obj.position.z)<1.7:
+				var dx=abs(q[0]-obj.position.x)
+				if (obj.name=="B" and dx<4 and abs(q[1]-16-obj.position.y)<1.9) or (obj.name=="M" and dx<2.3 and q[1]<20) or (obj.name=="K" and dx<11 and q[1]>13):
+					result="Tabrakan di jalur"
+					return
 		var thrust := stick*12-Vector3(q[3],q[4],q[5])*1.8+Vector3.UP*9.81
 		q = pilot.step(q,thrust)
 		battery -= h*(.45+.004*thrust.length_squared())
@@ -159,45 +322,79 @@ func advance(stick: Vector3):
 	else:
 		var prev := cargo.position
 		drop = parcel.step(drop)
+		if tools==3:
+			drop[4]=-2.5
+			drop[0]=q[0]
+			drop[2]=q[2]
 		cargo.position = Flight.point(drop)
-		var a := Flight.clearance(prev,elapsed-h)
-		var b := Flight.clearance(cargo.position,elapsed)
+		var rel := Flight.relative(cargo.position,elapsed,target_rate)
+		if abs(rel.x+6)<2.05 and abs(rel.z)<3.55 and rel.y<3.2 and rel.y>=0:
+			result="Paket menabrak kabin"
+			return
+		var a := Flight.clearance(prev,elapsed-h,target_rate)
+		var b := Flight.clearance(cargo.position,elapsed,target_rate)
 		if a>=0 and b<=0:
-			var f := Flight.crossing(prev,cargo.position,elapsed-h,h)
+			var f := Flight.crossing(prev,cargo.position,elapsed-h,h,target_rate)
 			var hit := prev.lerp(cargo.position,f)
-			var local := Flight.relative(hit,elapsed-h+f*h)
-			if Vector2(local.x,local.z).length()<=3:
+			var local := Flight.relative(hit,elapsed-h+f*h,target_rate)
+			error_m=Vector2(local.x,local.z).length()
+			if abs(local.x)<=7.45 and abs(local.z)<=3.45 and error_m<=[3.,2.5,2.][level]:
 				result = "Bantuan diterima"
-				completed.set_value("medis",ports[index].name,true)
-				if completed.save(save_path)!=OK:
-					result += " • progres gagal disimpan"
+				if scenario:
+					completed.set_value("medis",ports[index].name,true)
+					saved_ok=completed.save(save_path)==OK
+				elif not practice:
+					var next := leg+1
+					if next>=route().legs.size():
+						completed.set_value("bintang",code(index),maxi(completed.get_value("bintang",code(index),0),3 if error_m<1 else 2))
+						next=0
+					record(next)
+					if next==0 and index<29:
+						completed.set_value("terakhir","data",[index+1,level,0,expedition,tools,contract])
+						saved_ok=completed.save(save_path)==OK
 				cargo.position = hit
 			elif abs(local.x)<8 and abs(local.z)<4:
 				result = "Di luar lingkaran"
-		if cargo.position.y-.475<=Flight.wave(drop[0],drop[2],elapsed):
+		if abs(drop[0])<=19 and drop[2]>=-6 and cargo.position.y<=2.475:
+			result="Paket jatuh di dermaga"
+			cargo.position.y=2.475
+		elif cargo.position.y-.475<=Flight.wave(drop[0],drop[2],elapsed):
 			result = "Paket jatuh ke laut"
 	for blade in blades:
-		blade.rotate_y(h*93)
+		blade.rotate_y(h*(85+abs(q[4])*4))
 
+
+var interval := 0.
 func _process(dt):
-	var s: Dictionary = ports[index]
-	var title := "%02d / 30    %s    •    %s" % [index+1,s.name,"TERKIRIM" if completed.has_section_key("medis",s.name) else "BANTUAN MEDIS"]
-	marker.visible = overview
-	if overview:
-		orbit += dt*(int(Input.is_key_pressed(KEY_A))-int(Input.is_key_pressed(KEY_D)))
-		camera.position = Vector3(0,1750,1150).rotated(Vector3.UP,orbit)*zoom*s.spacing/38.0
-		camera.look_at(Vector3.ZERO)
-		marker.position = camera.unproject_position(Vector3.ZERO)-Vector2(10,31)
-		hud.text = title+"\n"+s.note+"\n%.3f°, %.3f°    •    Arah laut %d°\n← →  Pilih pelabuhan      Tab  Terbang" % [s.lat,s.lon,s.bearing]
-		hud.text += "\n↑ ↓  Zoom    A/D  Orbit    N  Utara    G  Google Earth"
-		hud.text += "\nTitik misi   %.5f°, %.5f°" % [s.start[0],s.start[1]]
+	var pos := drone.position if drop.is_empty() or not follow else cargo.position
+	var eye := Vector3(19,11,26)
+	var look := Vector3(-3,6,0)
+	if mode=="map" or mode=="atlas":
+		orbit += dt*(Input.get_axis("kanan","kiri"))
+		eye=Vector3(0,1750,1150).rotated(Vector3.UP,orbit)*zoom*ports[index].spacing/38.
+		look=Vector3.ZERO
+	elif mode in ["flight","pause","result"]:
+		eye=pos+[Vector3(0,6,13),Vector3(0,42,.1),Vector3(0,.1,-1.7)][rig]
+		look=pos+[Vector3(0,-2,-3),Vector3.ZERO,Vector3(0,-4,-16)][rig]
+		if mode=="result":
+			eye=cargo.position+Vector3(8,10,-9)
+			look=cargo.position
+		if mode=="flight" and drop.is_empty() and assist:
+			interval-=dt
+			if interval<=0:
+				interval=.1
+				forecast()
+	elif mode in ["lab","talk"]:
+		eye=Vector3(27,15,-25)
+		look=Vector3(-6,6,-42)
+	elif mode=="dock":
+		orbit+=dt*.26
+		eye=drone.position+Vector3(4,1.5,5).rotated(Vector3.UP,orbit)
+		look=drone.position-Vector3.UP*.6
 	else:
-		var pos := drone.position if drop.is_empty() else cargo.position
-		camera.position = pos+[Vector3(0,6,13),Vector3(0,42,0.1),Vector3(12,4,-11)][rig]
-		camera.look_at(pos+Vector3(0,-2,-3) if rig==0 else pos)
-		var dx := boat.position.x-pos.x
-		var dz := pos.z-boat.position.z
-		hud.text = title+"\nRK4   %.1f m   %.1f m/s   %.0f%%   Angin %+.1f m/s\nTarget    kanan %+.1f m    maju %+.1f m\nWASD  Gerak    Q/E  Turun/naik    Spasi  Lepas\nTab  Atlas    P  Jeda    R  Ulang" % [pos.y,Vector3(q[3],q[4],q[5]).length(),battery,parcel.wind,dx,dz]
-		hud.text += "    C  Kamera"
-		if paused or result!="":
-			hud.text += "\n"+("Jeda" if paused else result)
+		orbit+=dt*.08
+		eye=Vector3(14+sin(orbit)*4,17,13)
+		look=Vector3(-5,9,-8)
+	camera.position=camera.position.lerp(eye,1-exp(-dt*12)) if mode=="flight" and rig==0 and camera.position.distance_to(eye)<20 else eye
+	camera.look_at(look)
+	ui.queue_redraw()

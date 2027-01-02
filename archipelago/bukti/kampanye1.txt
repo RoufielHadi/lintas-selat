@@ -1,0 +1,34 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Sedang
+Tanjung Priok 2
+Benoa 4
+Belawan 6
+Makassar 9
+Labuan Bajo 12
+Balikpapan 15
+Bitung 18
+Sorong 21
+Ambon 24
+Jayapura 28
+Kupang 32
+Tanjung Perak 36
+Singapura 38
+Laem Chabang 40
+Da Nang 43
+Manila 46
+Busan 49
+Yokohama 53
+Lisboa 55
+Rotterdam 58
+Helsinki 62
+New York 64
+Balboa 67
+Santos 71
+Tanger Med 73
+Dakar 76
+Cape Town 80
+Fremantle 82
+Darwin 85
+Sydney 89
+CAMPAIGN PASS 89

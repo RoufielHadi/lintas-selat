@@ -9,7 +9,8 @@ func run():
 	game.save_path = "user://test-%d.cfg" % OS.get_process_id()
 	root.add_child(game)
 	assert(game.ports.size()==30)
-	game.overview = false
+	game.scenario = true
+	game.launch()
 	for tick in 940:
 		game.advance(Vector3(1 if tick<200 else 0,0,-1))
 	var release := InputEventKey.new()
@@ -22,6 +23,7 @@ func run():
 	assert(game.result=="Bantuan diterima")
 	for i in 30:
 		game.select(i)
+		game.launch()
 		var s = game.ports[i]
 		assert(s.heights.size()==193*193)
 		assert(s.cover[int(s.origin[1])*193+int(s.origin[0])]==80)
@@ -43,6 +45,7 @@ func run():
 			q = f.step(q,Vector3.ZERO,.02,method)
 		print("REF ",method," ",String.num(q[0],13)," ",String.num(q[3],13))
 	game.select(0)
+	game.launch()
 	game.drop = PackedFloat64Array([20,12,-54,0,0,0])
 	game.cargo.position = Flight.point(game.drop)
 	for k in 300:

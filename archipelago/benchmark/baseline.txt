@@ -1,0 +1,38 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Priok Bantuan diterima (10.49337, 2.131061, -54.71874)
+OK Tanjung Priok
+OK Benoa
+OK Belawan
+OK Makassar
+OK Labuan Bajo
+OK Balikpapan
+OK Bitung
+OK Sorong
+OK Ambon
+OK Jayapura
+OK Kupang
+OK Tanjung Perak
+OK Singapura
+OK Laem Chabang
+OK Da Nang
+OK Manila
+OK Busan
+OK Yokohama
+OK Lisboa
+OK Rotterdam
+OK Helsinki
+OK New York
+OK Balboa
+OK Santos
+OK Tanger Med
+OK Dakar
+OK Cape Town
+OK Fremantle
+OK Darwin
+OK Sydney
+REF Euler 15.464132867278 5.7071734265444
+REF Heun 15.4291503924857 5.7141699215029
+REF Midpoint 15.4291503924857 5.7141699215029
+REF RK4 15.4291970076461 5.7141605984708
+PASS

@@ -1,0 +1,2803 @@
+[
+  [
+    {
+      "region": "Indonesia",
+      "start": true,
+      "chapter": [
+        "Kapal pertama",
+        "Pendaratan",
+        "Dermaga pulih. Pinisi menanti di Makassar."
+      ],
+      "title": "Latihan dek",
+      "weather": "Cerah",
+      "speed": 0.4,
+      "wind": 0,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": ""
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": ""
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Kapal pertama",
+        "Pendaratan",
+        "Dermaga pulih. Pinisi menanti di Makassar."
+      ],
+      "title": "Obat darurat",
+      "weather": "Cerah",
+      "speed": 0.7,
+      "wind": 1,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Kapal pertama",
+        "Pendaratan",
+        "Dermaga pulih. Pinisi menanti di Makassar."
+      ],
+      "title": "Peti rapuh",
+      "weather": "Gerimis",
+      "speed": -0.5,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "M"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Rute pinisi",
+        "Motor lemah",
+        "Suku cadang tiba. Kawal armada timur."
+      ],
+      "title": "Dua kapal",
+      "weather": "Cerah",
+      "speed": 1,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "K"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "K"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "K"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Rute pinisi",
+        "Motor lemah",
+        "Suku cadang tiba. Kawal armada timur."
+      ],
+      "title": "Pencarian SAR",
+      "weather": "Gerimis",
+      "speed": -0.9,
+      "wind": -3,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Rute pinisi",
+        "Motor lemah",
+        "Suku cadang tiba. Kawal armada timur."
+      ],
+      "title": "Final I • Terminal malam",
+      "weather": "Cerah",
+      "speed": 0.6,
+      "wind": 4,
+      "legs": [
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "M"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Selat timur",
+        "Evakuasi",
+        "Awak selamat. Badai bergerak ke Papua."
+      ],
+      "title": "Konvoi",
+      "weather": "Gerimis",
+      "speed": 0.9,
+      "wind": -4,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "KB"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Selat timur",
+        "Evakuasi",
+        "Awak selamat. Badai bergerak ke Papua."
+      ],
+      "title": "Badai",
+      "weather": "Badai",
+      "speed": -1,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Selat timur",
+        "Evakuasi",
+        "Awak selamat. Badai bergerak ke Papua."
+      ],
+      "title": "Baterai terbatas",
+      "weather": "Gerimis",
+      "speed": 0.7,
+      "wind": -4,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "MK"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Malam darurat",
+        "Derek",
+        "Alur Surabaya dibuka. Singapura memanggil."
+      ],
+      "title": "Presisi",
+      "weather": "Badai",
+      "speed": -0.8,
+      "wind": 5,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "MB"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Malam darurat",
+        "Derek",
+        "Alur Surabaya dibuka. Singapura memanggil."
+      ],
+      "title": "Lintasan jauh",
+      "weather": "Gerimis",
+      "speed": 1,
+      "wind": -5,
+      "legs": [
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "MK"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Malam darurat",
+        "Derek",
+        "Alur Surabaya dibuka. Singapura memanggil."
+      ],
+      "title": "Final II • Badai selat",
+      "weather": "Badai",
+      "speed": 1.1,
+      "wind": 5,
+      "legs": [
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "KB"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": true,
+      "chapter": [
+        "Jalur industri",
+        "Kanal",
+        "Lintasan aman. Kejar jadwal Manila."
+      ],
+      "title": "Selat sibuk",
+      "weather": "Cerah",
+      "speed": 0.6,
+      "wind": 1,
+      "legs": [
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Jalur industri",
+        "Kanal",
+        "Lintasan aman. Kejar jadwal Manila."
+      ],
+      "title": "Dermaga timur",
+      "weather": "Gerimis",
+      "speed": -0.5,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "M"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Jalur industri",
+        "Kanal",
+        "Lintasan aman. Kejar jadwal Manila."
+      ],
+      "title": "Konvoi malam",
+      "weather": "Gerimis",
+      "speed": 0.9,
+      "wind": 2,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "K"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "K"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "K"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Lampu pelabuhan",
+        "Kabut",
+        "Suar menyala. Bawa data ke Lisboa."
+      ],
+      "title": "Hujan teluk",
+      "weather": "Badai",
+      "speed": -0.8,
+      "wind": -3,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "BM"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Lampu pelabuhan",
+        "Kabut",
+        "Suar menyala. Bawa data ke Lisboa."
+      ],
+      "title": "Jalur ganda",
+      "weather": "Gerimis",
+      "speed": 0.7,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "KM"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Lampu pelabuhan",
+        "Kabut",
+        "Suar menyala. Bawa data ke Lisboa."
+      ],
+      "title": "Final Asia",
+      "weather": "Badai",
+      "speed": 1.0,
+      "wind": -4,
+      "legs": [
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "KB"
+        }
+      ]
+    },
+    {
+      "region": "Eropa",
+      "start": true,
+      "chapter": [
+        "Laut utara",
+        "Konvoi",
+        "Konvoi berlabuh. Seberangi Atlantik."
+      ],
+      "title": "Muara Tejo",
+      "weather": "Cerah",
+      "speed": 0.55,
+      "wind": 1,
+      "legs": [
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Eropa",
+      "start": false,
+      "chapter": [
+        "Laut utara",
+        "Konvoi",
+        "Konvoi berlabuh. Seberangi Atlantik."
+      ],
+      "title": "Terminal barat",
+      "weather": "Gerimis",
+      "speed": -0.6,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "M"
+        }
+      ]
+    },
+    {
+      "region": "Eropa",
+      "start": false,
+      "chapter": [
+        "Laut utara",
+        "Konvoi",
+        "Konvoi berlabuh. Seberangi Atlantik."
+      ],
+      "title": "Konvoi Baltik",
+      "weather": "Gerimis",
+      "speed": 0.7,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "KB"
+        }
+      ]
+    },
+    {
+      "region": "Amerika",
+      "start": true,
+      "chapter": [
+        "Lintas kanal",
+        "Badai",
+        "Kanal dibuka. Tim Afrika butuh logistik."
+      ],
+      "title": "Lintasan Hudson",
+      "weather": "Cerah",
+      "speed": 0.8,
+      "wind": 2,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "K"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "K"
+        }
+      ]
+    },
+    {
+      "region": "Amerika",
+      "start": false,
+      "chapter": [
+        "Lintas kanal",
+        "Badai",
+        "Kanal dibuka. Tim Afrika butuh logistik."
+      ],
+      "title": "Terusan",
+      "weather": "Gerimis",
+      "speed": -0.7,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "BM"
+        }
+      ]
+    },
+    {
+      "region": "Amerika",
+      "start": false,
+      "chapter": [
+        "Lintas kanal",
+        "Badai",
+        "Kanal dibuka. Tim Afrika butuh logistik."
+      ],
+      "title": "Badai Atlantik",
+      "weather": "Badai",
+      "speed": 0.6,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "BK"
+        }
+      ]
+    },
+    {
+      "region": "Afrika",
+      "start": true,
+      "chapter": [
+        "Tanjung angin",
+        "Hembusan",
+        "Stasiun aktif. Kirim bantuan ke Australia."
+      ],
+      "title": "Jalur selat",
+      "weather": "Cerah",
+      "speed": 0.6,
+      "wind": -1,
+      "legs": [
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "M"
+        }
+      ]
+    },
+    {
+      "region": "Afrika",
+      "start": false,
+      "chapter": [
+        "Tanjung angin",
+        "Hembusan",
+        "Stasiun aktif. Kirim bantuan ke Australia."
+      ],
+      "title": "Tanjung barat",
+      "weather": "Gerimis",
+      "speed": -0.65,
+      "wind": 2,
+      "legs": [
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Afrika",
+      "start": false,
+      "chapter": [
+        "Tanjung angin",
+        "Hembusan",
+        "Stasiun aktif. Kirim bantuan ke Australia."
+      ],
+      "title": "Konvoi selatan",
+      "weather": "Badai",
+      "speed": 0.65,
+      "wind": -3,
+      "legs": [
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "KM"
+        }
+      ]
+    },
+    {
+      "region": "Australia",
+      "start": true,
+      "chapter": [
+        "Feri terakhir",
+        "Pendaratan",
+        "Cek enam sertifikat di Atlas untuk final."
+      ],
+      "title": "Pelabuhan barat",
+      "weather": "Cerah",
+      "speed": 0.75,
+      "wind": 1,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "K"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "K"
+        }
+      ]
+    },
+    {
+      "region": "Australia",
+      "start": false,
+      "chapter": [
+        "Feri terakhir",
+        "Pendaratan",
+        "Cek enam sertifikat di Atlas untuk final."
+      ],
+      "title": "Musim hujan",
+      "weather": "Gerimis",
+      "speed": -0.7,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "BM"
+        }
+      ]
+    },
+    {
+      "region": "Australia",
+      "start": false,
+      "chapter": [
+        "Feri terakhir",
+        "Pendaratan",
+        "Cek enam sertifikat di Atlas untuk final."
+      ],
+      "title": "Final Pasifik",
+      "weather": "Badai",
+      "speed": 0.8,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BK"
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "region": "Indonesia",
+      "start": true,
+      "chapter": [
+        "Kapal pertama",
+        "Pendaratan",
+        "Dermaga pulih. Pinisi menanti di Makassar."
+      ],
+      "title": "Latihan dek",
+      "weather": "Cerah",
+      "speed": 0.4,
+      "wind": 0,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Kapal pertama",
+        "Pendaratan",
+        "Dermaga pulih. Pinisi menanti di Makassar."
+      ],
+      "title": "Obat darurat",
+      "weather": "Cerah",
+      "speed": 0.7,
+      "wind": 1,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Kapal pertama",
+        "Pendaratan",
+        "Dermaga pulih. Pinisi menanti di Makassar."
+      ],
+      "title": "Peti rapuh",
+      "weather": "Gerimis",
+      "speed": -0.5,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "M"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Rute pinisi",
+        "Motor lemah",
+        "Suku cadang tiba. Kawal armada timur."
+      ],
+      "title": "Dua kapal",
+      "weather": "Cerah",
+      "speed": 1,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "K"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "K"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "K"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Rute pinisi",
+        "Motor lemah",
+        "Suku cadang tiba. Kawal armada timur."
+      ],
+      "title": "Pencarian SAR",
+      "weather": "Gerimis",
+      "speed": -0.9,
+      "wind": -3,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Rute pinisi",
+        "Motor lemah",
+        "Suku cadang tiba. Kawal armada timur."
+      ],
+      "title": "Final I • Terminal malam",
+      "weather": "Cerah",
+      "speed": 0.6,
+      "wind": 4,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "M"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Selat timur",
+        "Evakuasi",
+        "Awak selamat. Badai bergerak ke Papua."
+      ],
+      "title": "Konvoi",
+      "weather": "Gerimis",
+      "speed": 0.9,
+      "wind": -4,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "KB"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Selat timur",
+        "Evakuasi",
+        "Awak selamat. Badai bergerak ke Papua."
+      ],
+      "title": "Badai",
+      "weather": "Badai",
+      "speed": -1,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Selat timur",
+        "Evakuasi",
+        "Awak selamat. Badai bergerak ke Papua."
+      ],
+      "title": "Baterai terbatas",
+      "weather": "Gerimis",
+      "speed": 0.7,
+      "wind": -4,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "MK"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Malam darurat",
+        "Derek",
+        "Alur Surabaya dibuka. Singapura memanggil."
+      ],
+      "title": "Presisi",
+      "weather": "Badai",
+      "speed": -0.8,
+      "wind": 5,
+      "legs": [
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "MB"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Malam darurat",
+        "Derek",
+        "Alur Surabaya dibuka. Singapura memanggil."
+      ],
+      "title": "Lintasan jauh",
+      "weather": "Gerimis",
+      "speed": 1,
+      "wind": -5,
+      "legs": [
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "MK"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Malam darurat",
+        "Derek",
+        "Alur Surabaya dibuka. Singapura memanggil."
+      ],
+      "title": "Final II • Badai selat",
+      "weather": "Badai",
+      "speed": 1.1,
+      "wind": 5,
+      "legs": [
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "KB"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": true,
+      "chapter": [
+        "Jalur industri",
+        "Kanal",
+        "Lintasan aman. Kejar jadwal Manila."
+      ],
+      "title": "Selat sibuk",
+      "weather": "Cerah",
+      "speed": 0.6,
+      "wind": 1,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Jalur industri",
+        "Kanal",
+        "Lintasan aman. Kejar jadwal Manila."
+      ],
+      "title": "Dermaga timur",
+      "weather": "Gerimis",
+      "speed": -0.5,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "M"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Jalur industri",
+        "Kanal",
+        "Lintasan aman. Kejar jadwal Manila."
+      ],
+      "title": "Konvoi malam",
+      "weather": "Gerimis",
+      "speed": 0.9,
+      "wind": 2,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "K"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "K"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "K"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Lampu pelabuhan",
+        "Kabut",
+        "Suar menyala. Bawa data ke Lisboa."
+      ],
+      "title": "Hujan teluk",
+      "weather": "Badai",
+      "speed": -0.8,
+      "wind": -3,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BM"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Lampu pelabuhan",
+        "Kabut",
+        "Suar menyala. Bawa data ke Lisboa."
+      ],
+      "title": "Jalur ganda",
+      "weather": "Gerimis",
+      "speed": 0.7,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "KM"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Lampu pelabuhan",
+        "Kabut",
+        "Suar menyala. Bawa data ke Lisboa."
+      ],
+      "title": "Final Asia",
+      "weather": "Badai",
+      "speed": 1.0,
+      "wind": -4,
+      "legs": [
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "KB"
+        }
+      ]
+    },
+    {
+      "region": "Eropa",
+      "start": true,
+      "chapter": [
+        "Laut utara",
+        "Konvoi",
+        "Konvoi berlabuh. Seberangi Atlantik."
+      ],
+      "title": "Muara Tejo",
+      "weather": "Cerah",
+      "speed": 0.55,
+      "wind": 1,
+      "legs": [
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Eropa",
+      "start": false,
+      "chapter": [
+        "Laut utara",
+        "Konvoi",
+        "Konvoi berlabuh. Seberangi Atlantik."
+      ],
+      "title": "Terminal barat",
+      "weather": "Gerimis",
+      "speed": -0.6,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "M"
+        }
+      ]
+    },
+    {
+      "region": "Eropa",
+      "start": false,
+      "chapter": [
+        "Laut utara",
+        "Konvoi",
+        "Konvoi berlabuh. Seberangi Atlantik."
+      ],
+      "title": "Konvoi Baltik",
+      "weather": "Gerimis",
+      "speed": 0.7,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "KB"
+        }
+      ]
+    },
+    {
+      "region": "Amerika",
+      "start": true,
+      "chapter": [
+        "Lintas kanal",
+        "Badai",
+        "Kanal dibuka. Tim Afrika butuh logistik."
+      ],
+      "title": "Lintasan Hudson",
+      "weather": "Cerah",
+      "speed": 0.8,
+      "wind": 2,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "K"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "K"
+        }
+      ]
+    },
+    {
+      "region": "Amerika",
+      "start": false,
+      "chapter": [
+        "Lintas kanal",
+        "Badai",
+        "Kanal dibuka. Tim Afrika butuh logistik."
+      ],
+      "title": "Terusan",
+      "weather": "Gerimis",
+      "speed": -0.7,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BM"
+        }
+      ]
+    },
+    {
+      "region": "Amerika",
+      "start": false,
+      "chapter": [
+        "Lintas kanal",
+        "Badai",
+        "Kanal dibuka. Tim Afrika butuh logistik."
+      ],
+      "title": "Badai Atlantik",
+      "weather": "Badai",
+      "speed": 0.6,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "BK"
+        }
+      ]
+    },
+    {
+      "region": "Afrika",
+      "start": true,
+      "chapter": [
+        "Tanjung angin",
+        "Hembusan",
+        "Stasiun aktif. Kirim bantuan ke Australia."
+      ],
+      "title": "Jalur selat",
+      "weather": "Cerah",
+      "speed": 0.6,
+      "wind": -1,
+      "legs": [
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "M"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "M"
+        }
+      ]
+    },
+    {
+      "region": "Afrika",
+      "start": false,
+      "chapter": [
+        "Tanjung angin",
+        "Hembusan",
+        "Stasiun aktif. Kirim bantuan ke Australia."
+      ],
+      "title": "Tanjung barat",
+      "weather": "Gerimis",
+      "speed": -0.65,
+      "wind": 2,
+      "legs": [
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "B"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "B"
+        }
+      ]
+    },
+    {
+      "region": "Afrika",
+      "start": false,
+      "chapter": [
+        "Tanjung angin",
+        "Hembusan",
+        "Stasiun aktif. Kirim bantuan ke Australia."
+      ],
+      "title": "Konvoi selatan",
+      "weather": "Badai",
+      "speed": 0.65,
+      "wind": -3,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "KM"
+        }
+      ]
+    },
+    {
+      "region": "Australia",
+      "start": true,
+      "chapter": [
+        "Feri terakhir",
+        "Pendaratan",
+        "Cek enam sertifikat di Atlas untuk final."
+      ],
+      "title": "Pelabuhan barat",
+      "weather": "Cerah",
+      "speed": 0.75,
+      "wind": 1,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "K"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "K"
+        }
+      ]
+    },
+    {
+      "region": "Australia",
+      "start": false,
+      "chapter": [
+        "Feri terakhir",
+        "Pendaratan",
+        "Cek enam sertifikat di Atlas untuk final."
+      ],
+      "title": "Musim hujan",
+      "weather": "Gerimis",
+      "speed": -0.7,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "BM"
+        }
+      ]
+    },
+    {
+      "region": "Australia",
+      "start": false,
+      "chapter": [
+        "Feri terakhir",
+        "Pendaratan",
+        "Cek enam sertifikat di Atlas untuk final."
+      ],
+      "title": "Final Pasifik",
+      "weather": "Badai",
+      "speed": 0.8,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "BK"
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "region": "Indonesia",
+      "start": true,
+      "chapter": [
+        "Kapal pertama",
+        "Pendaratan",
+        "Dermaga pulih. Pinisi menanti di Makassar."
+      ],
+      "title": "Latihan dek",
+      "weather": "Cerah",
+      "speed": 0.4,
+      "wind": 0,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BM"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Kapal pertama",
+        "Pendaratan",
+        "Dermaga pulih. Pinisi menanti di Makassar."
+      ],
+      "title": "Obat darurat",
+      "weather": "Cerah",
+      "speed": 0.7,
+      "wind": 1,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "BM"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Kapal pertama",
+        "Pendaratan",
+        "Dermaga pulih. Pinisi menanti di Makassar."
+      ],
+      "title": "Peti rapuh",
+      "weather": "Badai",
+      "speed": -0.5,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "MK"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Rute pinisi",
+        "Motor lemah",
+        "Suku cadang tiba. Kawal armada timur."
+      ],
+      "title": "Dua kapal",
+      "weather": "Cerah",
+      "speed": 1,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "MK"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Rute pinisi",
+        "Motor lemah",
+        "Suku cadang tiba. Kawal armada timur."
+      ],
+      "title": "Pencarian SAR",
+      "weather": "Gerimis",
+      "speed": -0.9,
+      "wind": -3,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "MB"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Rute pinisi",
+        "Motor lemah",
+        "Suku cadang tiba. Kawal armada timur."
+      ],
+      "title": "Final I • Terminal malam",
+      "weather": "Gerimis",
+      "speed": 0.6,
+      "wind": 4,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "KM"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Selat timur",
+        "Evakuasi",
+        "Awak selamat. Badai bergerak ke Papua."
+      ],
+      "title": "Konvoi",
+      "weather": "Gerimis",
+      "speed": 0.9,
+      "wind": -4,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BK"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Selat timur",
+        "Evakuasi",
+        "Awak selamat. Badai bergerak ke Papua."
+      ],
+      "title": "Badai",
+      "weather": "Badai",
+      "speed": -1,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "MB"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Selat timur",
+        "Evakuasi",
+        "Awak selamat. Badai bergerak ke Papua."
+      ],
+      "title": "Baterai terbatas",
+      "weather": "Badai",
+      "speed": 0.7,
+      "wind": -4,
+      "legs": [
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "KM"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Malam darurat",
+        "Derek",
+        "Alur Surabaya dibuka. Singapura memanggil."
+      ],
+      "title": "Presisi",
+      "weather": "Badai",
+      "speed": -0.8,
+      "wind": 5,
+      "legs": [
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "MB"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Malam darurat",
+        "Derek",
+        "Alur Surabaya dibuka. Singapura memanggil."
+      ],
+      "title": "Lintasan jauh",
+      "weather": "Badai",
+      "speed": 1,
+      "wind": -5,
+      "legs": [
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "MK"
+        }
+      ]
+    },
+    {
+      "region": "Indonesia",
+      "start": false,
+      "chapter": [
+        "Malam darurat",
+        "Derek",
+        "Alur Surabaya dibuka. Singapura memanggil."
+      ],
+      "title": "Final II • Badai selat",
+      "weather": "Badai",
+      "speed": 1.1,
+      "wind": 5,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "KB"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": true,
+      "chapter": [
+        "Jalur industri",
+        "Kanal",
+        "Lintasan aman. Kejar jadwal Manila."
+      ],
+      "title": "Selat sibuk",
+      "weather": "Cerah",
+      "speed": 0.6,
+      "wind": 1,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "BM"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Jalur industri",
+        "Kanal",
+        "Lintasan aman. Kejar jadwal Manila."
+      ],
+      "title": "Dermaga timur",
+      "weather": "Gerimis",
+      "speed": -0.5,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "MK"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Jalur industri",
+        "Kanal",
+        "Lintasan aman. Kejar jadwal Manila."
+      ],
+      "title": "Konvoi malam",
+      "weather": "Gerimis",
+      "speed": 0.9,
+      "wind": 2,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "MK"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Lampu pelabuhan",
+        "Kabut",
+        "Suar menyala. Bawa data ke Lisboa."
+      ],
+      "title": "Hujan teluk",
+      "weather": "Badai",
+      "speed": -0.8,
+      "wind": -3,
+      "legs": [
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "MB"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Lampu pelabuhan",
+        "Kabut",
+        "Suar menyala. Bawa data ke Lisboa."
+      ],
+      "title": "Jalur ganda",
+      "weather": "Gerimis",
+      "speed": 0.7,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "MK"
+        }
+      ]
+    },
+    {
+      "region": "Asia",
+      "start": false,
+      "chapter": [
+        "Lampu pelabuhan",
+        "Kabut",
+        "Suar menyala. Bawa data ke Lisboa."
+      ],
+      "title": "Final Asia",
+      "weather": "Badai",
+      "speed": 1.0,
+      "wind": -4,
+      "legs": [
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "KB"
+        }
+      ]
+    },
+    {
+      "region": "Eropa",
+      "start": true,
+      "chapter": [
+        "Laut utara",
+        "Konvoi",
+        "Konvoi berlabuh. Seberangi Atlantik."
+      ],
+      "title": "Muara Tejo",
+      "weather": "Cerah",
+      "speed": 0.55,
+      "wind": 1,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "BM"
+        }
+      ]
+    },
+    {
+      "region": "Eropa",
+      "start": false,
+      "chapter": [
+        "Laut utara",
+        "Konvoi",
+        "Konvoi berlabuh. Seberangi Atlantik."
+      ],
+      "title": "Terminal barat",
+      "weather": "Gerimis",
+      "speed": -0.6,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "KM"
+        }
+      ]
+    },
+    {
+      "region": "Eropa",
+      "start": false,
+      "chapter": [
+        "Laut utara",
+        "Konvoi",
+        "Konvoi berlabuh. Seberangi Atlantik."
+      ],
+      "title": "Konvoi Baltik",
+      "weather": "Gerimis",
+      "speed": 0.7,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "KB"
+        }
+      ]
+    },
+    {
+      "region": "Amerika",
+      "start": true,
+      "chapter": [
+        "Lintas kanal",
+        "Badai",
+        "Kanal dibuka. Tim Afrika butuh logistik."
+      ],
+      "title": "Lintasan Hudson",
+      "weather": "Cerah",
+      "speed": 0.8,
+      "wind": 2,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "KM"
+        }
+      ]
+    },
+    {
+      "region": "Amerika",
+      "start": false,
+      "chapter": [
+        "Lintas kanal",
+        "Badai",
+        "Kanal dibuka. Tim Afrika butuh logistik."
+      ],
+      "title": "Terusan",
+      "weather": "Gerimis",
+      "speed": -0.7,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "MB"
+        }
+      ]
+    },
+    {
+      "region": "Amerika",
+      "start": false,
+      "chapter": [
+        "Lintas kanal",
+        "Badai",
+        "Kanal dibuka. Tim Afrika butuh logistik."
+      ],
+      "title": "Badai Atlantik",
+      "weather": "Badai",
+      "speed": 0.6,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "BK"
+        }
+      ]
+    },
+    {
+      "region": "Afrika",
+      "start": true,
+      "chapter": [
+        "Tanjung angin",
+        "Hembusan",
+        "Stasiun aktif. Kirim bantuan ke Australia."
+      ],
+      "title": "Jalur selat",
+      "weather": "Cerah",
+      "speed": 0.6,
+      "wind": -1,
+      "legs": [
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "MK"
+        }
+      ]
+    },
+    {
+      "region": "Afrika",
+      "start": false,
+      "chapter": [
+        "Tanjung angin",
+        "Hembusan",
+        "Stasiun aktif. Kirim bantuan ke Australia."
+      ],
+      "title": "Tanjung barat",
+      "weather": "Gerimis",
+      "speed": -0.65,
+      "wind": 2,
+      "legs": [
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "MB"
+        }
+      ]
+    },
+    {
+      "region": "Afrika",
+      "start": false,
+      "chapter": [
+        "Tanjung angin",
+        "Hembusan",
+        "Stasiun aktif. Kirim bantuan ke Australia."
+      ],
+      "title": "Konvoi selatan",
+      "weather": "Badai",
+      "speed": 0.65,
+      "wind": -3,
+      "legs": [
+        {
+          "cargo": "Obat",
+          "mass": 0.8,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "KM"
+        }
+      ]
+    },
+    {
+      "region": "Australia",
+      "start": true,
+      "chapter": [
+        "Feri terakhir",
+        "Pendaratan",
+        "Cek enam sertifikat di Atlas untuk final."
+      ],
+      "title": "Pelabuhan barat",
+      "weather": "Cerah",
+      "speed": 0.75,
+      "wind": 1,
+      "legs": [
+        {
+          "cargo": "Air",
+          "mass": 1.2,
+          "obstacles": "KM"
+        },
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "MK"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "KM"
+        }
+      ]
+    },
+    {
+      "region": "Australia",
+      "start": false,
+      "chapter": [
+        "Feri terakhir",
+        "Pendaratan",
+        "Cek enam sertifikat di Atlas untuk final."
+      ],
+      "title": "Musim hujan",
+      "weather": "Gerimis",
+      "speed": -0.7,
+      "wind": -2,
+      "legs": [
+        {
+          "cargo": "Suku cadang",
+          "mass": 1.0,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "MB"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BM"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "MB"
+        }
+      ]
+    },
+    {
+      "region": "Australia",
+      "start": false,
+      "chapter": [
+        "Feri terakhir",
+        "Pendaratan",
+        "Cek enam sertifikat di Atlas untuk final."
+      ],
+      "title": "Final Pasifik",
+      "weather": "Badai",
+      "speed": 0.8,
+      "wind": 3,
+      "legs": [
+        {
+          "cargo": "Makanan",
+          "mass": 0.9,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Elektronik",
+          "mass": 0.75,
+          "obstacles": "BK"
+        },
+        {
+          "cargo": "Dokumen",
+          "mass": 0.65,
+          "obstacles": "KB"
+        },
+        {
+          "cargo": "Kit SAR",
+          "mass": 1.15,
+          "obstacles": "BK"
+        }
+      ]
+    }
+  ]
+]

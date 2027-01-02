@@ -2,6 +2,20 @@
 
 ## Ekspedisi 3D
 
+### Pembaruan kampanye dan pengujian
+
+Pemain memilih tingkat kesulitan, memeriksa muatan, menyiapkan alat, mengendalikan drone, melepas peti, lalu meninjau hasil kontak. Modul campaign.py mengekspor parameter dari Python. Titik simpan dicatat per kiriman. Urutan pelabuhan mengikuti aturan pembukaan regional. Laju dari Python menjadi parameter frekuensi gerakan sinusoidal kapal, sehingga lintasan kapal 3D berbeda dari lintasan 2D.
+
+Uji kendali otomatis menjalankan 89 kiriman Mudah, 89 Sedang dan 111 Sulit. Semua 289 kiriman berhasil dengan alat standar. Pengendali uji mengatur arah melalui masukan terbatas dan memilih saat pelepasan dari prediksi. Angka tersebut tidak mengukur tingkat keberhasilan pemain manusia. Uji terpisah di Tanjung Priok memeriksa menu, dua kiriman, pemuatan ulang, kegagalan dan pembukaan Benoa.
+
+![Evaluasi pengiriman](../archipelago/bukti/visual/10_misi_berhasil.png)
+
+Laboratorium membandingkan integrator pada lintasan yang sama, termasuk RKF45 adaptif. Perbedaan posisi akhir dan waktu dihitung terhadap RK4 dengan langkah 0,001 s. Hasil akhir lintasan lab mengukur perpotongan bidang dek tanpa menguji seluruh batas kapal. Mode dosen menampilkan tahapan RK4. Implementasi ini belum menggantikan seluruh sepuluh topik versi 17.0.
+
+Dalam [benchmark](../archipelago/benchmark/README.md) Forward+ pada RTX 2050, rata-rata meningkat dari 363,2 menjadi 401,9 FPS tanpa pembatas pada 1280 × 720. EXE Windows x64 berhasil membuka adegan utama pada Forward+ dan Compatibility. Bukti penerbangan lengkap diambil dari proyek Godot. Lihat [paritas dan batas](../archipelago/docs/PARITAS_2D_3D.md).
+
+### Latar belakang versi awal 88967f6
+
 Prototipe [Archipelago Expedition](../archipelago/README_3D.md) menggunakan Godot 4.8 dengan renderer Forward+. Tujuan percobaan adalah menguji apakah medan pesisir berbasis data geografis dapat digunakan untuk latihan pengiriman paket ke kapal bergerak. Versi Python tetap menjadi acuan laboratorium dan kampanye 17.0.
 
 ### Data geografis
@@ -10,7 +24,7 @@ Peninjauan Google Earth mencakup 30 kawasan dalam enam wilayah. Elevasi Mapzen d
 
 ![Medan Labuan Bajo dalam Godot](../archipelago/preview4.png)
 
-### Metode dan hasil pengujian
+### Metode dan hasil pengujian awal
 
 RK4 menghitung posisi dan kecepatan setiap 1/120 detik. Setelah pelepasan, paket mewarisi kecepatan drone. Biseksi memperkirakan saat dasar paket melintasi bidang dek miring hingga lebar selang waktu paling besar 1 µs. Keberhasilan ditentukan oleh jarak terhadap pusat sasaran berjari-jari 3 m. Toleransi biseksi hanya mengukur lebar selang pencarian.
 

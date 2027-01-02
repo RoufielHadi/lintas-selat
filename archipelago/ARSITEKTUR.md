@@ -4,6 +4,12 @@ game.py menjalankan aplikasi Pygame. voyage menyusun kampanye 12 + 6 + 12 lokasi
 
 model memisahkan x' = v, v' = k(w-v) atau k(w-v)|w-v| dari gerak vertikal. Euler, Heun, Midpoint dan RK4 mengintegrasikan horizontal. Biseksi mencari waktu kontak, interpolasi linier mengikuti kapal. delivery dan gameplay memakai hasil simulasi. practicum, experiment, lecture dan notebook menangani materi, eksperimen, presentasi dan arsip. Rujuk [metode](../docs/metode.md), [lab](../docs/laboratorium17.md) dan [laporan](../docs/laporan.md). Pertahankan Python untuk seluruh topik dan profil. Bandingkan integrator dalam kasus satu dimensi dahulu sebelum mengaktifkan gaya tiga dimensi.
 
+## Implementasi Godot
+
+main.gd menangani transisi, kontak, progres, alat dan kamera. console.gd menggambar HUD serta menu pada kanvas 1280 × 720. campaign.py membaca Mission, CHAPTERS dan TITLES lalu menulis campaign.json. landscape.gd membangun satu mesh lokasi aktif dan MultiMesh. fleet.gd menyusun model prosedural. flight.gd menjalankan solver tanpa rendering, sedangkan lab.gd menambahkan RKF45 dan eksperimen. Profil Godot memakai user://ekspedisi.cfg. Checkpoint disimpan per kesulitan dan pelabuhan. Pengaturan tombol serta preset berada di pilihan.cfg.
+
+## Catatan sebelum migrasi
+
 Proyek Godot terpisah membaca medan lokal. Pisahkan langkah SI dari kamera, lalu uji kontak kapal sebelum memigrasikan operasi, arsip dan progres. Jangan tulis ke profil 17.0.
 
 Inventaris statis mencakup 246 berkas bukti yang dihitung, tanpa memvalidasi isi setiap bukti. Tabel merangkum impor internal langsung dari AST.
